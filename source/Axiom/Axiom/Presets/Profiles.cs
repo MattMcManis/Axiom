@@ -207,14 +207,6 @@ namespace Profiles
                 // --------------------------------------------------
                 // Video
                 // --------------------------------------------------
-                // Codec
-                string videoCodec = inif.Read("Video", "Codec_SelectedItem");
-
-                if (VM.VideoView.Video_Codec_Items.Contains(videoCodec))
-                    VM.VideoView.Video_Codec_SelectedItem = videoCodec;
-                else
-                    listFailedImports.Add("Video: Codec");
-
                 // Encode Speed
                 string videoEncodeSpeed = inif.Read("Video", "EncodeSpeed_SelectedItem");
                 List<string> videoEncodeSpeedNames = VM.VideoView.Video_EncodeSpeed_Items.Select(item => item.Name).ToList();
@@ -244,6 +236,24 @@ namespace Profiles
                     VM.VideoView.Video_HWAccel_Transcode_SelectedItem = hwAccelTranscode;
                 else
                     listFailedImports.Add("Video: HW Accel Transcode");
+
+                // Codec
+                // Import after HW Accel: the available codec list depends on HW Accel.
+                string videoCodec = inif.Read("Video", "Codec_SelectedItem");
+
+                if (VM.VideoView.Video_Codec_Items.Contains(videoCodec))
+                {
+                    VM.VideoView.Video_Codec_SelectedItem = videoCodec;
+                }
+                else
+                {
+                    listFailedImports.Add("Video: Codec");
+
+                    // Fall back to a valid codec so an unknown preset value cannot
+                    // leave the UI with a null or invalid selection.
+                    if (VM.VideoView.Video_Codec_Items.Count > 0)
+                        VM.VideoView.Video_Codec_SelectedItem = VM.VideoView.Video_Codec_Items.FirstOrDefault();
+                }
 
                 // Quality
                 string videoQuality = inif.Read("Video", "Quality_SelectedItem");

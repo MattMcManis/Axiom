@@ -438,12 +438,13 @@ namespace Generate.Video
                             switch (codec_SelectedItem)
                             {
                                 case "H264 NVENC":
-                                    // use normal CRF instead of -cq:v
-                                    vCRF = "-rc:v vbr_hq -crf " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF;
+                                    // nvenc does not support -crf; use CQ with a bitrate cap
+                                    vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
+                                            "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
                                     break;
 
                                 case "HEVC NVENC":
-                                    vCRF = "-rc:v vbr_hq -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
+                                    vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
                                     "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
                                     break;
                             }
@@ -590,17 +591,18 @@ namespace Generate.Video
                                 //    break;
 
                                 case "NVIDIA NVENC":
-                                    //vCRF = "-rc:v vbr_hq -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
+                                    //vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
                                     //        "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
                                     switch (codec_SelectedItem)
                                     {
                                         case "H264 NVENC":
-                                            // use normal CRF instead of -cq:v
-                                            vCRF = "-rc:v vbr_hq -crf " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF;
+                                            // nvenc does not support -crf; use CQ with a bitrate cap
+                                            vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
+                                            "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
                                             break;
 
                                         case "HEVC NVENC":
-                                            vCRF = "-rc:v vbr_hq -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
+                                            vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
                                             "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
                                             break;
                                     }
@@ -909,8 +911,8 @@ namespace Generate.Video
                                     // set %V to %vBitRate%
                                     "\r\n\r\n" + "& for /F %V in ('echo %vBitRate%') do (echo)",
                                     // auto bitrate calcuate
-                                    "\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=%S*8/1000/%D*1000) ELSE (echo Video Bit Rate Detected))",
-                                    //"\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=(((%S * 8) / 1000) / %D) * 1000) ELSE (echo Video Bit Rate Detected))",
+                                    "\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=%S/1000*8/%D*1000) ELSE (echo Video Bit Rate Detected))",
+                                    //"\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=(((%S / 1000) * 8) / %D) * 1000) ELSE (echo Video Bit Rate Detected))",
                                     // set %V to %vBitRate%
                                     "\r\n\r\n" + "& for /F %V in ('echo %vBitRate%') do (echo)",
                                 };
