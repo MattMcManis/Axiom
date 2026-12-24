@@ -62,6 +62,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_Primaries(string primaries_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorPrimaries = string.Empty;
+
             // Auto
             if (primaries_SelectedItem == "auto")
             {
@@ -142,6 +147,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_TransferCharacteristics(string transferChar_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorTransferCharacteristics = string.Empty;
+
             // Auto
             if (transferChar_SelectedItem == "auto")
             {
@@ -236,6 +246,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_Space(string colorspace_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorSpace = string.Empty;
+
             // Auto
             if (colorspace_SelectedItem == "auto")
             {
@@ -305,6 +320,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_Range(string colorRange_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorRange = string.Empty;
+
             // Auto
             if (colorRange_SelectedItem == "auto")
             {
