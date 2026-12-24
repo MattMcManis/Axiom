@@ -198,13 +198,9 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
-            "none",
-            "animation",
-            "psnr",
-            "ssim",
-            "grain",
-            "fastdecode",
-            "zerolatency"
+            // hevc_amf exposes no private -tune option (`ffmpeg -h encoder=hevc_amf`);
+            // -tune is never emitted for this encoder.
+            "none"
         };
 
         // -------------------------

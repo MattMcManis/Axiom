@@ -1299,6 +1299,62 @@ namespace Generate.Video
 
 
         /// <summary>
+        /// Encoder-specific -tune option.
+        /// libx264/libx265 keep the original libx264/x265 tune names. The NVENC
+        /// private -tune option is a small enum per `ffmpeg -h encoder=...`:
+        ///   h264_nvenc: hq, ll, ull, lossless (1..4);
+        ///   hevc_nvenc: hq, uhq, ll, ull, lossless (1..5).
+        /// QSV/AMF expose no private -tune option, and NVENC rejects the libx264-style
+        /// tune values, so -tune is dropped for them and for any unknown value.
+        /// </summary>
+        public static string TuneArgument(string codec_SelectedItem, string tune_SelectedItem)
+        {
+            if (string.IsNullOrWhiteSpace(tune_SelectedItem))
+            {
+                return string.Empty;
+            }
+
+            string tune = tune_SelectedItem.Trim();
+            if (string.Equals(tune, "none", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+
+            // libx264 / libx265: original behaviour, pass the tune name through.
+            if (codec_SelectedItem == "x264" || codec_SelectedItem == "x265")
+            {
+                return "-tune " + tune;
+            }
+
+            // NVENC private tune enums (compared case-insensitively, emitted lowercase).
+            string[] nvencAllowed;
+            if (codec_SelectedItem == "H264 NVENC")
+            {
+                nvencAllowed = new[] { "hq", "ll", "ull", "lossless" };
+            }
+            else if (codec_SelectedItem == "HEVC NVENC")
+            {
+                nvencAllowed = new[] { "hq", "uhq", "ll", "ull", "lossless" };
+            }
+            else
+            {
+                // QSV / AMF and any other encoder: no private -tune option.
+                return string.Empty;
+            }
+
+            string tuneLower = tune.ToLowerInvariant();
+            foreach (string allowed in nvencAllowed)
+            {
+                if (string.Equals(allowed, tuneLower, StringComparison.Ordinal))
+                {
+                    return "-tune " + tuneLower;
+                }
+            }
+            return string.Empty;
+        }
+
+
+        /// <summary>
         /// Pixel Format
         /// <summary>
         public static String PixFmt(string codec_SelectedItem,
@@ -1336,6 +1392,12 @@ namespace Generate.Video
                                       string level_SelectedItem
                                      )
         {
+            // Reset the static optimize cache before each generation. The 2-Pass
+            // pass 2 reads the static `optimize` field; without clearing it here a
+            // tune/profile/level/flag left over from the previous generation would
+            // leak into the new command.
+            optTune = optProfile = optLevel = optFlags = optimize = string.Empty;
+
             // Check:
             // Video Codec Not Copy
             if (codec_SelectedItem != "Copy")
@@ -1347,11 +1409,7 @@ namespace Generate.Video
                 // -------------------------
                 // Tune
                 // -------------------------
-                if (!string.IsNullOrWhiteSpace(tune_SelectedItem) &&
-                    tune_SelectedItem != "none")
-                {
-                    optTune = "-tune " + tune_SelectedItem;
-                }
+                optTune = TuneArgument(codec_SelectedItem, tune_SelectedItem);
 
                 // -------------------------
                 // Profile

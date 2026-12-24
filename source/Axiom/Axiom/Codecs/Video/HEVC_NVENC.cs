@@ -212,13 +212,14 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
+            // hevc_nvenc private -tune options per `ffmpeg -h encoder=hevc_nvenc`:
+            // hq, uhq, ll, ull, lossless (1..5).
             "none",
-            "animation",
-            "psnr",
-            "ssim",
-            "grain",
-            "fastdecode",
-            "zerolatency"
+            "hq",
+            "ll",
+            "ull",
+            "lossless",
+            "uhq"
         };
 
         // -------------------------

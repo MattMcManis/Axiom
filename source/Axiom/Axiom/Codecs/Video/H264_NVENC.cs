@@ -203,7 +203,7 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "None",      Tune = "none",      Profile = "none",     Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Custom",    Tune = "none",      Profile = "none",     Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",       Tune = "none",      Profile = "baseline", Level = "3.0",  Command = "-movflags +faststart" },
-            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "animation", Profile = "main",     Level = "4.1",  Command = "" },
+            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "none", Profile = "main",     Level = "4.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC HD",     Tune = "none",      Profile = "high",     Level = "4.2",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC SD",     Tune = "none",      Profile = "baseline", Level = "3.1",  Command = "" },
             // Blu-ray: NVENC has no libx264-style private params. Use only options
@@ -224,13 +224,13 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
+            // h264_nvenc private -tune options per `ffmpeg -h encoder=h264_nvenc`:
+            // hq, ll, ull, lossless (1..4); libx264 film/animation/... are rejected.
             "none",
-            "film",
-            "animation",
-            "grain",
-            "stillimage",
-            "fastdecode",
-            "zerolatency"
+            "hq",
+            "ll",
+            "ull",
+            "lossless"
         };
 
         // -------------------------

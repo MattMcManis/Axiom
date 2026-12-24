@@ -187,7 +187,7 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "None",      Tune = "none",      Profile = "none",    Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Custom",    Tune = "none",      Profile = "none",    Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",       Tune = "none",      Profile = "main",    Level = "3.0",  Command = "-movflags +faststart" },
-            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "animation", Profile = "main",    Level = "4.1",  Command = "" },
+            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "none", Profile = "main",    Level = "4.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC HD",     Tune = "none",      Profile = "high",    Level = "4.2",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC SD",     Tune = "none",      Profile = "main",    Level = "3.1",  Command = "" },
             // Blu-ray: AMF has no libx264-style private params. Use only options
@@ -208,13 +208,9 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
-            "none",
-            "film",
-            "animation",
-            "grain",
-            "stillimage",
-            "fastdecode",
-            "zerolatency"
+            // h264_amf exposes no private -tune option (`ffmpeg -h encoder=h264_amf`);
+            // -tune is never emitted for this encoder.
+            "none"
         };
 
         // -------------------------
