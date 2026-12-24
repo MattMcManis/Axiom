@@ -1266,6 +1266,39 @@ namespace Generate.Video
 
 
         /// <summary>
+        /// Encoder-specific -level option.
+        /// QSV encoders expose no private -level option, so -level lands on the
+        /// generic AVCodecContext level (a plain int). FFmpeg's integer parser
+        /// truncates "5.1" to 5, which the QSV encoder rejects as an unsupported
+        /// level; convert the M.m string to the QSV integer level code
+        /// (major*10 + minor, e.g. 5.1 -> 51, 4.1 -> 41).
+        /// Other encoders keep the string: libx264/x265 take "M.m" strings,
+        /// NVENC parses "M.m" itself, and AMF exposes a level enum whose
+        /// constants are named "1.0" ... "6.2".
+        /// </summary>
+        public static string LevelArgument(string codec_SelectedItem, string level)
+        {
+            if (codec_SelectedItem == "H264 QSV" || codec_SelectedItem == "HEVC QSV")
+            {
+                int major = 0, minor = 0;
+                int dot = level.IndexOf('.');
+                if (dot >= 0)
+                {
+                    int.TryParse(level.Substring(0, dot), out major);
+                    int.TryParse(level.Substring(dot + 1), out minor);
+                }
+                else
+                {
+                    int.TryParse(level, out major);
+                }
+                return "-level " + (major * 10 + minor);
+            }
+
+            return "-level " + level;
+        }
+
+
+        /// <summary>
         /// Pixel Format
         /// <summary>
         public static String PixFmt(string codec_SelectedItem,
@@ -1335,7 +1368,7 @@ namespace Generate.Video
                 if (!string.IsNullOrWhiteSpace(level_SelectedItem) &&
                     level_SelectedItem != "none")
                 {
-                    optLevel = "-level " + level_SelectedItem;
+                    optLevel = LevelArgument(codec_SelectedItem, level_SelectedItem);
                 }
 
                 // -------------------------
@@ -1382,6 +1415,32 @@ namespace Generate.Video
                     {
                         Params.ExtractOption(optFlags, "-colorspace", out remaining);
                         optFlags = remaining;
+                    }
+                }
+
+                // HEVC main10 needs a 10-bit pixel path:
+                //  - hevc_qsv accepts p010le; with an 8-bit pix_fmt the encoder
+                //    rejects main10 ("Current profile is unsupported"). Emit
+                //    -pix_fmt p010le when the selected pixel format is not
+                //    already 10-bit (the later -pix_fmt wins).
+                //  - hevc_amf selects 10-bit through the private -bitdepth 10
+                //    option; its pixel format list has no 10-bit format.
+                if (profile_SelectedItem == "main10")
+                {
+                    if (codec_SelectedItem == "HEVC QSV")
+                    {
+                        string selectedPix = VM.VideoView.Video_PixelFormat_SelectedItem;
+                        bool tenBit = selectedPix == "p010le" ||
+                                      selectedPix == "yuv420p10le" ||
+                                      selectedPix == "p010be";
+                        if (!tenBit)
+                        {
+                            optFlags = (optFlags + " -pix_fmt p010le").Trim();
+                        }
+                    }
+                    else if (codec_SelectedItem == "HEVC AMF")
+                    {
+                        optFlags = (optFlags + " -bitdepth 10").Trim();
                     }
                 }
 
