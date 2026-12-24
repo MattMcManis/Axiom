@@ -375,6 +375,91 @@ namespace Generate.Video
         }
 
         /// <summary>
+        /// Hardware Encoder Check (NVENC / QSV / AMF)
+        /// </summary>
+        public static bool IsHardwareEncoder(string codec_SelectedItem)
+        {
+            return codec_SelectedItem == "H264 AMF" ||
+                   codec_SelectedItem == "H264 NVENC" ||
+                   codec_SelectedItem == "H264 QSV" ||
+                   codec_SelectedItem == "HEVC AMF" ||
+                   codec_SelectedItem == "HEVC NVENC" ||
+                   codec_SelectedItem == "HEVC QSV";
+        }
+
+        /// <summary>
+        /// Color Matrix Item -> FFmpeg generic -colorspace value
+        /// </summary>
+        /// <remarks>
+        /// Same names as the x264 colormatrix / x265 colormatrix values
+        /// (bt709, fcc, bt470bg, smpte170m, smpte240m).
+        /// </remarks>
+        public static string ColorMatrixToColorSpace(string colorMatrix_SelectedItem)
+        {
+            switch (colorMatrix_SelectedItem)
+            {
+                case "BT.709":
+                    return "bt709";
+
+                case "FCC":
+                    return "fcc";
+
+                case "BT.470BG":
+                    return "bt470bg";
+
+                case "SMPTE-170M":
+                    return "smpte170m";
+
+                case "SMPTE-240M":
+                    return "smpte240m";
+
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Color Matrix for Hardware Encoders (NVENC / QSV / AMF)
+        /// </summary>
+        /// <remarks>
+        /// -x264-params / -x265-params are private options of libx264 / libx265
+        /// only. Hardware encoders ignore them (FFmpeg logs "Codec AVOption ...
+        /// has not been used for any stream"), so Color Matrix is mapped to the
+        /// generic FFmpeg output option -colorspace. An explicit UI Color Space
+        /// selection is emitted by Color.Color_Space() and takes precedence
+        /// (only one -colorspace is ever emitted).
+        /// </remarks>
+        public static string HardwareColorMatrixOption(string colorMatrix_SelectedItem,
+                                                       string colorSpace_SelectedItem)
+        {
+            // Explicit UI Color Space wins, Color.Color_Space() emits it
+            if (!string.IsNullOrEmpty(colorSpace_SelectedItem) &&
+                colorSpace_SelectedItem != "auto")
+            {
+                return string.Empty;
+            }
+
+            string colorSpace = ColorMatrixToColorSpace(colorMatrix_SelectedItem);
+            if (colorSpace.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            string colorMatrix = "-colorspace " + colorSpace;
+
+            // Log Console Message /////////
+            Log.WriteAction = () =>
+            {
+                Log.logParagraph.Inlines.Add(new LineBreak());
+                Log.logParagraph.Inlines.Add(new Bold(new Run("Color Matrix: ")) { Foreground = Log.ConsoleDefault });
+                Log.logParagraph.Inlines.Add(new Run(colorMatrix) { Foreground = Log.ConsoleDefault });
+            };
+            Log.LogActions.Add(Log.WriteAction);
+
+            return colorMatrix;
+        }
+
+        /// <summary>
         /// Video Color (Method)
         /// <summary>
         public static void Video_Color()
@@ -675,6 +760,29 @@ namespace Generate.Video
                     codec_SelectedItem == "HEVC NVENC" ||
                     codec_SelectedItem == "HEVC QSV")
                 {
+                    // --------------------------------------------------
+                    // Hardware Encoders (NVENC / QSV / AMF)
+                    // --------------------------------------------------
+                    // -x264-params / -x265-params are private options of libx264 /
+                    // libx265 only. Hardware encoders ignore them (FFmpeg warns
+                    // "Codec AVOption ... has not been used for any stream"), so
+                    // Color Matrix is mapped to the generic FFmpeg output option
+                    // -colorspace instead. An explicit UI Color Space selection is
+                    // emitted by Color.Color_Space and takes precedence.
+                    if (IsHardwareEncoder(codec_SelectedItem))
+                    {
+                        if (vParamsList != null && vParamsList.Count > 0)
+                        {
+                            vParamsList.Clear();
+                            vParamsList.TrimExcess();
+                        }
+
+                        vParams = HardwareColorMatrixOption(VM.VideoView.Video_Color_Matrix_SelectedItem,
+                                                            VM.VideoView.Video_Color_Space_SelectedItem);
+
+                        return vParams;
+                    }
+
                     // --------------------------------------------------
                     // Add Each Filter to Master Filters List
                     // --------------------------------------------------

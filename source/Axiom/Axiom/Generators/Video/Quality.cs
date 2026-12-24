@@ -1416,6 +1416,15 @@ namespace Generate.Video
                         Params.ExtractOption(optFlags, "-colorspace", out remaining);
                         optFlags = remaining;
                     }
+                    // Color Matrix is mapped to the generic -colorspace option for
+                    // hardware encoders (Params.HardwareColorMatrixOption), so an
+                    // explicit UI Color Matrix also overrides the preset default.
+                    else if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Matrix_SelectedItem) &&
+                             VM.VideoView.Video_Color_Matrix_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-colorspace", out remaining);
+                        optFlags = remaining;
+                    }
                 }
 
                 // HEVC main10 needs a 10-bit pixel path:
