@@ -190,7 +190,7 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "Custom",    Tune = "none",      Profile = "none",     Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",       Tune = "none",      Profile = "main",     Level = "3.0",  Command = "-movflags +faststart" },
             new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "none", Profile = "main",     Level = "4.1",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "PC HD",     Tune = "none",      Profile = "main10",   Level = "4.2",  Command = "" },
+            new ViewModel.Video.VideoOptimize() { Name = "PC HD",     Tune = "none",      Profile = "high",     Level = "4.2",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC SD",     Tune = "none",      Profile = "main",     Level = "3.1",  Command = "" },
             // Blu-ray: QSV has no libx264-style private params. Use only options
             // h264_qsv supports: high profile, -level 41 (QSV integer level code
@@ -201,9 +201,9 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "Apple",     Tune = "none",      Profile = "main",     Level = "3.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Android",   Tune = "none",      Profile = "main",     Level = "3.0",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PS3",       Tune = "none",      Profile = "main",     Level = "4.0",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "PS4",       Tune = "none",      Profile = "main10",   Level = "4.1",  Command = "" },
+            new ViewModel.Video.VideoOptimize() { Name = "PS4",       Tune = "none",      Profile = "high",     Level = "4.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Xbox 360",  Tune = "none",      Profile = "main",     Level = "4.0",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "Xbox One",  Tune = "none",      Profile = "main10",   Level = "4.1",  Command = "" }
+            new ViewModel.Video.VideoOptimize() { Name = "Xbox One",  Tune = "none",      Profile = "high",     Level = "4.1",  Command = "" }
         };
 
         // -------------------------
@@ -221,11 +221,14 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> profile { get; set; } = new ObservableCollection<string>()
         {
+            // h264_qsv profile enum per `ffmpeg -h encoder=h264_qsv`:
+            // unknown, baseline (66), main (77), high (100).
+            // main10 / mainsp / rext are HEVC profiles and are rejected by
+            // h264_qsv (`Unable to parse "profile" option value`, exit -22).
             "none",
+            "baseline",
             "main",
-            "main10",
-            "mainsp",
-            "rext"
+            "high"
         };
 
         // -------------------------

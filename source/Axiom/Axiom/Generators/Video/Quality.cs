@@ -1420,6 +1420,19 @@ namespace Generate.Video
                     optProfile = "-profile:v " + profile_SelectedItem;
                 }
 
+                // x265 Lossless encodes 4:4:4 (yuv444p). The UHD preset forces
+                // main10, which x265 rejects: "main10 profile not compatible with
+                // i444 input chroma subsampling" (exit -22). Lossless wins: drop
+                // the preset profile so x265 selects the compatible Rext profile
+                // itself; the lossless=1 x265-params and the merged params logic
+                // are unchanged. Other x265 / non-Lossless combinations are untouched.
+                if (codec_SelectedItem == "x265" &&
+                    VM.VideoView.Video_Quality_SelectedItem == "Lossless" &&
+                    profile_SelectedItem == "main10")
+                {
+                    optProfile = string.Empty;
+                }
+
                 // -------------------------
                 // Level
                 // -------------------------

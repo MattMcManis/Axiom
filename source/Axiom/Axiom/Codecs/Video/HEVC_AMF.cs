@@ -208,9 +208,13 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> profile { get; set; } = new ObservableCollection<string>()
         {
+            // hevc_amf profile enum per `ffmpeg -h encoder=hevc_amf`:
+            // unknown, main (1), main10 (2). `high` is an H.264 profile / AMF
+            // profile_tier value and is rejected by hevc_amf (`Unable to parse
+            // "profile" option value`, exit -22).
             "none",
             "main",
-            "high"
+            "main10"
         };
 
         // -------------------------
