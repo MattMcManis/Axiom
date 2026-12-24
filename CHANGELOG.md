@@ -7,9 +7,11 @@ Axiom FFmpeg UI
 ### Added
 - Output filename variables (upstream #50): `<size>`, `<vcodec>`, `<crf>`, `<preset>`, `<acodec>`, `<date>` and more are expanded in the output file name from the current settings; see `docs/output-filename-tokens.md`
 - MP2 audio-only output container (upstream #104): select `mp2` under Audio for `-c:a mp2` with 64-384 kbps bit rate presets, Custom and Copy; adds the `-f mp2` muxer, `.mp2` output path and Save dialog filter, metadata/chapter stream maps, and input detection for `.mp2` files
-- `tests/*.ps1`: reflection-based regression checks (output filename tokens, MP2 audio output, `OutputPath()`), run by the Build workflow on every push and pull request
+- `tests/*.ps1`: reflection-based regression checks (output filename tokens, MP2 audio output, x265 UHD `-x265-params` merge, `OutputPath()`), run by the Build workflow on every push and pull request
 
 ### Fixed
+- x265 Optimize presets no longer override rate control (#94): FFmpeg keeps only the last `-x265-params` on the command line, so the UHD preset's `-x265-params` (colorprim/transfer/colormatrix) replaced the one built from the quality options — 2-Pass lost `pass=1`/`pass=2` (two single-pass encodes, no stats file), CRF preset lost `crf=`, and Lossless lost its lossless flag. Preset values are now merged into the single `-x265-params` and can never override `pass` / `stats` / `crf` / `bitrate` / `vbv-*` / `qp` / `lossless`
+- x265 Lossless now emits `lossless=1`; libx265 rejects the bare `lossless` token (`Error setting option x265-params`)
 - MP2 is CBR-only in FFmpeg: the VBR checkbox is disabled and the MP2 quality list no longer emits `-q:a`
 - The Output box no longer throws `Illegal characters in path` while placeholders with `<` / `>` are typed (.NET Framework `System.IO.Path` rejects those characters); token-safe path helpers are used in `Output.cs` and `Format.cs`
 

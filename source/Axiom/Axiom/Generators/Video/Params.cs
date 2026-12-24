@@ -399,6 +399,252 @@ namespace Generate.Video
 
 
         /// <summary>
+        /// x265 rate control keys which must never be overridden by an Optimize preset
+        /// </summary>
+        /// <remarks>
+        /// pass=, stats=, crf=, bitrate=, qp=, vbv-*, lossless
+        /// </remarks>
+        private static readonly HashSet<string> x265RateControlKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "pass",
+            "stats",
+            "crf",
+            "bitrate",
+            "qp",
+            "vbv-maxrate",
+            "vbv-bufsize",
+            "vbv-init",
+            "lossless"
+        };
+
+        /// <summary>
+        /// Parameter key of an x265 pair (key=value) or the bare word itself
+        /// </summary>
+        private static string ParamKey(string pair)
+        {
+            string p = pair.Trim();
+            if (p.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            int eq = p.IndexOf('=');
+            return (eq > 0 ? p.Substring(0, eq) : p).Trim();
+        }
+
+        /// <summary>
+        /// Remove an option (and its value) from a command string and return the value
+        /// </summary>
+        /// <remarks>
+        /// Handles unquoted, "quoted" and PowerShell `"quoted`" values,
+        /// e.g. -x265-params "colorprim=bt2020:transfer=bt2020-10"
+        /// </remarks>
+        public static string ExtractOption(string command, string optionName, out string remaining)
+        {
+            remaining = command ?? string.Empty;
+
+            if (string.IsNullOrEmpty(command) || string.IsNullOrEmpty(optionName))
+            {
+                return string.Empty;
+            }
+
+            // Find the option as a whole token
+            int start = -1;
+            for (int i = 0; i <= command.Length - optionName.Length; i++)
+            {
+                if (string.CompareOrdinal(command, i, optionName, 0, optionName.Length) != 0)
+                {
+                    continue;
+                }
+
+                bool leftOk = i == 0 || char.IsWhiteSpace(command[i - 1]);
+                int after = i + optionName.Length;
+                bool rightOk = after < command.Length && char.IsWhiteSpace(command[after]);
+
+                if (leftOk && rightOk)
+                {
+                    start = i;
+                    break;
+                }
+            }
+
+            if (start < 0)
+            {
+                return string.Empty;
+            }
+
+            // Find the value
+            int valuePos = start + optionName.Length;
+            while (valuePos < command.Length && char.IsWhiteSpace(command[valuePos]))
+            {
+                valuePos++;
+            }
+
+            if (valuePos >= command.Length)
+            {
+                remaining = command.Substring(0, start).Trim();
+                return string.Empty;
+            }
+
+            string value;
+            int endPos;
+
+            // PowerShell escaped quote `"
+            if (command[valuePos] == '`' &&
+                valuePos + 1 < command.Length &&
+                command[valuePos + 1] == '"')
+            {
+                int close = command.IndexOf("`\"", valuePos + 2, StringComparison.Ordinal);
+                if (close < 0)
+                {
+                    remaining = command.Substring(0, start).Trim();
+                    return string.Empty;
+                }
+
+                value = command.Substring(valuePos + 2, close - (valuePos + 2));
+                endPos = close + 2;
+            }
+            // "Quoted"
+            else if (command[valuePos] == '"')
+            {
+                int close = command.IndexOf('"', valuePos + 1);
+                if (close < 0)
+                {
+                    remaining = command.Substring(0, start).Trim();
+                    return string.Empty;
+                }
+
+                value = command.Substring(valuePos + 1, close - valuePos - 1);
+                endPos = close + 1;
+            }
+            // Unquoted
+            else
+            {
+                int close = command.IndexOf(' ', valuePos);
+                if (close < 0)
+                {
+                    close = command.Length;
+                }
+
+                value = command.Substring(valuePos, close - valuePos);
+                endPos = close;
+            }
+
+            // Remove the option from the command, keep any other flags
+            string before = command.Substring(0, start).TrimEnd();
+            string afterStr = command.Substring(endPos).TrimStart();
+
+            if (before.Length > 0 && afterStr.Length > 0)
+            {
+                remaining = before + " " + afterStr;
+            }
+            else
+            {
+                remaining = before + afterStr;
+            }
+
+            return value;
+        }
+
+        /// <summary>
+        /// Video Optimize (Method)
+        /// </summary>
+        /// <remarks>
+        /// x265 Optimize presets (e.g. UHD) can carry extra -x265-params values.
+        /// They are merged into the single -x265-params built by QualityParams.
+        /// </remarks>
+        public static void Video_Optimize()
+        {
+            var optimizeItems = VM.VideoView.Video_Optimize_Items;
+            string optimizeSelectedItem = VM.VideoView.Video_Optimize_SelectedItem;
+
+            if (optimizeItems == null)
+            {
+                return;
+            }
+
+            string optimizeCommand = optimizeItems
+                                     .FirstOrDefault(item => item.Name == optimizeSelectedItem)?.Command;
+
+            if (string.IsNullOrWhiteSpace(optimizeCommand))
+            {
+                return;
+            }
+
+            string remaining;
+            string presetParams = ExtractOption(optimizeCommand, "-x265-params", out remaining);
+
+            if (string.IsNullOrWhiteSpace(presetParams))
+            {
+                return;
+            }
+
+            // Keys already set by the quality / color params (crf=, pass=, lossless, colormatrix=, ...)
+            HashSet<string> usedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string entry in vParamsList)
+            {
+                if (string.IsNullOrWhiteSpace(entry))
+                {
+                    continue;
+                }
+
+                foreach (string pair in entry.Split(':'))
+                {
+                    string key = ParamKey(pair);
+                    if (key.Length > 0)
+                    {
+                        usedKeys.Add(key);
+                    }
+                }
+            }
+
+            // Drop preset keys which would override rate control or duplicate
+            // a value already generated here (quality params always win)
+            HashSet<string> presetKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<string> presetValues = new List<string>();
+
+            foreach (string pair in presetParams.Split(':'))
+            {
+                string p = pair.Trim();
+                if (p.Length == 0)
+                {
+                    continue;
+                }
+
+                string key = ParamKey(p);
+                if (key.Length == 0)
+                {
+                    continue;
+                }
+
+                if (x265RateControlKeys.Contains(key) ||
+                    usedKeys.Contains(key) ||
+                    presetKeys.Contains(key))
+                {
+                    continue;
+                }
+
+                presetKeys.Add(key);
+                presetValues.Add(p);
+            }
+
+            if (presetValues.Count == 0)
+            {
+                return;
+            }
+
+            string merged = string.Join(":", presetValues);
+
+            // Insert first so the quality params come last and win on any conflict
+            // Avoid adding twice if QualityParams is called again without a reset
+            if (!vParamsList.Contains(merged))
+            {
+                vParamsList.Insert(0, merged);
+            }
+        }
+
+        /// <summary>
         /// Quality Parameters Combine (Method)
         /// <summary>
         /// <remarks>
@@ -437,6 +683,20 @@ namespace Generate.Video
                     // Color
                     // -------------------------
                     Video_Color();
+
+                    // -------------------------
+                    // Optimize Preset Params
+                    // -------------------------
+                    // FFmpeg/libx265 keeps only the last -x265-params option on the
+                    // command line. A second -x265-params emitted later by
+                    // Quality.Optimize() replaced this one and silently dropped
+                    // crf= / pass= / lossless (2-Pass became single pass, Lossless
+                    // fell back to CRF 28). Merge the preset values into this single
+                    // -x265-params instead.
+                    if (codec_SelectedItem == "x265")
+                    {
+                        Video_Optimize();
+                    }
 
                     // -------------------------
                     // Empty Halt

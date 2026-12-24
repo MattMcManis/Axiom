@@ -377,8 +377,9 @@ namespace Generate.Video
             // -------------------------
             if (codec_SelectedItem == "x265")
             {
-                // e.g. -x265-params "lossless"
-                Params.vParamsList.Add("lossless");
+                // e.g. -x265-params "lossless=1"
+                // libx265 rejects the bare "lossless" token, lossless=1 is required
+                Params.vParamsList.Add("lossless=1");
             }
             // -------------------------
             // All Other Codecs
@@ -1341,6 +1342,17 @@ namespace Generate.Video
                 // Additional Options
                 // -------------------------
                 optFlags = optimize_Items.FirstOrDefault(item => item.Name == optimize_SelectedItem)?.Command;
+
+                // x265: any -x265-params inside an Optimize preset (e.g. UHD) is merged
+                // into the single -x265-params built by Params.QualityParams. Emitting it
+                // here as a second -x265-params would replace the earlier one in FFmpeg
+                // (last option wins) and drop crf= / pass= / lossless.
+                if (codec_SelectedItem == "x265")
+                {
+                    string remaining;
+                    Params.ExtractOption(optFlags, "-x265-params", out remaining);
+                    optFlags = remaining;
+                }
 
                 // -------------------------
                 // Combine Optimize = Tune + Profile + Level
