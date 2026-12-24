@@ -451,7 +451,12 @@ namespace Generate.Video
                             break;
 
                         case "Intel QSV":
-                            vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV + " -look_ahead 1";
+                            vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV;
+                            // hevc_qsv has no -look_ahead option, only h264_qsv supports it
+                            if (codec_SelectedItem == "H264 QSV")
+                            {
+                                vCRF += " -look_ahead 1";
+                            }
                             break;
                     }
                 }
@@ -609,7 +614,12 @@ namespace Generate.Video
                                     break;
 
                                 case "Intel QSV":
-                                    vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV + " -look_ahead 1";
+                                    vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV;
+                                    // hevc_qsv has no -look_ahead option, only h264_qsv supports it
+                                    if (codec_SelectedItem == "H264 QSV")
+                                    {
+                                        vCRF += " -look_ahead 1";
+                                    }
                                     break;
                             }
                         }

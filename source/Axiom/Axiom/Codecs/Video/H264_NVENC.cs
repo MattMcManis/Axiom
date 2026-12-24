@@ -51,18 +51,20 @@ namespace Controls.Video.Codec
         public ObservableCollection<ViewModel.Video.VideoEncodeSpeed> encodeSpeed { get; set; } = new ObservableCollection<ViewModel.Video.VideoEncodeSpeed>()
         {
             new ViewModel.Video.VideoEncodeSpeed() { Name = "none",            Command = ""},
+            // FFmpeg 8.x removed the legacy NVENC preset names (hp, hq, bd, ll, llhq, llhp, lossless, losslesshp);
+            // only default, slow, medium, fast and p1-p7 remain, so map to the equivalent p1-p7 + tune values.
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Default",         Command = "-preset default" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless",        Command = "-preset lossless" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless HP",     Command = "-preset losslesshp" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless",        Command = "-preset p7 -tune lossless" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless HP",     Command = "-preset p1 -tune lossless" },
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Slow",            Command = "-preset slow" },
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Medium",          Command = "-preset medium" },
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Fast",            Command = "-preset fast" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "HP",              Command = "-preset hp" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "HQ",              Command = "-preset hq" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "BD",              Command = "-preset hq" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency",     Command = "-preset ll" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HP",  Command = "-preset llhp" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HQ",  Command = "-preset llhq" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "HP",              Command = "-preset p1" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "HQ",              Command = "-preset p7" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "BD",              Command = "-preset p7" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency",     Command = "-preset p3 -tune ll" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HP",  Command = "-preset p1 -tune ll" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HQ",  Command = "-preset p7 -tune ll" },
         };
 
         // -------------------------

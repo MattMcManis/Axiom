@@ -29,6 +29,7 @@ Axiom FFmpeg UI
 - Invalid libx265 color options in the UHD optimize preset (#94)
 - CUVID decode mapping and HW Accel Transcode kept in sync with the selected codec (#41)
 - High-DPI layout: PerMonitorV2 awareness declared; tab headers no longer wrap or clip at 150% display scaling (#20)
+- FFmpeg 8 compatibility: `-vsync` replaced by `-fps_mode` (`drop` maps to `cfr`); invalid `-colorspace` / `-color_trc` values fixed (`bt2020nc`, `iec61966-2-1`, `iec61966-2-4`); legacy NVENC presets mapped to `p1`-`p7` + `-tune`; `-look_ahead` limited to h264_qsv; unused huffyuv `-context` option removed
 
 ### Verified
 - #47 (audio codec locked to Copy for mp4) is not reproducible on current code; experimental auto-copy logic is disabled

@@ -190,7 +190,8 @@ namespace Generate.Video
                     break;
 
                 case "SRGB":
-                    colorTransferCharacteristics += "srgb";
+                    // sRGB is named iec61966-2-1 in FFmpeg
+                    colorTransferCharacteristics += "iec61966-2-1";
                     break;
 
                 case "iec61966-2-1":
@@ -202,7 +203,8 @@ namespace Generate.Video
                     break;
 
                 case "xvycc":
-                    colorTransferCharacteristics += "xvycc";
+                    // xvYCC is named iec61966-2-4 in FFmpeg
+                    colorTransferCharacteristics += "iec61966-2-4";
                     break;
 
                 case "BT.2020 10-bit":
@@ -278,7 +280,8 @@ namespace Generate.Video
                     break;
 
                 case "BT.2020 NCL":
-                    colorSpace += "bt2020ncl";
+                    // FFmpeg name for BT.2020 non-constant luminance
+                    colorSpace += "bt2020nc";
                     break;
             }
 

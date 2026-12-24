@@ -259,7 +259,9 @@ namespace Generate.Video
             if (codec_SelectedItem != "Copy" &&
                 vsync_SelectedItem != "off")
             {
-                vsync = "-vsync ";
+                // FFmpeg 8.x removed -vsync, use the equivalent -fps_mode option
+                // (valid values: auto, passthrough, cfr, vfr)
+                vsync = "-fps_mode ";
 
                 switch (vsync_SelectedItem)
                 {
@@ -283,8 +285,10 @@ namespace Generate.Video
                         vsync += "vfr";
                         break;
 
+                    // -fps_mode no longer accepts drop, cfr is the closest match
+                    // (constant frame rate, frames dropped or duplicated as needed)
                     case "drop":
-                        vsync += "drop";
+                        vsync += "cfr";
                         break;
 
                     default:
