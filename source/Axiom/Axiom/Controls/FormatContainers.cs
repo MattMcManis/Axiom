@@ -376,6 +376,37 @@ namespace Controls
 
 
         // -------------------------
+        // mp2
+        // -------------------------
+        public class MP2
+        {
+            // Media Type
+            public readonly static ObservableCollection<string> media = new ObservableCollection<string>()
+            {
+                "Audio"
+            };
+
+            // Codecs
+            public readonly static ObservableCollection<string> video = new ObservableCollection<string>()
+            {
+                "None"
+            };
+
+            public readonly static ObservableCollection<string> audio = new ObservableCollection<string>()
+            {
+                "MP2",
+                "Copy"
+            };
+
+            public readonly static ObservableCollection<string> subtitle = new ObservableCollection<string>()
+            {
+                "None"
+            };
+        }
+
+
+
+        // -------------------------
         // m4a
         // -------------------------
         public class M4A

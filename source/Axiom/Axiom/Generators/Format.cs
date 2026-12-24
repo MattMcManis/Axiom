@@ -152,6 +152,7 @@ namespace Generate
             ".msv",
             ".mpc",
             ".mp3",
+            ".mp2",
             ".mmf",
             ".m4p",
             ".m4b",
@@ -247,6 +248,7 @@ namespace Generate
             "msv",
             "mpc",
             "mp3",
+            "mp2",
             "mmf",
             "m4p",
             "m4b",
@@ -423,6 +425,13 @@ namespace Generate
                 // -------------------------
                 case "mp3":
                     format = "-f mp3";
+                    break;
+
+                // -------------------------
+                // mp2
+                // -------------------------
+                case "mp2":
+                    format = "-f mp2";
                     break;
 
                 // -------------------------

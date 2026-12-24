@@ -256,6 +256,29 @@ namespace Controls.Format
                     break;
 
                 // -------------------------
+                // mp2
+                // -------------------------
+                case "mp2":
+
+                    // Media Type
+                    VM.FormatView.Format_MediaType_Items = Containers.MP2.media;
+                    VM.FormatView.Format_MediaType_SelectedItem = "Audio";
+                    VM.FormatView.Format_MediaType_IsEnabled = false;
+
+                    // Video Codec
+                    VM.VideoView.Video_Codec_Items = Containers.MP2.video;
+                    VM.VideoView.Video_Codec_SelectedItem = "None";
+
+                    // Audio Codec
+                    VM.AudioView.Audio_Codec_Items = Containers.MP2.audio;
+                    VM.AudioView.Audio_Codec_SelectedItem = "MP2";
+
+                    // Subtitle Codec
+                    VM.SubtitleView.Subtitle_Codec_Items = Containers.MP2.subtitle;
+                    VM.SubtitleView.Subtitle_Codec_SelectedItem = "None";
+                    break;
+
+                // -------------------------
                 // m4a
                 // -------------------------
                 case "m4a":
@@ -1305,6 +1328,7 @@ namespace Controls.Format
                     //MessageBox.Show(MainWindow.Format_Container_PreviousItem); //debug
                     if (MainWindow.Format_Container_PreviousItem == "webm" ||
                         MainWindow.Format_Container_PreviousItem == "mp3" ||
+                        MainWindow.Format_Container_PreviousItem == "mp2" ||
                         MainWindow.Format_Container_PreviousItem == "m4a" ||
                         MainWindow.Format_Container_PreviousItem == "ogg" ||
                         MainWindow.Format_Container_PreviousItem == "flac" ||
@@ -1350,6 +1374,7 @@ namespace Controls.Format
             // None
             // -------------------------
             else if (VM.FormatView.Format_Container_SelectedItem == "mp3" ||
+                     VM.FormatView.Format_Container_SelectedItem == "mp2" ||
                      VM.FormatView.Format_Container_SelectedItem == "m4a" ||
                      VM.FormatView.Format_Container_SelectedItem == "ogg" ||
                      VM.FormatView.Format_Container_SelectedItem == "flac" ||

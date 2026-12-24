@@ -81,6 +81,14 @@ namespace Generate
                     //mcMap = string.Empty;
                     break;
 
+                case "mp2":
+                    mMap = "-map_metadata 0";
+                    mvMap = string.Empty; // do not copy metadata
+                    maMap = string.Empty;
+                    msMap = string.Empty;
+                    //mcMap = string.Empty;
+                    break;
+
                 case "m4a":
                     mMap = "-map_metadata 0";
                     mvMap = string.Empty; // do not copy metadata
@@ -739,6 +747,10 @@ namespace Generate
 
                 // Audio
                 case "mp3":
+                    cMap = "-map_chapters 0"; // all chapters
+                    break;
+
+                case "mp2":
                     cMap = "-map_chapters 0"; // all chapters
                     break;
 

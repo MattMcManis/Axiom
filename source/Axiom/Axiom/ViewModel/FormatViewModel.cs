@@ -106,6 +106,7 @@ namespace ViewModel
 
             new FormatContainer() { Name = "Audio", Category = true  },
             new FormatContainer() { Name = "mp3",   Category = false },
+            new FormatContainer() { Name = "mp2",   Category = false },
             new FormatContainer() { Name = "m4a",   Category = false },
             new FormatContainer() { Name = "ogg",   Category = false },
             new FormatContainer() { Name = "flac",  Category = false },

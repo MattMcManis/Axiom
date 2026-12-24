@@ -17,6 +17,7 @@ An FFmpeg GUI for Windows.
 * [Overview](#overview)
 * [What's new in 2.0.0](#whats-new-in-200)
 * [Output filename variables (unreleased)](#output-filename-variables-unreleased)
+* [MP2 audio output (unreleased)](#mp2-audio-output-unreleased)
 * [Downloads](#downloads)
 * [Installation](#installation)
 * [FFmpeg](#ffmpeg)
@@ -29,7 +30,7 @@ An FFmpeg GUI for Windows.
 
 Axiom generates command scripts to be processed by the multimedia encoder [FFmpeg](https://www.ffmpeg.org) and the streams analyzer [FFprobe](https://ffmpeg.org/ffprobe.html).
 
-Convert to `webm`, `mp4`, `mkv`, `avi`, `ogv`, `mp3`, `m4a`, `ogg`, `flac`, `wav`, `png`, `jpg`, `webp` and more.
+Convert to `webm`, `mp4`, `mkv`, `avi`, `ogv`, `mp3`, `mp2`, `m4a`, `ogg`, `flac`, `wav`, `png`, `jpg`, `webp` and more.
 
 ![Axiom screenshot](images/axiom.png)
 
@@ -87,6 +88,16 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | audio settings as selected (`opus`, `128k`, `2`, …) |
 
 Token names are case-insensitive; aliases such as `<videocodec>`, `<resolution>`, `<speed>`, `<audiocodec>` and `<filename>` are accepted. Unknown tokens are kept as written, empty tokens vanish with their surrounding spaces, unsafe file name characters become `-`, and batch mode (`%~nf`) is unchanged. Full reference: [docs/output-filename-tokens.md](docs/output-filename-tokens.md).
+## MP2 audio output (unreleased)
+
+Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.
+
+* Pick container `mp2` under **Audio**: media type is set to `Audio`, video is disabled (`-vn`) and the audio codec defaults to FFmpeg's native **MP2** encoder (`-c:a mp2`).
+* Bit rate presets from `64` to `384` kbps (the MPEG-1 Layer II maximum) plus **Custom**, emitted as `-b:a <rate>k`; `Copy` is also available.
+* MP2 is a CBR-only encoder, so the VBR checkbox is disabled for it.
+* MP2 audio inside `mpg` and `avi` containers keeps working as before.
+* Example: `ffmpeg -y -i song.m4a -vn -c:a mp2 -b:a 192k ... -f mp2 song.mp2`
+
 ## Downloads
 
 [**Latest Release**](https://github.com/gyy147852qq-boop/Axiom/releases)
@@ -140,7 +151,6 @@ Output: `source\Axiom\Axiom\bin\Release\Axiom.exe`. CI builds every push and pul
 
 ## Roadmap
 
-* MP2 audio output (upstream #104)
 * UI localization (upstream #100)
 
 ## Credits and license

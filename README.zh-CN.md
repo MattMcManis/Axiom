@@ -17,6 +17,7 @@ Windows 平台的 FFmpeg 图形界面。
 * [简介](#简介)
 * [2.0.0 更新了什么](#200-更新了什么)
 * [输出文件名变量（未发布）](#输出文件名变量未发布)
+* [MP2 音频输出（未发布）](#mp2-音频输出未发布)
 * [下载](#下载)
 * [安装](#安装)
 * [FFmpeg](#ffmpeg)
@@ -29,7 +30,7 @@ Windows 平台的 FFmpeg 图形界面。
 
 Axiom 生成 FFmpeg / FFprobe 命令脚本，由 [FFmpeg](https://www.ffmpeg.org) 执行转码、[FFprobe](https://ffmpeg.org/ffprobe.html) 分析媒体流。
 
-支持输出 `webm`、`mp4`、`mkv`、`avi`、`ogv`、`mp3`、`m4a`、`ogg`、`flac`、`wav`、`png`、`jpg`、`webp` 等格式。
+支持输出 `webm`、`mp4`、`mkv`、`avi`、`ogv`、`mp3`、`mp2`、`m4a`、`ogg`、`flac`、`wav`、`png`、`jpg`、`webp` 等格式。
 
 ![Axiom 界面截图](images/axiom.png)
 
@@ -87,6 +88,16 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | 当前音频设置（`opus`、`128k`、`2` 等） |
 
 变量名不区分大小写，支持别名 `<videocodec>`、`<resolution>`、`<speed>`、`<audiocodec>`、`<filename>` 等；不认识的变量原样保留，空值连同多余空格一起消失，Windows 不允许的文件名字符替换为 `-`，批量模式（`%~nf`）不变。完整说明：[docs/output-filename-tokens.md](docs/output-filename-tokens.md)。
+## MP2 音频输出（未发布）
+
+上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。
+
+* 在 **Audio** 分类下选择容器 `mp2`：媒体类型固定为 `Audio`，禁用视频（`-vn`），音频编码默认为 FFmpeg 内置 **MP2** 编码器（`-c:a mp2`）。
+* 码率预设 `64`–`384` kbps（MPEG-1 Layer II 上限 384k）以及 **Custom**，使用 `-b:a <码率>k`；也支持 `Copy`。
+* MP2 编码器只支持 CBR，VBR 复选框已禁用。
+* `mpg` / `avi` 容器中的 MP2 音频保持不变。
+* 生成示例：`ffmpeg -y -i song.m4a -vn -c:a mp2 -b:a 192k ... -f mp2 song.mp2`
+
 ## 下载
 
 [**最新发布（Releases）**](https://github.com/gyy147852qq-boop/Axiom/releases)
@@ -140,7 +151,6 @@ msbuild source\Axiom\Axiom.sln /p:Configuration=Release
 
 ## 路线图
 
-* MP2 音频输出（上游 #104）
 * 界面本地化（上游 #100）
 
 ## 致谢与许可

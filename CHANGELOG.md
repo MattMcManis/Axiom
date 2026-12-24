@@ -6,10 +6,13 @@ Axiom FFmpeg UI
 
 ### Added
 - Output filename variables (upstream #50): `<size>`, `<vcodec>`, `<crf>`, `<preset>`, `<acodec>`, `<date>` and more are expanded in the output file name from the current settings; see `docs/output-filename-tokens.md`
-- `tests/output-filename-tokens.ps1`: regression checks for token expansion, path helpers and `OutputPath()`, run by the Build workflow
+- MP2 audio-only output container (upstream #104): select `mp2` under Audio for `-c:a mp2` with 64-384 kbps bit rate presets, Custom and Copy; adds the `-f mp2` muxer, `.mp2` output path and Save dialog filter, metadata/chapter stream maps, and input detection for `.mp2` files
+- `tests/*.ps1`: reflection-based regression checks (output filename tokens, MP2 audio output, `OutputPath()`), run by the Build workflow on every push and pull request
 
 ### Fixed
+- MP2 is CBR-only in FFmpeg: the VBR checkbox is disabled and the MP2 quality list no longer emits `-q:a`
 - The Output box no longer throws `Illegal characters in path` while placeholders with `<` / `>` are typed (.NET Framework `System.IO.Path` rejects those characters); token-safe path helpers are used in `Output.cs` and `Format.cs`
+
 ## [2.0.0] - Dec 24, 2026 — Community Edition
 ### Changed
 - Community-maintained fork of MattMcManis/Axiom (upstream last commit Nov 9, 2021); not affiliated with the original author

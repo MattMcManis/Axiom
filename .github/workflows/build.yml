@@ -18,9 +18,14 @@ jobs:
 
       - name: Build (Release)
         run: msbuild source/Axiom/Axiom.sln /p:Configuration=Release /v:minimal /nologo
-      - name: Test output filename tokens
+      - name: Run regression tests
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/output-filename-tokens.ps1
+        run: |
+          Get-ChildItem tests\*.ps1 | ForEach-Object {
+            Write-Host "=== $($_.Name) ==="
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

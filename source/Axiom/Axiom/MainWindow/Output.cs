@@ -65,6 +65,8 @@ namespace Axiom
                 // Audio
                 case "mp3":
                     return "MP3 (*.mp3)|*.mp3";
+                case "mp2":
+                    return "MP2 (*.mp2)|*.mp2";
                 case "m4a":
                     return "M4A (*.m4a)|*.m4a";
                 case "ogg":
