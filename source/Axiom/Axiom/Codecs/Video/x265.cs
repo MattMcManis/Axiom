@@ -204,7 +204,8 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "Custom", Tune = "none", Profile = "none",   Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",    Tune = "none", Profile = "main",   Level = "3.1",  Command = "-movflags +faststart" },
             new ViewModel.Video.VideoOptimize() { Name = "PC HD",  Tune = "none", Profile = "main10", Level = "5.1",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "UHD",    Tune = "none", Profile = "main10", Level = "5.1",  Command = "-x265-params " + MainWindow.WrapWithQuotes("colorprim=bt2020:transfer=bt2020:colormatrix=bt2020:colorspace=bt2020") },
+            // libx265 valid values: transfer=bt2020-10/bt2020-12/smpte2084, colormatrix=bt2020nc/bt2020c; it has no colorspace option
+            new ViewModel.Video.VideoOptimize() { Name = "UHD",    Tune = "none", Profile = "main10", Level = "5.1",  Command = "-x265-params " + MainWindow.WrapWithQuotes("colorprim=bt2020:transfer=bt2020-10:colormatrix=bt2020nc") },
         };
 
         /// <summary>
