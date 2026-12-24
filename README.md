@@ -52,7 +52,7 @@ First community maintenance release (2026-12-24). Full history: [CHANGELOG.md](C
 ### Build and platform
 
 * Retargeted from .NET Framework 4.5 to **.NET Framework 4.8** (still a single portable `Axiom.exe`).
-* Enabled the Windows 10 / 11 `supportedOS` entry in the application manifest.
+* Enabled the Windows 10 / 11 `supportedOS` entry and PerMonitorV2 high-DPI awareness in the application manifest; tab layout no longer wraps/clips at 150% display scaling (upstream #20).
 * Added GitHub Actions CI (`windows-latest` + MSBuild): every push and pull request is built.
 * Added a tag-driven release workflow that builds the portable zip and its SHA-256 checksum.
 

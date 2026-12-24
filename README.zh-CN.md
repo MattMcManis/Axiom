@@ -52,7 +52,7 @@ Axiom 生成 FFmpeg / FFprobe 命令脚本，由 [FFmpeg](https://www.ffmpeg.org
 ### 构建与平台
 
 * 目标框架从 .NET Framework 4.5 升级到 **.NET Framework 4.8**（仍是单文件绿色版 `Axiom.exe`）。
-* 应用清单启用 Windows 10 / 11 `supportedOS` 声明。
+* 应用清单启用 Windows 10 / 11 `supportedOS` 声明与 PerMonitorV2 高 DPI 适配；150% 缩放下标签栏不再换行/被裁切（上游 #20）。
 * 新增 GitHub Actions CI（`windows-latest` + MSBuild）：每次 push 与 PR 都会编译。
 * 新增 tag 触发的 Release 工作流：自动打包绿色版 zip 并生成 SHA-256 校验值。
 

@@ -20,6 +20,7 @@ Axiom FFmpeg UI
 - Custom preset Speed loading (#93)
 - Invalid libx265 color options in the UHD optimize preset (#94)
 - CUVID decode mapping and HW Accel Transcode kept in sync with the selected codec (#41)
+- High-DPI layout: PerMonitorV2 awareness declared; tab headers no longer wrap or clip at 150% display scaling (#20)
 
 ### Verified
 - #47 (audio codec locked to Copy for mp4) is not reproducible on current code; experimental auto-copy logic is disabled
