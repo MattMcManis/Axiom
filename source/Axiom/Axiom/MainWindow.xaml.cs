@@ -131,6 +131,7 @@ namespace Axiom
         public static double height_Read { get; set; }
         public static bool maximized_Read { get; set; }
         public static string theme_SelectedItem_Read { get; set; }
+        public static string language_SelectedItem_Read { get; set; }
         public static bool updateAutoCheck_IsChecked_Read { get; set; }
         public static bool cmdWindowKeep_IsChecked_Read { get; set; }
         public static bool autoSortScript_IsChecked_Read { get; set; }
@@ -570,10 +571,16 @@ namespace Axiom
             Log.logParagraph.Inlines.Add(new Run(VM.ConfigureView.Threads_SelectedItem) { Foreground = Log.ConsoleDefault });
 
             // -----------------------------------------------------------------
+            // Apply Saved UI Language
+            // -----------------------------------------------------------------
+            Localization.SetLanguage(VM.ConfigureView.Language_SelectedItem);
+            Localization.Apply(this);
+            Localization.ApplyAll();
+
+            // -----------------------------------------------------------------
             // end change !important
             // -----------------------------------------------------------------
-            logconsole.rtbLog.EndChange();
-        }
+            logconsole.rtbLog.EndChange();        }
 
 
 
@@ -621,6 +628,11 @@ namespace Axiom
             // -------------------------
             //Task<int> update = UpdateAvailableCheck();
             //int count = await update;
+            // -------------------------
+            // Re-apply UI Language after the window has loaded
+            // -------------------------
+            Localization.Apply(this);
+
             Task.Run(() => UpdateAvailableCheck());
         }
 
@@ -781,6 +793,14 @@ namespace Axiom
                         VM.ConfigureView.Theme_SelectedItem = theme_SelectedItem;
                     }
                     theme_SelectedItem_Read = theme_SelectedItem;
+
+                    // Language
+                    string language_SelectedItem = Controls.Configure.ConfigFile.conf.Read("Settings", "Language_SelectedItem");
+                    if (!string.IsNullOrWhiteSpace(language_SelectedItem))
+                    {
+                        VM.ConfigureView.Language_SelectedItem = Localization.NormalizeLanguage(language_SelectedItem);
+                    }
+                    language_SelectedItem_Read = Localization.NormalizeLanguage(language_SelectedItem);
 
                     // Update
                     bool updateAutoCheck_IsChecked = true;
@@ -1023,6 +1043,7 @@ namespace Axiom
                     VM.MainView.CMDWindowKeep_IsChecked != cmdWindowKeep_IsChecked_Read ||
                     VM.MainView.AutoSortScript_IsChecked != autoSortScript_IsChecked_Read ||
                     VM.ConfigureView.Theme_SelectedItem != theme_SelectedItem_Read ||
+                    VM.ConfigureView.Language_SelectedItem != language_SelectedItem_Read ||
                     VM.ConfigureView.UpdateAutoCheck_IsChecked != updateAutoCheck_IsChecked_Read ||
 
                     // Config
@@ -1097,6 +1118,9 @@ namespace Axiom
 
                             // Theme
                             conf.Write("Settings", "Theme_SelectedItem", VM.ConfigureView.Theme_SelectedItem);
+
+                            // Language
+                            conf.Write("Settings", "Language_SelectedItem", Localization.ToConfigValue(VM.ConfigureView.Language_SelectedItem));
 
                             // Updates
                             conf.Write("Settings", "UpdateAutoCheck_IsChecked", VM.ConfigureView.UpdateAutoCheck_IsChecked.ToString().ToLower());

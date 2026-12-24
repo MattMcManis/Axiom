@@ -37,6 +37,7 @@ namespace Axiom
         public FilePropertiesWindow(MainWindow mainwindow)
         {
             InitializeComponent();
+            Localization.Apply(this);
 
             //DataContext = vm;
 

@@ -183,6 +183,8 @@
     <Compile Include="MainWindow\Input.cs" />
     <Compile Include="MainWindow\Output.cs" />
     <Compile Include="MainWindow\OutputNameTokens.cs" />
+    <Compile Include="Localization\Localization.cs" />
+    <Compile Include="Localization\ZhCn.cs" />
     <Compile Include="MainWindow\Settings.cs" />
     <Compile Include="MainWindow\Subtitles.cs" />
     <Compile Include="MainWindow\Updater.cs" />

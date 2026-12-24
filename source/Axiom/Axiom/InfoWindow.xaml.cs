@@ -34,6 +34,7 @@ namespace Axiom
         public InfoWindow()
         {
             InitializeComponent();
+            Localization.Apply(this);
 
             // Set Min/Max Width/Height to prevent Tablets maximizing
             this.MinWidth = 500;

@@ -50,6 +50,7 @@ namespace Axiom
         public CropWindow(MainWindow mainwindow)
         {
             InitializeComponent();
+            Localization.Apply(this);
 
             this.mainwindow = mainwindow;
 

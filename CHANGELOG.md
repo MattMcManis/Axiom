@@ -7,8 +7,8 @@ Axiom FFmpeg UI
 ### Added
 - Output filename variables (upstream #50): `<size>`, `<vcodec>`, `<crf>`, `<preset>`, `<acodec>`, `<date>` and more are expanded in the output file name from the current settings; see `docs/output-filename-tokens.md`
 - MP2 audio-only output container (upstream #104): select `mp2` under Audio for `-c:a mp2` with 64-384 kbps bit rate presets, Custom and Copy; adds the `-f mp2` muxer, `.mp2` output path and Save dialog filter, metadata/chapter stream maps, and input detection for `.mp2` files
-- `tests/*.ps1`: reflection-based regression checks (output filename tokens, MP2 audio output, x265 UHD `-x265-params` merge, `OutputPath()`), run by the Build workflow on every push and pull request
-
+- Simplified Chinese UI (upstream #100): pick `简体中文` under Settings → App → Language to translate labels, tabs, buttons and tooltips at runtime without restarting; pick `English` to switch back; choice is stored as `Language_SelectedItem=zh-CN` in `axiom.conf`; see `docs/zh-cn-localization.md`
+- `tests/*.ps1`: reflection-based regression checks (output filename tokens, MP2 audio output, x265 UHD `-x265-params` merge, Simplified Chinese localization, `OutputPath()`), run by the Build workflow on every push and pull request
 ### Fixed
 - x265 Optimize presets no longer override rate control (#94): FFmpeg keeps only the last `-x265-params` on the command line, so the UHD preset's `-x265-params` (colorprim/transfer/colormatrix) replaced the one built from the quality options — 2-Pass lost `pass=1`/`pass=2` (two single-pass encodes, no stats file), CRF preset lost `crf=`, and Lossless lost its lossless flag. Preset values are now merged into the single `-x265-params` and can never override `pass` / `stats` / `crf` / `bitrate` / `vbv-*` / `qp` / `lossless`
 - x265 Lossless now emits `lossless=1`; libx265 rejects the bare `lossless` token (`Error setting option x265-params`)

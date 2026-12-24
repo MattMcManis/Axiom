@@ -18,6 +18,7 @@ An FFmpeg GUI for Windows.
 * [What's new in 2.0.0](#whats-new-in-200)
 * [Output filename variables (unreleased)](#output-filename-variables-unreleased)
 * [MP2 audio output (unreleased)](#mp2-audio-output-unreleased)
+* [Simplified Chinese UI (unreleased)](#simplified-chinese-ui-unreleased)
 * [Downloads](#downloads)
 * [Installation](#installation)
 * [FFmpeg](#ffmpeg)
@@ -98,6 +99,16 @@ Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** 
 * MP2 audio inside `mpg` and `avi` containers keeps working as before.
 * Example: `ffmpeg -y -i song.m4a -vn -c:a mp2 -b:a 192k ... -f mp2 song.mp2`
 
+## Simplified Chinese UI (unreleased)
+
+Upstream issue [#100](https://github.com/MattMcManis/Axiom/issues/100): Axiom now has a built-in **简体中文** interface, no extra downloads needed.
+
+* Go to **Settings → App → Language** and pick **简体中文** — labels, tabs, buttons and tooltips switch to Chinese immediately, no restart required. Pick **English** to switch back.
+* The choice is saved in xiom.conf (Language_SelectedItem=zh-CN) and restored on the next start. Old configs without the key load as English.
+* About 230 fixed XAML strings across the main window and auxiliary windows are translated, plus the dynamic Convert / Download and Sort / Inline button labels.
+* Codec, container and preset names (webm, H.264, Copy, CRF, VBR, ...), FFmpeg logs and error dialogs stay in English so they still match the commands and documentation. Data-bound ViewModel values are never modified, so output commands are identical in both languages.
+* Details and implementation notes: [docs/zh-cn-localization.md](docs/zh-cn-localization.md).
+
 ## Downloads
 
 [**Latest Release**](https://github.com/gyy147852qq-boop/Axiom/releases)
@@ -147,12 +158,11 @@ Output: `source\Axiom\Axiom\bin\Release\Axiom.exe`. CI builds every push and pul
 
 * The executable is not code-signed; Windows SmartScreen may warn on first run (upstream #40). Compare the SHA-256 of the downloaded zip with `SHA256SUMS.txt` from the same release.
 * The in-app update check still reads upstream's `.version` file. Because this build reports `2.0.0-community`, it will not offer an update; get new versions from this repository's [Releases](https://github.com/gyy147852qq-boop/Axiom/releases).
-* UI is English-only for now (localization is on the roadmap).
+* Translations are currently provided for English and Simplified Chinese only; dynamic codec/container/option lists, FFmpeg logs and error dialogs remain English.
 
 ## Roadmap
 
-* UI localization (upstream #100)
-
+* More interface languages beyond English and Simplified Chinese (community contributions welcome)
 ## Credits and license
 
 * Axiom was created by Matt McManis (2017–2021): https://github.com/MattMcManis/Axiom

@@ -18,6 +18,7 @@ Windows 平台的 FFmpeg 图形界面。
 * [2.0.0 更新了什么](#200-更新了什么)
 * [输出文件名变量（未发布）](#输出文件名变量未发布)
 * [MP2 音频输出（未发布）](#mp2-音频输出未发布)
+* [简体中文界面（未发布）](#简体中文界面未发布)
 * [下载](#下载)
 * [安装](#安装)
 * [FFmpeg](#ffmpeg)
@@ -98,6 +99,16 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * `mpg` / `avi` 容器中的 MP2 音频保持不变。
 * 生成示例：`ffmpeg -y -i song.m4a -vn -c:a mp2 -b:a 192k ... -f mp2 song.mp2`
 
+## 简体中文界面（未发布）
+
+上游 issue [#100](https://github.com/MattMcManis/Axiom/issues/100)：Axiom 现已内置 **简体中文** 界面，无需额外下载语言包。
+
+* 在 **Settings（设置）→ App（应用）→ Language（语言）** 中选择 **简体中文**，标签、选项卡、按钮和提示文字立即变为中文，无需重启；选择 **English** 即可切回英文。
+* 选择结果保存在 xiom.conf（Language_SelectedItem=zh-CN），下次启动自动恢复；旧配置文件没有该项时默认英文。
+* 主窗口和各辅助窗口约 230 条固定界面文字已翻译，运行时会变化的 Convert / Download、Sort / Inline 按钮文字也已翻译。
+* 编码、容器、预设名称（webm、H.264、Copy、CRF、VBR 等）、FFmpeg 日志和错误对话框有意保留英文，便于与命令和文档对照；本地化不会改动绑定的 ViewModel 数据，中英文下生成的命令完全一致。
+* 详细说明与实现： [docs/zh-cn-localization.md](docs/zh-cn-localization.md)。
+
 ## 下载
 
 [**最新发布（Releases）**](https://github.com/gyy147852qq-boop/Axiom/releases)
@@ -147,12 +158,11 @@ msbuild source\Axiom\Axiom.sln /p:Configuration=Release
 
 * 可执行文件没有代码签名，首次运行可能被 Windows SmartScreen 拦截（上游 #40）。请用同一 Release 里的 `SHA256SUMS.txt` 核对 zip 的 SHA-256。
 * 软件内的“检查更新”仍读取上游的 `.version` 文件；本版本号是 `2.0.0-community`，因此不会提示更新。请到本仓库的 [Releases](https://github.com/gyy147852qq-boop/Axiom/releases) 获取新版本。
-* 界面目前为英文（本地化在路线图中）。
+* 界面翻译目前仅提供英文与简体中文；编码/容器/选项的动态列表、FFmpeg 日志和错误对话框仍为英文。
 
 ## 路线图
 
-* 界面本地化（上游 #100）
-
+* 更多界面语言（在英文与简体中文之外，欢迎社区贡献）
 ## 致谢与许可
 
 * Axiom 原作者：Matt McManis（2017–2021），https://github.com/MattMcManis/Axiom

@@ -56,6 +56,7 @@ namespace Axiom
         public UpdateWindow()
         {
             InitializeComponent();
+            Localization.Apply(this);
 
             // Start Download as soon as Update Window opens
             StartDownload();

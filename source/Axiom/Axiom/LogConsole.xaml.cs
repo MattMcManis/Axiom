@@ -35,6 +35,7 @@ namespace Axiom
         public LogConsole()
         {
             InitializeComponent();
+            Localization.Apply(this);
 
             // Set Width/Height to prevent Tablets maximizing
             //this.Width = 400;
