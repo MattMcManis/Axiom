@@ -281,6 +281,13 @@ namespace Axiom
                     case "HEVC QSV":
                         VM.VideoView.Video_HWAccel_Transcode_SelectedItem = "Intel QSV";
                         break;
+
+                    // Software codecs (x264, x265, VP9, Copy, etc.) are not
+                    // hardware encoders, clear the Transcode selection so the
+                    // generated command stays consistent with the UI
+                    default:
+                        VM.VideoView.Video_HWAccel_Transcode_SelectedItem = "auto";
+                        break;
                 }
             }
         }
