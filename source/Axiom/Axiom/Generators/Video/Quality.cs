@@ -1354,6 +1354,37 @@ namespace Generate.Video
                     optFlags = remaining;
                 }
 
+                // HEVC QSV / HEVC AMF: the UHD preset supplies BT.2020 color tags
+                // as FFmpeg generic output options. Explicit UI color selections
+                // win over the preset defaults (same rule as the x265 UHD params).
+                if ((codec_SelectedItem == "HEVC QSV" ||
+                     codec_SelectedItem == "HEVC AMF") &&
+                    !string.IsNullOrWhiteSpace(optFlags))
+                {
+                    string remaining;
+
+                    if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Primaries_SelectedItem) &&
+                        VM.VideoView.Video_Color_Primaries_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-color_primaries", out remaining);
+                        optFlags = remaining;
+                    }
+
+                    if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem) &&
+                        VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-color_trc", out remaining);
+                        optFlags = remaining;
+                    }
+
+                    if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Space_SelectedItem) &&
+                        VM.VideoView.Video_Color_Space_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-colorspace", out remaining);
+                        optFlags = remaining;
+                    }
+                }
+
                 // -------------------------
                 // Combine Optimize = Tune + Profile + Level
                 // -------------------------
