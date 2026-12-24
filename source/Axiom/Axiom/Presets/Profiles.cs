@@ -380,6 +380,10 @@ namespace Profiles
                 else if (videoSpeed_IsEditable == true) // Custom
                 {
                     VM.VideoView.Video_Speed_IsEditable = true;
+                    // Clear any previous selection so the editable speed does not keep
+                    // a stale "auto" item which makes command generation skip Speed.
+                    VM.VideoView.Video_Speed_SelectedItem = "Custom";
+                    VM.VideoView.Video_Speed_SelectedIndex = -1;
                     VM.VideoView.Video_Speed_Text = inif.Read("Video", "Speed_Text");
                 }
 

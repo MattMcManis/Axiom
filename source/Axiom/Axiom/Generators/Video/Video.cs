@@ -222,7 +222,7 @@ namespace Generate.Video
             // Video BitRate None
             // Speed Auto/Null
             if (codec_SelectedItem == "Copy" ||
-                speed_SelectedItem == "auto" ||
+                (speed_SelectedItem == "auto" && ViewModel.VM.VideoView.Video_Speed_IsEditable != true) ||
                 string.IsNullOrWhiteSpace(speed_Text))
             {
                 // Halt
