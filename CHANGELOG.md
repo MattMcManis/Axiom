@@ -2,6 +2,27 @@
 
 Axiom FFmpeg UI
 
+## [2.0.0] - Dec 24, 2026 — Community Edition
+### Changed
+- Community-maintained fork of MattMcManis/Axiom (upstream last commit Nov 9, 2021); not affiliated with the original author
+- Retargeted from .NET Framework 4.5 to .NET Framework 4.8
+- Enabled Windows 10 / 11 supportedOS manifest entry
+- Bilingual README (English + Simplified Chinese)
+
+### Added
+- GitHub Actions CI: Release build on every push and pull request (windows-latest + MSBuild)
+- Tag-driven release workflow: portable zip + SHA256SUMS.txt attached to GitHub Releases
+
+### Fixed
+- NVENC CQ rate control: H.264/HEVC NVENC use `-rc:v vbr -qmin 0 -cq:v ... -b:v ...` instead of `-crf` (related #42, #41)
+- Batch mode auto bit rate overflow (`%S/1000*8/%D*1000`)
+- Custom preset import crash / validation order (#103): HW Accel, Decode and Transcode are applied before `Video: Codec` is validated, with fallback to a valid codec
+- Custom preset Speed loading (#93)
+- Invalid libx265 color options in the UHD optimize preset (#94)
+- CUVID decode mapping and HW Accel Transcode kept in sync with the selected codec (#41)
+
+### Verified
+- #47 (audio codec locked to Copy for mp4) is not reproducible on current code; experimental auto-copy logic is disabled
 ## [alpha]
 
 ## [1.9.6.1] - Jan 4, 2021

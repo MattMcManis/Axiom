@@ -56,7 +56,7 @@ namespace Axiom
         // Axiom GitHub Latest Version
         public static Version latestVersion { get; set; }
         // Alpha, Beta, Stable
-        public static string currentBuildPhase = "alpha";
+        public static string currentBuildPhase = "community";
         public static string latestBuildPhase { get; set; }
         public static string[] splitVersionBuildPhase { get; set; }
 

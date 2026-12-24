@@ -1,129 +1,132 @@
-﻿![https://github.com/MattMcManis/Axiom](https://raw.githubusercontent.com/MattMcManis/Axiom/master/images/axiom-logo-128.png)
+![Axiom](images/axiom-logo-128.png)
 
-# Axiom
-An FFmpeg GUI for Windows
+# Axiom — Community Edition
+
+An FFmpeg GUI for Windows.
+
+> **Community-maintained fork.** This repository continues [MattMcManis/Axiom](https://github.com/MattMcManis/Axiom), which has had no commits since November 2021 (see upstream [#92](https://github.com/MattMcManis/Axiom/issues/92)). It is **not affiliated with or endorsed by the original author**. Licensed under GPL-3.0, same as upstream.
+>
+> 中文说明：[README.zh-CN.md](README.zh-CN.md)
+
+[![Build](https://github.com/gyy147852qq-boop/Axiom/actions/workflows/build.yml/badge.svg)](https://github.com/gyy147852qq-boop/Axiom/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/gyy147852qq-boop/Axiom?include_prereleases)](https://github.com/gyy147852qq-boop/Axiom/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+## Contents
 
 * [Overview](#overview)
-* [Features](#features)
+* [What's new in 2.0.0](#whats-new-in-200)
 * [Downloads](#downloads)
 * [Installation](#installation)
-* [Examples](https://github.com/MattMcManis/Axiom/wiki/Examples)
+* [FFmpeg](#ffmpeg)
 * [Build](#build)
-
-&nbsp;
+* [Known issues](#known-issues)
+* [Roadmap](#roadmap)
+* [Credits and license](#credits-and-license)
 
 ## Overview
-Axiom generates command scripts to be processed by the multimedia encoder, [FFmpeg](https://www.ffmpeg.org), and streams analyzer, [FFprobe](https://ffmpeg.org/ffprobe.html).
+
+Axiom generates command scripts to be processed by the multimedia encoder [FFmpeg](https://www.ffmpeg.org) and the streams analyzer [FFprobe](https://ffmpeg.org/ffprobe.html).
 
 Convert to `webm`, `mp4`, `mkv`, `avi`, `ogv`, `mp3`, `m4a`, `ogg`, `flac`, `wav`, `png`, `jpg`, `webp` and more.
 
-![Axiom](https://raw.githubusercontent.com/MattMcManis/Axiom/master/images/axiom.png)  
-
-&nbsp;
+![Axiom screenshot](images/axiom.png)
 
 ### Features
-* The Power of FFmpeg in a Minimal Interface
-* Convert any media file to multiple formats
-* Cut Video and Audio timeline
-* Resize Video to standard aspect ratios
-* Lossless, Constant and Variable Quality
-* Auto-Quality and Copy Modes
-* Advanced Batch Processing
-* Video to Image Sequence
-* Custom User Defined Settings
-* Command Script Generator
 
-&nbsp;
+* The power of FFmpeg in a minimal Windows interface
+* Convert any media file to multiple formats
+* Cut video and audio timeline
+* Resize video to standard aspect ratios
+* Lossless, constant and variable quality
+* Auto-quality and copy modes
+* Advanced batch processing
+* Video to image sequence
+* Custom user-defined settings and presets
+* Command script generator
+
+## What's new in 2.0.0
+
+First community maintenance release (2026-12-24). Full history: [CHANGELOG.md](CHANGELOG.md).
+
+### Build and platform
+
+* Retargeted from .NET Framework 4.5 to **.NET Framework 4.8** (still a single portable `Axiom.exe`).
+* Enabled the Windows 10 / 11 `supportedOS` entry in the application manifest.
+* Added GitHub Actions CI (`windows-latest` + MSBuild): every push and pull request is built.
+* Added a tag-driven release workflow that builds the portable zip and its SHA-256 checksum.
+
+### Fixed from upstream's open issue tracker
+
+* **NVENC CQ rate control** — H.264/HEVC NVENC now emit valid NVENC flags (`-rc:v vbr -qmin 0 -cq:v ... -b:v ...`) instead of `-crf`, which NVENC ignores. (Related: upstream #42, #41.)
+* **Batch auto bit rate overflow** — the batch bit rate calculation no longer overflows on large inputs (now `%S/1000*8/%D*1000`).
+* **Custom preset import crash / validation order (upstream #103)** — HW Accel, Decode and Transcode options from a preset are applied before `Video: Codec` is validated, and an unavailable codec falls back to a valid one instead of crashing.
+* **Custom preset "Speed" loading (upstream #93)** — a preset saved with a custom encode speed now restores and emits it instead of silently keeping `auto`.
+* **Invalid libx265 color options in the UHD optimize preset (upstream #94)** — uses `colorprim=bt2020:transfer=bt2020-10:colormatrix=bt2020nc`; HDR10 color metadata from input frames is preserved.
+* **CUVID decode mapping (upstream #41)** — decoder selection and the "HW Accel Transcode" option stay in sync with the chosen codec (e.g. x265 → hevc_nvenc).
+
+### Confirmed not reproducible on current code
+
+* **Upstream #47** (audio codec box locked to `Copy` when choosing `mp4`): the experimental auto-copy feature is fully disabled in the source; selecting `mp4` sets audio codec to `AAC` and the control stays editable. Verified on `master` (146e70e) and this branch.
 
 ## Downloads
-### Axiom
-[Latest Release](https://github.com/MattMcManis/Axiom/releases)
 
-**Included Files**
-- Axiom UI
-- [FFmpeg](http://www.ffmpeg.org/download.html#build-windows)
-- [youtube-dl](https://github.com/ytdl-org/youtube-dl/releases)
-- Install Instructions
-- [User Guide pdf](https://github.com/MattMcManis/Axiom/blob/master/docs/User%20Guide.pdf)
-- Troubleshooter
+[**Latest Release**](https://github.com/gyy147852qq-boop/Axiom/releases)
+
+| Asset | Description |
+| --- | --- |
+| `Axiom-vX.Y.Z-win.zip` | Portable Axiom build (`Axiom.exe`, `Axiom.exe.config`, LICENSE, READMEs). **Does not include FFmpeg.** |
+| `SHA256SUMS.txt` | SHA-256 checksum of the zip. |
 
 **Requirements**
-- Extract 7z file with [7-Zip](https://www.7-zip.org)
-- Axiom [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48)
-- youtube-dl [Visual C++ 2010 x86](https://www.microsoft.com/en-US/download/details.aspx?id=5555) & [Python](https://www.python.org) (2.6, 2.7, or 3.2+)
 
-### FFmpeg Builds
-https://www.gyan.dev/ffmpeg/builds  
-https://github.com/BtbN/FFmpeg-Builds/releases
-
-&nbsp;
+* Windows 10 or 11
+* [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48)
+* FFmpeg (`ffmpeg.exe` and `ffprobe.exe`) — see [FFmpeg](#ffmpeg)
 
 ## Installation
-Axiom is portable and can be run from any location on the computer.
 
-1. Extract `Axiom.FFmpeg.7z` to a location of your choice.
-2. Run `Axiom.exe` or create a shortcut on the Desktop.
-3. It will automatically detect `ffmpeg.exe` and `ffprobe.exe` in the included `ffmpeg` folder.
-4. If you move the `ffmpeg` folder, set the Windows Environment Variable or specify a path in the Axiom Settings Tab.
+Axiom is portable and can be run from any folder.
 
-#### Add FFmpeg to Environment Variables (optional):
+1. Download `Axiom-vX.Y.Z-win.zip` from the latest release and extract it to a folder of your choice.
+2. Download a recent Windows FFmpeg build (see [FFmpeg](#ffmpeg)) and put `ffmpeg.exe` and `ffprobe.exe` into an `ffmpeg` folder next to `Axiom.exe`.
+3. Run `Axiom.exe` (or create a Desktop shortcut). Axiom automatically detects the `ffmpeg` folder next to it.
+4. If FFmpeg lives elsewhere, add it to the Windows `PATH` or set its path in the Axiom **Settings** tab.
 
-1. Move the `ffmpeg` folder to a location of your choice, such as `C:\Program Files\`.
-2. Go to Control Panel → System and Security → System → Advanced system settings
-3. Advanced Tab → Environment Variables → System variables → Path
-4. Add `C:\Program Files\ffmpeg\bin\`
-5. Separate multiple paths with a semicolon `;` (Windows 7, 8, 8.1)
-6. Typing `ffmpeg` in Command Prompt will now execute without needing to specify a direct path.
+Your existing Axiom settings and presets (`config.ini`) are read from the same location as before; back it up before upgrading.
 
-<a href="https://raw.githubusercontent.com/MattMcManis/Axiom/master/docs/Windows%20Environment%20Variables/Environment-Variables.png" target="_blank"><img src="https://raw.githubusercontent.com/MattMcManis/Axiom/master/docs/Windows%20Environment%20Variables/Environment-Variables.png" width="500"/></a> 
+## FFmpeg
 
----
+Since 2.0.0 the community build no longer bundles FFmpeg or youtube-dl (the bundled youtube-dl has been unmaintained for years). Get a fresh Windows build from:
 
-#### YouTube Download
-`youtube-dl.exe` is included in `Axiom.FFmpeg.7z`.  
-Requires [Microsoft Visual C++ 2010 x86](https://www.microsoft.com/en-US/download/details.aspx?id=5555) & [Python](https://www.python.org) (2.6, 2.7, or 3.2+) installed.
+* https://www.gyan.dev/ffmpeg/builds
+* https://github.com/BtbN/FFmpeg-Builds/releases
 
-Axiom will auto-detect it in its included folder. You can also add it to Windows Environment Variables or specify a path in the Axiom Settings Tab.
-
-1. Paste a YouTube URL into the Input TextBox
-2. Download file only: 
-    - Select Preset: `YouTube-DL` → `Video` or `Music`, Press `Download`
-3. Download and Convert: 
-    - Select any Presets or Settings you need and Press `Convert`
-4. Generate a Script without Downloading:
-    - Select any Settings you need and Press `Script`
-
-&nbsp;
-
-## Resources
-* [Axiom Wiki](https://github.com/MattMcManis/Axiom/wiki)
-* [FFmpeg Wiki](https://trac.ffmpeg.org/wiki)
-* [FFmpeg Documentation](https://ffmpeg.org/ffmpeg.html)
-* [FFmpeg Filters](https://ffmpeg.org/ffmpeg-filters.html)
-* Video Codecs [VP8](https://trac.ffmpeg.org/wiki/Encode/VP8), [VP9](https://trac.ffmpeg.org/wiki/Encode/VP9), [x264](https://trac.ffmpeg.org/wiki/Encode/H.264), [x265](https://trac.ffmpeg.org/wiki/Encode/H.265), [AV1](https://trac.ffmpeg.org/wiki/Encode/AV1)
-* Audio Codecs [AC3](https://en.wikipedia.org/wiki/Dolby_Digital), [AAC](https://trac.ffmpeg.org/wiki/Encode/AAC), [Opus](https://en.wikipedia.org/wiki/Opus_(audio_format)), [Vorbis](https://en.wikipedia.org/wiki/Vorbis), [MP3](https://trac.ffmpeg.org/wiki/Encode/MP3), [FLAC](https://en.wikipedia.org/wiki/FLAC)
-* [CRF Quality Guide](https://slhck.info/video/2017/02/24/crf-guide.html)
-* [VBR Quality Guide](https://slhck.info/video/2017/02/24/vbr-settings.html)
-* [Scaling Algorithms](https://i.imgur.com/5jO3ay1.png)
-* x264/x265 [Profiles](https://en.wikipedia.org/wiki/Advanced_Video_Coding#Profiles), [Levels](https://en.wikipedia.org/wiki/Advanced_Video_Coding#Levels), [Tune](https://superuser.com/a/564404)
-* [Color Space](https://www.richardlackey.com/choosing-video-color-space/)
-* [Hardware Acceleration](https://trac.ffmpeg.org/wiki/HWAccelIntro)
-
-&nbsp;
+This build is written for current FFmpeg releases (the FFmpeg 8.x / 9.x line). FFmpeg occasionally removes legacy options; if a generated command fails with `Unrecognized option`, please open an issue with the generated command and your FFmpeg version.
 
 ## Build
-Visual Studio 2022 Build Tools (MSBuild 17) or newer
-<br />
-WPF, C#, XAML (.NET Framework 4.8)
-<br />
-Visual C++ 19.0 Compiler
+
+Visual Studio 2022 Build Tools (MSBuild 17) or newer — WPF, C#, XAML (.NET Framework 4.8).
 
 ```bat
 msbuild source\Axiom\Axiom.sln /p:Configuration=Release
 ```
 
-&nbsp;
+Output: `source\Axiom\Axiom\bin\Release\Axiom.exe`. CI builds every push and pull request on `windows-latest`.
 
-[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=VTUE7KQ8RS3DN) 
+## Known issues
 
-Thank you for your support.
+* The executable is not code-signed; Windows SmartScreen may warn on first run (upstream #40). Compare the SHA-256 of the downloaded zip with `SHA256SUMS.txt` from the same release.
+* The in-app update check still reads upstream's `.version` file. Because this build reports `2.0.0-community`, it will not offer an update; get new versions from this repository's [Releases](https://github.com/gyy147852qq-boop/Axiom/releases).
+* UI is English-only for now (localization is on the roadmap).
+
+## Roadmap
+
+* Output filename variables / tokens (upstream #50)
+* MP2 audio output (upstream #104)
+* UI localization (upstream #100)
+
+## Credits and license
+
+* Axiom was created by Matt McManis (2017–2021): https://github.com/MattMcManis/Axiom
+* This community fork continues the original code under the **GNU General Public License v3.0**; see [LICENSE](LICENSE). All modifications are documented in [CHANGELOG.md](CHANGELOG.md).

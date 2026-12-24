@@ -1,0 +1,132 @@
+![Axiom](images/axiom-logo-128.png)
+
+# Axiom 社区维护版（Community Edition）
+
+Windows 平台的 FFmpeg 图形界面。
+
+> **社区维护分支说明**：本仓库延续 [MattMcManis/Axiom](https://github.com/MattMcManis/Axiom)（原仓库自 2021 年 11 月起再无提交，见上游 [#92](https://github.com/MattMcManis/Axiom/issues/92)）。本项目**与原作者无关，也未获原作者背书**。沿用上游的 GPL-3.0 许可证。
+>
+> English: [README.md](README.md)
+
+[![Build](https://github.com/gyy147852qq-boop/Axiom/actions/workflows/build.yml/badge.svg)](https://github.com/gyy147852qq-boop/Axiom/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/gyy147852qq-boop/Axiom?include_prereleases)](https://github.com/gyy147852qq-boop/Axiom/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+## 目录
+
+* [简介](#简介)
+* [2.0.0 更新了什么](#200-更新了什么)
+* [下载](#下载)
+* [安装](#安装)
+* [FFmpeg](#ffmpeg)
+* [构建](#构建)
+* [已知问题](#已知问题)
+* [路线图](#路线图)
+* [致谢与许可](#致谢与许可)
+
+## 简介
+
+Axiom 生成 FFmpeg / FFprobe 命令脚本，由 [FFmpeg](https://www.ffmpeg.org) 执行转码、[FFprobe](https://ffmpeg.org/ffprobe.html) 分析媒体流。
+
+支持输出 `webm`、`mp4`、`mkv`、`avi`、`ogv`、`mp3`、`m4a`、`ogg`、`flac`、`wav`、`png`、`jpg`、`webp` 等格式。
+
+![Axiom 界面截图](images/axiom.png)
+
+### 功能
+
+* 把 FFmpeg 的能力装进一个极简的 Windows 界面
+* 任意媒体文件转多种格式
+* 裁剪视频 / 音频时间线
+* 画面缩放与标准宽高比
+* 无损、固定质量、可变质量
+* 自动质量与 Copy 模式
+* 批量处理
+* 视频转图片序列
+* 自定义设置与预设
+* 命令脚本生成器
+
+## 2.0.0 更新了什么
+
+首个社区维护版本（2026-12-24）。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 构建与平台
+
+* 目标框架从 .NET Framework 4.5 升级到 **.NET Framework 4.8**（仍是单文件绿色版 `Axiom.exe`）。
+* 应用清单启用 Windows 10 / 11 `supportedOS` 声明。
+* 新增 GitHub Actions CI（`windows-latest` + MSBuild）：每次 push 与 PR 都会编译。
+* 新增 tag 触发的 Release 工作流：自动打包绿色版 zip 并生成 SHA-256 校验值。
+
+### 修复（来自上游未处理的 issue）
+
+* **NVENC CQ 码率控制**：H.264 / HEVC NVENC 改用 NVENC 支持的参数（`-rc:v vbr -qmin 0 -cq:v ... -b:v ...`），不再输出 NVENC 会忽略的 `-crf`。（相关：上游 #42、#41）
+* **批量模式码率计算溢出**：大批量计算改为 `%S/1000*8/%D*1000`，不再溢出。
+* **自定义预设导入崩溃 / 校验顺序（上游 #103）**：预设中的 HW Accel、Decode、Transcode 会先于 `Video: Codec` 校验应用；遇到不可用的编码自动回退到有效值，不再崩溃。
+* **自定义预设 Speed 读取（上游 #93）**：保存了自定义编码速度的预设现在能正确恢复并生成参数，不再停留在 `auto`。
+* **UHD 优化预设的 libx265 颜色参数错误（上游 #94）**：改为 `colorprim=bt2020:transfer=bt2020-10:colormatrix=bt2020nc`，保留输入帧的 HDR10 色彩元数据。
+* **CUVID 解码映射（上游 #41）**：解码器选择与 “HW Accel Transcode” 会跟随所选编码同步（如 x265 → hevc_nvenc）。
+
+### 已确认无法复现
+
+* **上游 #47**（选择 `mp4` 时音频编码下拉框被锁死为 `Copy`）：源码中实验性的自动 Copy 逻辑处于完全禁用状态；选择 `mp4` 时音频编码默认 `AAC` 且可正常切换。已在 `master`（146e70e）与本分支确认。
+
+## 下载
+
+[**最新发布（Releases）**](https://github.com/gyy147852qq-boop/Axiom/releases)
+
+| 文件 | 说明 |
+| --- | --- |
+| `Axiom-vX.Y.Z-win.zip` | 绿色版 Axiom（`Axiom.exe`、`Axiom.exe.config`、LICENSE、中英文 README）。**不含 FFmpeg** |
+| `SHA256SUMS.txt` | zip 的 SHA-256 校验值 |
+
+**运行要求**
+
+* Windows 10 / 11
+* [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48)
+* FFmpeg（`ffmpeg.exe` 与 `ffprobe.exe`）——见 [FFmpeg](#ffmpeg)
+
+## 安装
+
+Axiom 是绿色软件，放在任意文件夹都能运行。
+
+1. 从最新 Release 下载 `Axiom-vX.Y.Z-win.zip` 并解压到任意目录。
+2. 下载一份较新的 Windows 版 FFmpeg（见 [FFmpeg](#ffmpeg)），把 `ffmpeg.exe` 与 `ffprobe.exe` 放进 `Axiom.exe` 同级的 `ffmpeg` 文件夹。
+3. 运行 `Axiom.exe`（或创建桌面快捷方式）。Axiom 会自动识别同级 `ffmpeg` 目录。
+4. FFmpeg 放在别处时，把它加入 Windows `PATH`，或在 Axiom 的 **Settings** 页手动指定路径。
+
+原有的设置与预设（`config.ini`）读取位置不变；升级前建议先备份。
+
+## FFmpeg
+
+自 2.0.0 起社区版不再附带 FFmpeg 与 youtube-dl（自带的 youtube-dl 已多年未维护）。请从这里获取新版 Windows 版 FFmpeg：
+
+* https://www.gyan.dev/ffmpeg/builds
+* https://github.com/BtbN/FFmpeg-Builds/releases
+
+本项目面向新版 FFmpeg（8.x / 9.x 系列）编写。FFmpeg 偶尔会移除旧参数；如生成的命令报 `Unrecognized option`，请把生成的命令与 FFmpeg 版本一起提 issue。
+
+## 构建
+
+需要 Visual Studio 2022 Build Tools（MSBuild 17）或更新版本 —— WPF + C# + XAML（.NET Framework 4.8）。
+
+```bat
+msbuild source\Axiom\Axiom.sln /p:Configuration=Release
+```
+
+产物：`source\Axiom\Axiom\bin\Release\Axiom.exe`。CI 在 `windows-latest` 上编译每次 push 与 PR。
+
+## 已知问题
+
+* 可执行文件没有代码签名，首次运行可能被 Windows SmartScreen 拦截（上游 #40）。请用同一 Release 里的 `SHA256SUMS.txt` 核对 zip 的 SHA-256。
+* 软件内的“检查更新”仍读取上游的 `.version` 文件；本版本号是 `2.0.0-community`，因此不会提示更新。请到本仓库的 [Releases](https://github.com/gyy147852qq-boop/Axiom/releases) 获取新版本。
+* 界面目前为英文（本地化在路线图中）。
+
+## 路线图
+
+* 输出文件名变量 / token（上游 #50）
+* MP2 音频输出（上游 #104）
+* 界面本地化（上游 #100）
+
+## 致谢与许可
+
+* Axiom 原作者：Matt McManis（2017–2021），https://github.com/MattMcManis/Axiom
+* 本社区分支继续以 **GNU General Public License v3.0** 开源，见 [LICENSE](LICENSE)。所有改动记录在 [CHANGELOG.md](CHANGELOG.md)。

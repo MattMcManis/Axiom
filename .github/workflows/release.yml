@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build (Release)
+        run: msbuild source/Axiom/Axiom.sln /p:Configuration=Release /v:minimal /nologo
+
+      - name: Package portable zip and checksum
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $name = "Axiom-$tag-win"
+          $stage = "dist/$name"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "source/Axiom/Axiom/bin/Release/Axiom.exe" "$stage/"
+          Copy-Item "source/Axiom/Axiom/bin/Release/Axiom.exe.config" "$stage/"
+          Copy-Item "LICENSE" "$stage/"
+          Copy-Item "README.md" "$stage/"
+          Copy-Item "README.zh-CN.md" "$stage/"
+          Compress-Archive -Path $stage -DestinationPath "dist/$name.zip" -Force
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
+          Get-Content "dist/SHA256SUMS.txt"
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $notes = "docs/release-notes/$tag.md"
+          $args = @("release", "create", $tag, "dist/Axiom-$tag-win.zip", "dist/SHA256SUMS.txt", "--title", "Axiom $tag — Community Build")
+          if (Test-Path $notes) {
+            $args += @("--notes-file", $notes)
+          } else {
+            $args += "--generate-notes"
+          }
+          & gh @args
