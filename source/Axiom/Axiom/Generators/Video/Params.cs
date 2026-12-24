@@ -503,6 +503,26 @@ namespace Generate.Video
         };
 
         /// <summary>
+        /// x264 rate control keys which must never be overridden by an Optimize preset
+        /// </summary>
+        /// <remarks>
+        /// pass=, stats=, crf=, bitrate=, qp=, lossless.
+        /// vbv-maxrate / vbv-bufsize are intentionally not listed: the Blu-ray
+        /// preset needs them for nal-hrd=vbr (libx264 warns "NAL HRD parameters
+        /// require VBV parameters" and drops HRD without VBV). They are skipped
+        /// when the UI MaxRate / BufSize text boxes are filled in.
+        /// </remarks>
+        private static readonly HashSet<string> x264RateControlKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "pass",
+            "stats",
+            "crf",
+            "bitrate",
+            "qp",
+            "lossless"
+        };
+
+        /// <summary>
         /// Parameter key of an x265 pair (key=value) or the bare word itself
         /// </summary>
         private static string ParamKey(string pair)
@@ -635,11 +655,28 @@ namespace Generate.Video
         /// Video Optimize (Method)
         /// </summary>
         /// <remarks>
-        /// x265 Optimize presets (e.g. UHD) can carry extra -x265-params values.
-        /// They are merged into the single -x265-params built by QualityParams.
+        /// x264 / x265 Optimize presets (x264 Blu-ray, x265 UHD) can carry extra
+        /// -x264-params / -x265-params values. FFmpeg keeps only the last such
+        /// option on the command line, so they are merged into the single params
+        /// option built by QualityParams instead of being emitted a second time
+        /// by Quality.Optimize.
         /// </remarks>
-        public static void Video_Optimize()
+        public static void Video_Optimize(string codec_SelectedItem)
         {
+            string paramsOption;
+            if (codec_SelectedItem == "x264")
+            {
+                paramsOption = "-x264-params";
+            }
+            else if (codec_SelectedItem == "x265")
+            {
+                paramsOption = "-x265-params";
+            }
+            else
+            {
+                return;
+            }
+
             var optimizeItems = VM.VideoView.Video_Optimize_Items;
             string optimizeSelectedItem = VM.VideoView.Video_Optimize_SelectedItem;
 
@@ -657,7 +694,7 @@ namespace Generate.Video
             }
 
             string remaining;
-            string presetParams = ExtractOption(optimizeCommand, "-x265-params", out remaining);
+            string presetParams = ExtractOption(optimizeCommand, paramsOption, out remaining);
 
             if (string.IsNullOrWhiteSpace(presetParams))
             {
@@ -684,6 +721,54 @@ namespace Generate.Video
                 }
             }
 
+            // Explicit UI color selections also win over preset defaults: the
+            // generic -color_primaries / -color_trc / -colorspace options are
+            // ignored by libx264 / libx265 when the params string sets the same
+            // value (the params string is applied last in the encoder).
+            if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Primaries_SelectedItem) &&
+                VM.VideoView.Video_Color_Primaries_SelectedItem != "auto")
+            {
+                usedKeys.Add("colorprim");
+            }
+
+            if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem) &&
+                VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem != "auto")
+            {
+                usedKeys.Add("transfer");
+            }
+
+            if ((!string.IsNullOrEmpty(VM.VideoView.Video_Color_Matrix_SelectedItem) &&
+                 VM.VideoView.Video_Color_Matrix_SelectedItem != "auto") ||
+                (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Space_SelectedItem) &&
+                 VM.VideoView.Video_Color_Space_SelectedItem != "auto"))
+            {
+                // x264 / x265 both name the color matrix parameter colormatrix
+                usedKeys.Add("colormatrix");
+            }
+
+            // An explicit UI level wins over a preset level= key (x264 Blu-ray)
+            if (!string.IsNullOrWhiteSpace(VM.VideoView.Video_Optimize_Level_SelectedItem) &&
+                VM.VideoView.Video_Optimize_Level_SelectedItem != "none")
+            {
+                usedKeys.Add("level");
+            }
+
+            // x264 Blu-ray VBV limits stay unless the UI sets its own MaxRate / BufSize
+            if (codec_SelectedItem == "x264")
+            {
+                if (!string.IsNullOrWhiteSpace(VM.VideoView.Video_MaxRate_Text))
+                {
+                    usedKeys.Add("vbv-maxrate");
+                }
+
+                if (!string.IsNullOrWhiteSpace(VM.VideoView.Video_BufSize_Text))
+                {
+                    usedKeys.Add("vbv-bufsize");
+                }
+            }
+
+            HashSet<string> rateControlKeys = codec_SelectedItem == "x264" ? x264RateControlKeys : x265RateControlKeys;
+
             // Drop preset keys which would override rate control or duplicate
             // a value already generated here (quality params always win)
             HashSet<string> presetKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -703,7 +788,7 @@ namespace Generate.Video
                     continue;
                 }
 
-                if (x265RateControlKeys.Contains(key) ||
+                if (rateControlKeys.Contains(key) ||
                     usedKeys.Contains(key) ||
                     presetKeys.Contains(key))
                 {
@@ -795,15 +880,16 @@ namespace Generate.Video
                     // -------------------------
                     // Optimize Preset Params
                     // -------------------------
-                    // FFmpeg/libx265 keeps only the last -x265-params option on the
-                    // command line. A second -x265-params emitted later by
-                    // Quality.Optimize() replaced this one and silently dropped
-                    // crf= / pass= / lossless (2-Pass became single pass, Lossless
-                    // fell back to CRF 28). Merge the preset values into this single
-                    // -x265-params instead.
-                    if (codec_SelectedItem == "x265")
+                    // FFmpeg/libx264/libx265 keep only the last -x264-params /
+                    // -x265-params option on the command line. A second option emitted
+                    // later by Quality.Optimize() (x264 Blu-ray preset, x265 UHD
+                    // preset) replaced this one and silently dropped crf= / pass= /
+                    // lossless / UI colormatrix=. Merge the preset values into this
+                    // single params option instead.
+                    if (codec_SelectedItem == "x264" ||
+                        codec_SelectedItem == "x265")
                     {
-                        Video_Optimize();
+                        Video_Optimize(codec_SelectedItem);
                     }
 
                     // -------------------------

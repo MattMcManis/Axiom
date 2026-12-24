@@ -1376,22 +1376,25 @@ namespace Generate.Video
                 // -------------------------
                 optFlags = optimize_Items.FirstOrDefault(item => item.Name == optimize_SelectedItem)?.Command;
 
-                // x265: any -x265-params inside an Optimize preset (e.g. UHD) is merged
-                // into the single -x265-params built by Params.QualityParams. Emitting it
-                // here as a second -x265-params would replace the earlier one in FFmpeg
-                // (last option wins) and drop crf= / pass= / lossless.
-                if (codec_SelectedItem == "x265")
+                // x264 / x265: any -x264-params / -x265-params inside an Optimize preset
+                // (x264 Blu-ray, x265 UHD) is merged into the single params option built
+                // by Params.QualityParams. Emitting it here as a second option would
+                // replace the earlier one in FFmpeg (last option wins) and drop
+                // crf= / pass= / lossless / UI colormatrix=.
+                if (codec_SelectedItem == "x264" ||
+                    codec_SelectedItem == "x265")
                 {
+                    string paramsOption = codec_SelectedItem == "x264" ? "-x264-params" : "-x265-params";
                     string remaining;
-                    Params.ExtractOption(optFlags, "-x265-params", out remaining);
+                    Params.ExtractOption(optFlags, paramsOption, out remaining);
                     optFlags = remaining;
                 }
 
-                // HEVC QSV / HEVC AMF: the UHD preset supplies BT.2020 color tags
-                // as FFmpeg generic output options. Explicit UI color selections
-                // win over the preset defaults (same rule as the x265 UHD params).
-                if ((codec_SelectedItem == "HEVC QSV" ||
-                     codec_SelectedItem == "HEVC AMF") &&
+                // Hardware encoders: Optimize presets (H264 Blu-ray, HEVC QSV/AMF UHD)
+                // supply color tags as FFmpeg generic output options. Explicit UI color
+                // selections win over the preset defaults (same rule as the x264/x265
+                // params above).
+                if (Params.IsHardwareEncoder(codec_SelectedItem) &&
                     !string.IsNullOrWhiteSpace(optFlags))
                 {
                     string remaining;
