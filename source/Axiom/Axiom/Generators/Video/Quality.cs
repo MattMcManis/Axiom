@@ -1379,8 +1379,8 @@ namespace Generate.Video
                 // x264 / x265: any -x264-params / -x265-params inside an Optimize preset
                 // (x264 Blu-ray, x265 UHD) is merged into the single params option built
                 // by Params.QualityParams. Emitting it here as a second option would
-                // replace the earlier one in FFmpeg (last option wins) and drop
-                // crf= / pass= / lossless / UI colormatrix=.
+                // replace the earlier one in FFmpeg (last option wins) and drop the UI
+                // colormatrix= (x264) or crf= / pass= / lossless (x265).
                 if (codec_SelectedItem == "x264" ||
                     codec_SelectedItem == "x265")
                 {

@@ -883,9 +883,10 @@ namespace Generate.Video
                     // FFmpeg/libx264/libx265 keep only the last -x264-params /
                     // -x265-params option on the command line. A second option emitted
                     // later by Quality.Optimize() (x264 Blu-ray preset, x265 UHD
-                    // preset) replaced this one and silently dropped crf= / pass= /
-                    // lossless / UI colormatrix=. Merge the preset values into this
-                    // single params option instead.
+                    // preset) replaced this one and silently dropped the UI
+                    // colormatrix= (x264: the only entry built here) or crf= / pass= /
+                    // lossless (x265). Merge the preset values into this single params
+                    // option instead.
                     if (codec_SelectedItem == "x264" ||
                         codec_SelectedItem == "x265")
                     {
