@@ -110,11 +110,11 @@ namespace Axiom
             //OutputPath_UpdateDisplay(); 
             if (!string.IsNullOrWhiteSpace(VM.MainView.Output_Text) &&
                 VM.MainView.Batch_IsChecked == false &&
-                IsValidPath(VM.MainView.Output_Text) == true)
+                (IsValidPath(VM.MainView.Output_Text) == true || OutputNameTokens.Pattern.IsMatch(VM.MainView.Output_Text)))
             {
-                string outputDir = Path.GetDirectoryName(VM.MainView.Output_Text);
-                string outputFileName = Path.GetFileNameWithoutExtension(VM.MainView.Output_Text);
-                VM.MainView.Output_Text = Path.Combine(outputDir, outputFileName + outputExt);
+                string outputDir = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text);
+                string outputFileName = OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text);
+                VM.MainView.Output_Text = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
             }
 
             // -------------------------

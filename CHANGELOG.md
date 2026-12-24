@@ -2,6 +2,14 @@
 
 Axiom FFmpeg UI
 
+## [Unreleased]
+
+### Added
+- Output filename variables (upstream #50): `<size>`, `<vcodec>`, `<crf>`, `<preset>`, `<acodec>`, `<date>` and more are expanded in the output file name from the current settings; see `docs/output-filename-tokens.md`
+- `tests/output-filename-tokens.ps1`: regression checks for token expansion, path helpers and `OutputPath()`, run by the Build workflow
+
+### Fixed
+- The Output box no longer throws `Illegal characters in path` while placeholders with `<` / `>` are typed (.NET Framework `System.IO.Path` rejects those characters); token-safe path helpers are used in `Output.cs` and `Format.cs`
 ## [2.0.0] - Dec 24, 2026 — Community Edition
 ### Changed
 - Community-maintained fork of MattMcManis/Axiom (upstream last commit Nov 9, 2021); not affiliated with the original author

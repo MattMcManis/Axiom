@@ -16,6 +16,7 @@ Windows 平台的 FFmpeg 图形界面。
 
 * [简介](#简介)
 * [2.0.0 更新了什么](#200-更新了什么)
+* [输出文件名变量（未发布）](#输出文件名变量未发布)
 * [下载](#下载)
 * [安装](#安装)
 * [FFmpeg](#ffmpeg)
@@ -69,6 +70,23 @@ Axiom 生成 FFmpeg / FFprobe 命令脚本，由 [FFmpeg](https://www.ffmpeg.org
 
 * **上游 #47**（选择 `mp4` 时音频编码下拉框被锁死为 `Copy`）：源码中实验性的自动 Copy 逻辑处于完全禁用状态；选择 `mp4` 时音频编码默认 `AAC` 且可正常切换。已在 `master`（146e70e）与本分支确认。
 
+## 输出文件名变量（未发布）
+
+上游 issue [#50](https://github.com/MattMcManis/Axiom/issues/50)：在 **Output** 输出框的**文件名部分**写 `<变量>` 占位符，Axiom 生成输出路径时会按当前设置自动展开。
+
+```
+outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
+→ outfile 1080p x265 crf25 p-super-fast opus.mp4
+```
+
+| 变量 | 含义 |
+| --- | --- |
+| `<name>` `<inputext>` `<outputext>` | 源文件名（不含扩展名）、源扩展名、目标扩展名（不带点） |
+| `<date>` `<time>` `<datetime>` `<timestamp>` | 生成脚本时的日期时间（`2026-12-24`、`21-30-05`、`2026-12-24 21-30-05`、`20261224-213005`） |
+| `<vcodec>` `<vbitrate>` `<crf>` `<preset>` `<pixfmt>` `<size>` `<fps>` `<vsync>` `<hwaccel>` `<scaling>` `<pass>` | 当前视频设置（`x265`、`25`、`super-fast`、`1080p` 等） |
+| `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | 当前音频设置（`opus`、`128k`、`2` 等） |
+
+变量名不区分大小写，支持别名 `<videocodec>`、`<resolution>`、`<speed>`、`<audiocodec>`、`<filename>` 等；不认识的变量原样保留，空值连同多余空格一起消失，Windows 不允许的文件名字符替换为 `-`，批量模式（`%~nf`）不变。完整说明：[docs/output-filename-tokens.md](docs/output-filename-tokens.md)。
 ## 下载
 
 [**最新发布（Releases）**](https://github.com/gyy147852qq-boop/Axiom/releases)
@@ -122,7 +140,6 @@ msbuild source\Axiom\Axiom.sln /p:Configuration=Release
 
 ## 路线图
 
-* 输出文件名变量 / token（上游 #50）
 * MP2 音频输出（上游 #104）
 * 界面本地化（上游 #100）
 

@@ -16,6 +16,7 @@ An FFmpeg GUI for Windows.
 
 * [Overview](#overview)
 * [What's new in 2.0.0](#whats-new-in-200)
+* [Output filename variables (unreleased)](#output-filename-variables-unreleased)
 * [Downloads](#downloads)
 * [Installation](#installation)
 * [FFmpeg](#ffmpeg)
@@ -69,6 +70,23 @@ First community maintenance release (2026-12-24). Full history: [CHANGELOG.md](C
 
 * **Upstream #47** (audio codec box locked to `Copy` when choosing `mp4`): the experimental auto-copy feature is fully disabled in the source; selecting `mp4` sets audio codec to `AAC` and the control stays editable. Verified on `master` (146e70e) and this branch.
 
+## Output filename variables (unreleased)
+
+Upstream issue [#50](https://github.com/MattMcManis/Axiom/issues/50): write `<token>` placeholders in the file name part of the **Output** box and Axiom fills them from your current settings when it generates the output path.
+
+```
+outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
+→ outfile 1080p x265 crf25 p-super-fast opus.mp4
+```
+
+| Tokens | Meaning |
+| --- | --- |
+| `<name>` `<inputext>` `<outputext>` | source file name without extension, source extension, target extension (no dots) |
+| `<date>` `<time>` `<datetime>` `<timestamp>` | date / time the script is generated (`2026-12-24`, `21-30-05`, `2026-12-24 21-30-05`, `20261224-213005`) |
+| `<vcodec>` `<vbitrate>` `<crf>` `<preset>` `<pixfmt>` `<size>` `<fps>` `<vsync>` `<hwaccel>` `<scaling>` `<pass>` | video settings as selected (`x265`, `25`, `super-fast`, `1080p`, …) |
+| `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | audio settings as selected (`opus`, `128k`, `2`, …) |
+
+Token names are case-insensitive; aliases such as `<videocodec>`, `<resolution>`, `<speed>`, `<audiocodec>` and `<filename>` are accepted. Unknown tokens are kept as written, empty tokens vanish with their surrounding spaces, unsafe file name characters become `-`, and batch mode (`%~nf`) is unchanged. Full reference: [docs/output-filename-tokens.md](docs/output-filename-tokens.md).
 ## Downloads
 
 [**Latest Release**](https://github.com/gyy147852qq-boop/Axiom/releases)
@@ -122,7 +140,6 @@ Output: `source\Axiom\Axiom\bin\Release\Axiom.exe`. CI builds every push and pul
 
 ## Roadmap
 
-* Output filename variables / tokens (upstream #50)
 * MP2 audio output (upstream #104)
 * UI localization (upstream #100)
 

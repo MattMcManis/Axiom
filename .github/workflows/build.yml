@@ -18,6 +18,9 @@ jobs:
 
       - name: Build (Release)
         run: msbuild source/Axiom/Axiom.sln /p:Configuration=Release /v:minimal /nologo
+      - name: Test output filename tokens
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/output-filename-tokens.ps1
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

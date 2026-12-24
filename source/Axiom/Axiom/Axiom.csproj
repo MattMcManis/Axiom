@@ -182,6 +182,7 @@
     <Compile Include="MainWindow\Format.cs" />
     <Compile Include="MainWindow\Input.cs" />
     <Compile Include="MainWindow\Output.cs" />
+    <Compile Include="MainWindow\OutputNameTokens.cs" />
     <Compile Include="MainWindow\Settings.cs" />
     <Compile Include="MainWindow\Subtitles.cs" />
     <Compile Include="MainWindow\Updater.cs" />
