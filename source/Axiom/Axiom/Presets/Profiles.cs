@@ -655,6 +655,18 @@ namespace Profiles
                 else
                     listFailedImports.Add("Filter Video: Dejudder");
 
+                // Stereo3D
+                string filterVideoStereo3D = inif.Read("Filter Video", "Stereo3D_SelectedItem");
+
+                // Presets saved before Stereo3D existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterVideoStereo3D))
+                    filterVideoStereo3D = "disabled";
+
+                if (VM.FilterVideoView.FilterVideo_Stereo3D_Items.Contains(filterVideoStereo3D))
+                    VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem = filterVideoStereo3D;
+                else
+                    listFailedImports.Add("Filter Video: Stereo3D");
+
                 // Transpose
                 // Flip
                 string filterVideoFlip = inif.Read("Filter Video", "Flip_SelectedItem");
@@ -1099,6 +1111,7 @@ namespace Profiles
                 inif.Write("Filter Video", "Deband_SelectedItem", VM.FilterVideoView.FilterVideo_Deband_SelectedItem);
                 inif.Write("Filter Video", "Deshake_SelectedItem", VM.FilterVideoView.FilterVideo_Deshake_SelectedItem);
                 inif.Write("Filter Video", "Dejudder_SelectedItem", VM.FilterVideoView.FilterVideo_Dejudder_SelectedItem);
+                inif.Write("Filter Video", "Stereo3D_SelectedItem", VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem);
 
                 // Transpose
                 inif.Write("Filter Video", "Flip_SelectedItem", VM.FilterVideoView.FilterVideo_Flip_SelectedItem);

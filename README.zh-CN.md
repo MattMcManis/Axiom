@@ -120,6 +120,14 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 在 Filters（滤镜）→ Video（视频）→ Denoise（降噪）中选择 **atadenoise light / medium / strong**。
 * 三档预设分别使用 5 / 9 / 15 帧平均并匹配亮度与色度阈值，生成 `-vf "atadenoise=..."`。
 * 原有的 `nlmeans`、`hqdn3d`、`vaguedenoiser`、`removegrain` 预设保持不变。
+## 3D 立体视频：stereo3d 预设（未发布）
+
+上游 issue [#31](https://github.com/MattMcManis/Axiom/issues/31)：Filters（滤镜）→ Video（视频）新增 **Stereo3D** 滤镜，支持常见的立体 3D 片源。
+
+* 在 Filters（滤镜）→ Video（视频）→ Stereo3D 中选择 **SBS half RC**、**SBS full RC**、**TAB half RC**、**TAB full RC**、**SBS half left** 或 **SBS half right**。
+* `SBS` 表示左右并排（side-by-side），`TAB` 表示上下并排（above-below）。**RC** 预设把半宽/半高或全宽/全高布局转成红青立体（红青重影），使用 FFmpeg 默认的 Dubois 算法：`stereo3d=in=sbs2l:out=arcd`、`in=sbsl:out=arcd`、`in=ab2l:out=arcd`、`in=abl:out=arcd`。
+* **SBS half left** / **SBS half right** 则提取单眼作为普通 2D 画面（`stereo3d=in=sbs2l:out=ml` / `out=mr`）。
+* 选择会随预设配置一起保存，原有滤镜保持不变。
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

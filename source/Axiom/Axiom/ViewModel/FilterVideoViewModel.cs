@@ -89,6 +89,8 @@ namespace ViewModel
             FilterVideo_Deshake_SelectedItem = "disabled";
             FilterVideo_Dejudder_IsEnabled = true;
             FilterVideo_Dejudder_SelectedItem = "disabled";
+            FilterVideo_Stereo3D_IsEnabled = true;
+            FilterVideo_Stereo3D_SelectedItem = "disabled";
 
             // Transpose
             FilterVideo_Flip_IsEnabled = true;
@@ -425,6 +427,58 @@ namespace ViewModel
 
                 _FilterVideo_Dejudder_IsEnabled = value;
                 OnPropertyChanged("FilterVideo_Dejudder_IsEnabled");
+            }
+        }
+
+        // -------------------------
+        // Stereo3D
+        // -------------------------
+        // Items
+        public ObservableCollection<string> _FilterVideo_Stereo3D_Items = new ObservableCollection<string>()
+        {
+            "disabled",
+            "SBS half RC",
+            "SBS full RC",
+            "TAB half RC",
+            "TAB full RC",
+            "SBS half left",
+            "SBS half right"
+        };
+        public ObservableCollection<string> FilterVideo_Stereo3D_Items
+        {
+            get { return _FilterVideo_Stereo3D_Items; }
+            set { _FilterVideo_Stereo3D_Items = value; }
+        }
+        // Selected Item
+        private string _FilterVideo_Stereo3D_SelectedItem;
+        public string FilterVideo_Stereo3D_SelectedItem
+        {
+            get { return _FilterVideo_Stereo3D_SelectedItem; }
+            set
+            {
+                if (_FilterVideo_Stereo3D_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Stereo3D_SelectedItem = value;
+                OnPropertyChanged("FilterVideo_Stereo3D_SelectedItem");
+            }
+        }
+        // Controls Enable
+        private bool _FilterVideo_Stereo3D_IsEnabled = true;
+        public bool FilterVideo_Stereo3D_IsEnabled
+        {
+            get { return _FilterVideo_Stereo3D_IsEnabled; }
+            set
+            {
+                if (_FilterVideo_Stereo3D_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Stereo3D_IsEnabled = value;
+                OnPropertyChanged("FilterVideo_Stereo3D_IsEnabled");
             }
         }
 

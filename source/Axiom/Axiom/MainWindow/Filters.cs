@@ -732,6 +732,14 @@ namespace Axiom
         }
 
         /// <summary>
+        /// Filter Video - Stereo3D
+        /// </summary>
+        private void cboFilterVideo_Stereo3D_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            //VideoControls.AutoCopyVideoCodec("control");
+        }
+
+        /// <summary>
         /// Filter Video - Denoise
         /// </summary>
         private void cboFilterVideo_Denoise_SelectionChanged(object sender, SelectionChangedEventArgs e)

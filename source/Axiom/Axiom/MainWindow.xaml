@@ -5404,6 +5404,7 @@
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
+                                                    <RowDefinition Height="33" />
                                                     <RowDefinition Height="22" />
                                                 </Grid.RowDefinitions>
 
@@ -5597,6 +5598,33 @@
                                                           Grid.Column="2"
                                                           Height="22"
                                                           SelectionChanged="cboFilterVideo_Deblock_SelectionChanged" />
+
+                                                <!-- Stereo3D -->
+                                                <Label Style="{DynamicResource LabelStyle}"
+                                                       Content="Stereo3D"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Top"
+                                                       Width="85"
+                                                       FontFamily="Segoe UI Semilight"
+                                                       Grid.Row="9"
+                                                       Height="26"
+                                                       Grid.Column="1"
+                                                       ToolTip="SBS = side-by-side, TAB = top-and-bottom, RC = red/cyan anaglyph (Dubois)" />
+                                                <ComboBox x:Name="cboFilterVideo_Stereo3D"
+                                                          ItemsSource="{Binding FilterVideo_Stereo3D_Items}"
+                                                          SelectedItem="{Binding FilterVideo_Stereo3D_SelectedItem, Mode=TwoWay}"
+                                                          IsEnabled="{Binding FilterVideo_Stereo3D_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          Style="{DynamicResource ComboBoxStyle}"
+                                                          ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                          HorizontalAlignment="Left"
+                                                          Margin="0,2,0,0"
+                                                          VerticalAlignment="Top"
+                                                          Width="105"
+                                                          Grid.Row="9"
+                                                          Grid.Column="2"
+                                                          Height="22"
+                                                          SelectionChanged="cboFilterVideo_Stereo3D_SelectionChanged">
+                                                </ComboBox>
                                             </Grid>
 
 

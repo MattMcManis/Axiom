@@ -248,6 +248,8 @@ namespace Axiom
             table["Dejudder"] = "去抖动";
             table["Denoise"] = "降噪";
             table["Deshake"] = "防抖";
+            table["Stereo3D"] = "3D立体";
+            table["SBS = side-by-side, TAB = top-and-bottom, RC = red/cyan anaglyph (Dubois)"] = "SBS 为左右并排，TAB 为上下并排，RC 为红青立体（Dubois 算法）";
             table["Flip"] = "翻转";
             table["Rotate"] = "旋转";
             table["Transpose"] = "转置";

@@ -120,6 +120,14 @@ Upstream issue [#73](https://github.com/MattMcManis/Axiom/issues/73): the **Deno
 * Pick **atadenoise light**, **atadenoise medium** or **atadenoise strong** under Filters → Video → Denoise.
 * The presets average 5 / 9 / 15 frames with matching luma and chroma thresholds, emitted as `-vf "atadenoise=..."`.
 * Existing `nlmeans`, `hqdn3d`, `vaguedenoiser` and `removegrain` presets are unchanged.
+## Stereoscopic 3D filter: stereo3d presets (unreleased)
+
+Upstream issue [#31](https://github.com/MattMcManis/Axiom/issues/31): the **Stereo3D** video filter is now available under Filters → Video for common stereoscopic 3D inputs.
+
+* Pick **SBS half RC**, **SBS full RC**, **TAB half RC**, **TAB full RC**, **SBS half left** or **SBS half right** under Filters → Video → Stereo3D.
+* `SBS` means side-by-side and `TAB` means top-and-bottom (above-below). The **RC** presets convert either half or full layouts to a red/cyan anaglyph using FFmpeg's default Dubois method (`stereo3d=in=sbs2l:out=arcd`, `in=sbsl:out=arcd`, `in=ab2l:out=arcd`, `in=abl:out=arcd`).
+* **SBS half left** / **SBS half right** extract a single eye as mono (`stereo3d=in=sbs2l:out=ml` / `out=mr`).
+* The selection is saved with profiles, and existing filters are unchanged.
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.

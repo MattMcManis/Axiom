@@ -35,6 +35,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
  * Deband
  * Deshake
  * Dejudder
+ * Stereo3D
  * Selective Color Normalize
  * Selective Color
  * EQ
@@ -94,6 +95,8 @@ namespace Filters
             VM.FilterVideoView.FilterVideo_Deshake_IsEnabled = true;
             // Dejudder
             VM.FilterVideoView.FilterVideo_Dejudder_IsEnabled = true;
+            // Stereo3D
+            VM.FilterVideoView.FilterVideo_Stereo3D_IsEnabled = true;
 
             // Transpose
             // Flip
@@ -205,6 +208,8 @@ namespace Filters
             VM.FilterVideoView.FilterVideo_Deshake_IsEnabled = false;
             // Dejudder
             VM.FilterVideoView.FilterVideo_Dejudder_IsEnabled = false;
+            // Stereo3D
+            VM.FilterVideoView.FilterVideo_Stereo3D_IsEnabled = false;
             
             // Transpose
             // Flip
@@ -318,6 +323,8 @@ namespace Filters
             VM.FilterVideoView.FilterVideo_Deshake_SelectedItem = "disabled";
             // Dejudder
             VM.FilterVideoView.FilterVideo_Dejudder_SelectedItem = "disabled";
+            // Stereo3D
+            VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem = "disabled";
             
             // Transpose
             // Flip
@@ -600,6 +607,63 @@ namespace Filters
                 // Add Filter to List
                 // -------------------------
                 vFiltersList.Add("dejudder");
+            }
+        }
+
+
+        /// <summary>
+        /// Stereo3D
+        /// <summary>
+        public static void Stereo3D_Filter()
+        {
+            string selected = VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem;
+
+            if (string.IsNullOrEmpty(selected) || selected == "disabled")
+            {
+                return;
+            }
+
+            string stereo3d = string.Empty;
+
+            switch (selected)
+            {
+                // -------------------------
+                // Red/Cyan anaglyph (Dubois)
+                // -------------------------
+                case "SBS half RC":
+                    stereo3d = "stereo3d=in=sbs2l:out=arcd";
+                    break;
+
+                case "SBS full RC":
+                    stereo3d = "stereo3d=in=sbsl:out=arcd";
+                    break;
+
+                case "TAB half RC":
+                    stereo3d = "stereo3d=in=ab2l:out=arcd";
+                    break;
+
+                case "TAB full RC":
+                    stereo3d = "stereo3d=in=abl:out=arcd";
+                    break;
+
+                // -------------------------
+                // Mono left/right eye
+                // -------------------------
+                case "SBS half left":
+                    stereo3d = "stereo3d=in=sbs2l:out=ml";
+                    break;
+
+                case "SBS half right":
+                    stereo3d = "stereo3d=in=sbs2l:out=mr";
+                    break;
+            }
+
+            if (!string.IsNullOrEmpty(stereo3d))
+            {
+                // -------------------------
+                // Add Filter to List
+                // -------------------------
+                vFiltersList.Add(stereo3d);
             }
         }
 
@@ -1631,6 +1695,13 @@ namespace Filters
 
                 //  Dejudder
                 Dejudder_Filter();
+
+                // --------------------------------------------------
+                //  Fix
+                // --------------------------------------------------
+                //  Stereo3D
+                // -------------------------
+                Stereo3D_Filter();
 
                 // --------------------------------------------------
                 //  Transpose
