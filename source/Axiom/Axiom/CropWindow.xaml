@@ -165,6 +165,21 @@
                        Margin="0,-2,0,0" />
         </Button>
 
+        <!-- Auto Detect Button -->
+        <Button x:Name="btnAuto"
+                Style="{DynamicResource ButtonStyle}"
+                HorizontalAlignment="Left"
+                Margin="300,194,0,0"
+                VerticalAlignment="Top"
+                Width="80"
+                Height="22"
+                Cursor="Hand"
+                ToolTip="Detect black borders and fill crop values"
+                Click="btnAuto_Click">
+            <TextBlock Text="Auto Detect"
+                       Margin="0,-2,0,0" />
+        </Button>
+
     </Grid>
 </Window>
     

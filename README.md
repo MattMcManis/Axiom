@@ -154,6 +154,13 @@ Upstream issue [#98](https://github.com/MattMcManis/Axiom/issues/98): when Subti
 * It emits `subtitles='<input file>':si=<index>` in the `-vf` chain, e.g. `subtitles='C\:\\Videos\\movie.mkv':si=1`, so no external subtitle file has to be added.
 * External Burn is unchanged: keep Stream on `external` and add subtitle files under Mux as before. `none` adds no burn filter.
 * Embedded burn works in single-file mode only; batch mode keeps using external subtitle files. The selection is saved with profiles.
+## Auto-detect crop borders (unreleased)
+
+Upstream issue [#39](https://github.com/MattMcManis/Axiom/issues/39): the Crop window now has an **Auto Detect** button.
+
+* It runs FFmpeg `cropdetect=limit=24:round=2:reset=0` over the first 10 seconds of the selected input video and fills Width, Height, X and Y with the last detected `crop=W:H:X:Y` result (rounded to even dimensions by cropdetect).
+* Review the values and click **Set** to apply the crop as before; Auto Detect does not enable cropping by itself.
+* Works in single-file mode with the bundled or configured `ffmpeg.exe` (`<auto>` falls back to `ffmpeg` on PATH). If no black borders can be detected, the fields are left unchanged.
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.

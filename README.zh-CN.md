@@ -154,6 +154,13 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 生成的 `-vf` 链会加入 `subtitles='<输入文件>':si=<索引>`，例如 `subtitles='C\:\\Videos\\movie.mkv':si=1`，无需再添加外挂字幕文件。
 * 原有的外挂烧录保持不变：Stream 保持 `external`，照旧在 Mux 中添加字幕文件；`none` 不添加烧录滤镜。
 * 内嵌烧录仅支持单文件模式，批量模式仍使用外挂字幕文件；选择会随预设配置一起保存。
+## 自动检测裁剪黑边（未发布）
+
+上游 issue [#39](https://github.com/MattMcManis/Axiom/issues/39)：裁剪窗口新增 **自动检测（Auto Detect）** 按钮。
+
+* 对所选输入视频的前 10 秒运行 FFmpeg `cropdetect=limit=24:round=2:reset=0`，把最后一条 `crop=宽:高:X:Y` 结果填入 Width、Height、X、Y（cropdetect 会把宽高取整为偶数）。
+* 确认数值后照旧点击 **Set（设置）** 应用裁剪；自动检测本身不会直接启用裁剪。
+* 仅支持单文件模式，使用内置或已配置的 `ffmpeg.exe`（`<auto>` 时回退到 PATH 中的 `ffmpeg`）。检测不到黑边时不会修改输入框。
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

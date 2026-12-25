@@ -262,6 +262,8 @@ namespace Axiom
             table["Width of Cropped Area"] = "裁剪区域宽度";
             table["Height of Cropped Area"] = "裁剪区域高度";
             table["Clear Last Used Crop Settings"] = "清除上次使用的裁剪设置";
+            table["Auto Detect"] = "自动检测";
+            table["Detect black borders and fill crop values"] = "检测黑边并填入裁剪参数";
             table["Selective Color"] = "可选颜色";
             table["Blacks"] = "黑色";
             table["Whites"] = "白色";

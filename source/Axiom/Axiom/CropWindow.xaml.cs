@@ -21,7 +21,10 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
 using ViewModel;
@@ -125,6 +128,181 @@ namespace Axiom
             {
                 e.Handled = true;
             }
+        }
+
+
+        /// <summary>
+        /// Auto Detect Button
+        /// </summary>
+        public void btnAuto_Click(object sender, RoutedEventArgs e)
+        {
+            string inputPath = VM.MainView.Input_Text;
+
+            if (!string.IsNullOrWhiteSpace(inputPath))
+            {
+                inputPath = inputPath.Trim().Trim('"');
+            }
+
+            if (string.IsNullOrWhiteSpace(inputPath) ||
+                !File.Exists(inputPath))
+            {
+                MessageBox.Show("Select a single input video file first.",
+                                "Auto Detect Crop",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
+                return;
+            }
+
+            string cropValue;
+
+            try
+            {
+                Mouse.OverrideCursor = Cursors.Wait;
+
+                string ffmpegPath = ResolveFFmpegPath();
+                cropValue = string.IsNullOrWhiteSpace(ffmpegPath)
+                            ? null
+                            : DetectCrop(inputPath, ffmpegPath);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
+
+            if (string.IsNullOrWhiteSpace(cropValue) ||
+                !cropValue.StartsWith("crop=", StringComparison.Ordinal))
+            {
+                MessageBox.Show("Could not detect black borders in this video.",
+                                "Auto Detect Crop",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
+                return;
+            }
+
+            string[] values = cropValue.Substring("crop=".Length).Split(':');
+
+            if (values.Length == 4)
+            {
+                VM.VideoView.Video_Crop_Width_Text = values[0];
+                VM.VideoView.Video_Crop_Height_Text = values[1];
+                VM.VideoView.Video_Crop_X_Text = values[2];
+                VM.VideoView.Video_Crop_Y_Text = values[3];
+            }
+        }
+
+
+        /// <summary>
+        /// Resolve the FFmpeg executable used by cropdetect
+        /// </summary>
+        public static string ResolveFFmpegPath()
+        {
+            string configuredPath = VM.ConfigureView.FFmpegPath_Text;
+
+            if (string.IsNullOrWhiteSpace(configuredPath) ||
+                configuredPath == "<auto>")
+            {
+                string bundledPath = Path.Combine(MainWindow.appRootDir, "ffmpeg", "bin", "ffmpeg.exe");
+
+                if (File.Exists(bundledPath))
+                {
+                    return bundledPath;
+                }
+
+                return "ffmpeg";
+            }
+
+            return configuredPath.Trim().Trim('"');
+        }
+
+
+        /// <summary>
+        /// Run FFmpeg cropdetect on the first 10 seconds and return the last crop=W:H:X:Y
+        /// </summary>
+        public static string DetectCrop(string inputPath, string ffmpegPath)
+        {
+            try
+            {
+                ProcessStartInfo startInfo = new ProcessStartInfo()
+                {
+                    FileName = ffmpegPath,
+                    Arguments = "-hide_banner -nostats -i \"" + inputPath.Replace("\"", "\\\"") + "\" " +
+                                "-t 10 -vf \"cropdetect=limit=24:round=2:reset=0\" -an -sn -f null NUL",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+
+                using (Process process = new Process())
+                {
+                    process.StartInfo = startInfo;
+
+                    if (!process.Start())
+                    {
+                        return null;
+                    }
+
+                    var errorTask = process.StandardError.ReadToEndAsync();
+                    var outputTask = process.StandardOutput.ReadToEndAsync();
+
+                    if (!process.WaitForExit(30000))
+                    {
+                        try
+                        {
+                            process.Kill();
+                        }
+                        catch
+                        {
+                        }
+
+                        return null;
+                    }
+
+                    string output = errorTask.Result + "\n" + outputTask.Result;
+                    return ParseCropDetectOutput(output);
+                }
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+
+        /// <summary>
+        /// Parse the last crop=W:H:X:Y line from cropdetect output
+        /// </summary>
+        public static string ParseCropDetectOutput(string output)
+        {
+            if (string.IsNullOrEmpty(output))
+            {
+                return null;
+            }
+
+            Match lastMatch = null;
+
+            foreach (Match match in Regex.Matches(output, @"crop=(\d+):(\d+):(\d+):(\d+)"))
+            {
+                lastMatch = match;
+            }
+
+            if (lastMatch == null)
+            {
+                return null;
+            }
+
+            int width;
+            int height;
+
+            if (!int.TryParse(lastMatch.Groups[1].Value, out width) ||
+                !int.TryParse(lastMatch.Groups[2].Value, out height) ||
+                width <= 0 ||
+                height <= 0)
+            {
+                return null;
+            }
+
+            return lastMatch.Value;
         }
 
 
