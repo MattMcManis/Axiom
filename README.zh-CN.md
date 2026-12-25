@@ -89,6 +89,15 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | 当前音频设置（`opus`、`128k`、`2` 等） |
 
 变量名不区分大小写，支持别名 `<videocodec>`、`<resolution>`、`<speed>`、`<audiocodec>`、`<filename>` 等；不认识的变量原样保留，空值连同多余空格一起消失，Windows 不允许的文件名字符替换为 `-`，批量模式（`%~nf`）不变。完整说明：[docs/output-filename-tokens.md](docs/output-filename-tokens.md)。
+## 批量处理：保留文件夹结构（未发布）
+
+上游 issue [#102](https://github.com/MattMcManis/Axiom/issues/102)：批量模式现在可以把子文件夹结构原样复制到输出目录。
+
+* 开启 Batch 后，在 **Settings（设置）→ App（应用）→ Preserve Folders（保留文件夹）** 勾选即可。
+* CMD 与 PowerShell 批量脚本都会递归子文件夹（`for /r` / `Get-ChildItem -Recurse`），并在输出目录下重建相同的相对目录结构：`Input\movie.mp4`、`Input\series\ep1.mp4` 会输出为 `Output\movie.mp4`、`Output\series\ep1.mp4`。
+* 不勾选时保持原来的单文件夹批量处理，不递归子文件夹。
+* Axiom 启动 CMD 批量脚本时会启用延迟展开（`cmd.exe /v:on`）；PowerShell 通过 `Get-Item` 解析输入根目录，避免 8.3 短路径与长路径混用导致相对目录算错。
+
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

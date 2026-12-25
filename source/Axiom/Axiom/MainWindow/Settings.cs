@@ -1407,6 +1407,9 @@ namespace Axiom
             VM.ConfigureView.LogCheckBox_IsChecked = false;
             VM.ConfigureView.LogPath_Text = Log.axiomLogDir;
 
+            // Batch
+            VM.MainView.BatchPreserveFolderStructure_IsChecked = false;
+
             // Process
             VM.ConfigureView.Shell_SelectedItem = "CMD";
             VM.ConfigureView.ShellTitle_SelectedItem = "Disabled";

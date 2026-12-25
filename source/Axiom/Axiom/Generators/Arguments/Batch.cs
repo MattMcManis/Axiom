@@ -65,6 +65,10 @@ namespace Generate
 
                     List<string> ffmpegBatchArgsList = new List<string>();
 
+                    bool preserveFolders = VM.MainView.BatchPreserveFolderStructure_IsChecked;
+                    string inputRoot = VM.MainView.Input_Text.TrimEnd('\\');
+                    string outputRoot = preserveFolders ? MainWindow.BatchOutputRoot().TrimEnd('\\') : string.Empty;
+
                     switch (VM.ConfigureView.Shell_SelectedItem)
                     {
                         // -------------------------
@@ -74,36 +78,82 @@ namespace Generate
                             // -------------------------
                             // Batch Arguments Full
                             // -------------------------
-                            ffmpegBatchArgsList = new List<string>()
+                            if (preserveFolders)
                             {
-                                "cd /d",
-                                "\"" + MainWindow.BatchInputDirectory() + "\"" + " && ",
+                                string outputRootSlash = outputRoot + "\\";
 
-                                "\r\n\r\n" + "for %f in",
-                                "(*" + MainWindow.inputExt + ")",
-                                "do (echo)",
+                                ffmpegBatchArgsList = new List<string>()
+                                {
+                                    "setlocal EnableDelayedExpansion &&",
+                                    "cd /d",
+                                    "\"" + inputRoot + "\"" + " && ",
 
-                                // Video
-                                "\r\n\r\n" +
-                                Video.Quality.BatchVideoQualityAuto(VM.MainView.Batch_IsChecked,
-                                                                    VM.VideoView.Video_Codec_SelectedItem,
-                                                                    VM.VideoView.Video_Quality_SelectedItem
-                                                                   ),
+                                    "\r\n\r\n" + "for /r \"" + inputRoot + "\" %f in",
+                                    "(*" + MainWindow.inputExt + ")",
+                                    "do (echo)",
 
-                                // Audio
-                                "\r\n\r\n" +
-                                Audio.Quality.BatchAudioQualityAuto(VM.MainView.Batch_IsChecked,
-                                                                    VM.AudioView.Audio_Codec_SelectedItem,
-                                                                    VM.AudioView.Audio_Quality_SelectedItem
-                                                                   ),
-                                "\r\n\r\n" +
-                                Audio.Quality.BatchAudioBitRateLimiter(VM.AudioView.Audio_Codec_SelectedItem,
-                                                                       VM.AudioView.Audio_Quality_SelectedItem
-                                                                      ),
+                                    // Compute subfolder relative to input root and create it under output root.
+                                    // Replace the input root with "." so the result is never empty
+                                    // (an empty delayed-expansion replacement leaves the literal variable name).
+                                    "\r\n\r\n" + "&& set \"relDir=%~dpf\"",
+                                    "\r\n\r\n" + "&& set \"relDir=!relDir:" + inputRoot + "=.!\"",
+                                    "\r\n\r\n" + "&& md \"" + outputRootSlash + "!relDir!\" 2>nul",
 
-                                "\r\n\r\n" +
-                                "&&",
-                            };
+                                    // Video
+                                    "\r\n\r\n" +
+                                    Video.Quality.BatchVideoQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.VideoView.Video_Codec_SelectedItem,
+                                                                        VM.VideoView.Video_Quality_SelectedItem
+                                                                       ),
+
+                                    // Audio
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.AudioView.Audio_Codec_SelectedItem,
+                                                                        VM.AudioView.Audio_Quality_SelectedItem
+                                                                       ),
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioBitRateLimiter(VM.AudioView.Audio_Codec_SelectedItem,
+                                                                           VM.AudioView.Audio_Quality_SelectedItem
+                                                                          ),
+
+                                    "\r\n\r\n" +
+                                    "&",
+                                };
+                            }
+                            else
+                            {
+                                ffmpegBatchArgsList = new List<string>()
+                                {
+                                    "cd /d",
+                                    "\"" + MainWindow.BatchInputDirectory() + "\"" + " && ",
+
+                                    "\r\n\r\n" + "for %f in",
+                                    "(*" + MainWindow.inputExt + ")",
+                                    "do (echo)",
+
+                                    // Video
+                                    "\r\n\r\n" +
+                                    Video.Quality.BatchVideoQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.VideoView.Video_Codec_SelectedItem,
+                                                                        VM.VideoView.Video_Quality_SelectedItem
+                                                                       ),
+
+                                    // Audio
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.AudioView.Audio_Codec_SelectedItem,
+                                                                        VM.AudioView.Audio_Quality_SelectedItem
+                                                                       ),
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioBitRateLimiter(VM.AudioView.Audio_Codec_SelectedItem,
+                                                                           VM.AudioView.Audio_Quality_SelectedItem
+                                                                          ),
+
+                                    "\r\n\r\n" +
+                                    "&&",
+                                };
+                            }
 
                             // Add Arguments to ffmpegBatchArgsList
                             switch (VM.VideoView.Video_Pass_SelectedItem)
@@ -220,8 +270,11 @@ namespace Generate
                             // -------------------------
                             ffmpegBatchArgsList = new List<string>()
                             {
-                                "$files = Get-ChildItem " + "\"" + MainWindow.BatchInputDirectory().TrimEnd('\\') + "\"" + " -Filter *" + MainWindow.inputExt + ";", // trim the dir's end backslash
+                                "$files = Get-ChildItem " + "\"" + inputRoot + "\"" + " -Filter *" + MainWindow.inputExt + (preserveFolders ? " -Recurse" : "") + ";", // trim the dir's end backslash
                                 //"\r\n\r\n" + ";",
+                                (preserveFolders
+                                    ? "\r\n" + "$rootDir = (Get-Item " + "\"" + inputRoot + "\"" + ").FullName.TrimEnd('\\');"
+                                    : string.Empty),
 
                                 "\r\n\r\n" + 
                                 "foreach ($f in $files) {" +
@@ -232,6 +285,12 @@ namespace Generate
                                 "$inputName = $f.Name" + ";", // capture name + extension to variable
                                 "\r\n" +
                                 "$outputName = (Get-Item $fullName).Basename" + ";", // capture name only, remove extension
+                                "\r\n" +
+                                (preserveFolders
+                                    ? "$relativeDir = $f.DirectoryName.Substring($rootDir.Length).TrimStart('\\');" + "\r\n" +
+                                      "$outputSubDir = if ($relativeDir) { Join-Path " + "\"" + outputRoot + "\"" + " $relativeDir } else { " + "\"" + outputRoot + "\"" + " };" + "\r\n" +
+                                      "if (!(Test-Path -LiteralPath $outputSubDir)) { New-Item -ItemType Directory -Path $outputSubDir -Force | Out-Null };"
+                                    : string.Empty),
                                 "\r\n" +
                                 vBitRateBatch, // capture video bitrate to variable
                                 "\r\n" +

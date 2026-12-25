@@ -6463,6 +6463,7 @@
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
                                             </Grid.RowDefinitions>
 
                                             <!-- App -->
@@ -6628,6 +6629,21 @@
                                           Grid.Column="2"
                                           Grid.Row="3"
                                           Margin="10,2,0,0" />
+
+                                            <!-- Batch: Preserve Folder Structure -->
+                                            <CheckBox x:Name="cbxBatchPreserveFolders"
+                                          IsChecked="{Binding MainView.BatchPreserveFolderStructure_IsChecked, Mode=TwoWay}"
+                                          Content="Preserve Folders"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Top"
+                                          Margin="0,4,0,0"
+                                          ToolTipService.InitialShowDelay="500"
+                                          ToolTipService.ShowOnDisabled="True"
+                                          ToolTip="Batch: include subfolders and mirror their folder structure in the output folder."
+                                          Style="{DynamicResource CheckBoxStyle}"
+                                          Grid.Row="4"
+                                          Grid.Column="1"
+                                          Grid.ColumnSpan="2" />
                                         </Grid>
                                     </Grid>
                                 </TabItem>

@@ -74,8 +74,15 @@ namespace Encode
                 // CMD
                 // -------------------------
                 case "CMD":
+                    // Batch "Preserve Folder Structure" needs delayed expansion for its
+                    // recursive loop variables; enable it before cmd parses the command.
+                    string delayedExpansion = (VM.MainView.Batch_IsChecked == true &&
+                                               VM.MainView.BatchPreserveFolderStructure_IsChecked)
+                                              ? "/v:on "
+                                              : string.Empty;
                     System.Diagnostics.Process.Start(
                         "cmd.exe",
+                        delayedExpansion +
                         Sys.Shell.KeepWindow() +
                         // Do not use WrapWithQuotes() Method on outputDir
                         "cd " + "\"" + MainWindow.outputDir + "\"" +

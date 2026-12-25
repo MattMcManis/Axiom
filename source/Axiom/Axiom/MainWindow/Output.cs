@@ -502,6 +502,21 @@ namespace Axiom
 
 
         /// <summary>
+        /// Batch Output Directory Root (trimmed, no trailing separator)
+        /// </summary>
+        public static String BatchOutputRoot()
+        {
+            if (string.IsNullOrWhiteSpace(VM.MainView.Output_Text))
+            {
+                return VM.MainView.Input_Text.TrimEnd('\\');
+            }
+
+            // Batch Output TextBox holds the destination folder (with or without a
+            // trailing separator), not a file path.
+            return VM.MainView.Output_Text.TrimEnd('\\', '/');
+        }
+
+        /// <summary>
         /// Output Path - Batch
         /// </summary>
         public static void OutputPath_Batch()
@@ -553,8 +568,18 @@ namespace Axiom
                     else
                     {
                         // e.g. C:\Output\Path\
-                        //outputDir = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text.TrimEnd('\\') + @"\");
-                        outputDir = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text.TrimEnd('\\') + @"\");
+                        // Batch Output TextBox holds a folder; a trailing separator is
+                        // part of the folder path, otherwise keep the legacy file-parent
+                        // resolution (see output-filename-tokens test).
+                        string outputText = VM.MainView.Output_Text.TrimEnd();
+                        if (outputText.EndsWith("\\") || outputText.EndsWith("/"))
+                        {
+                            outputDir = outputText;
+                        }
+                        else
+                        {
+                            outputDir = OutputNameTokens.GetDirectoryName(outputText);
+                        }
 
                         //MessageBox.Show(outputDir); //debug
 
@@ -592,7 +617,25 @@ namespace Axiom
             // Output
             // eg. C:\Users\Example\Videos\
             //output = outputDir;
-            output = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
+            if (VM.MainView.BatchPreserveFolderStructure_IsChecked)
+            {
+                // Batch.cs defines relDir (CMD) / outputSubDir (PowerShell) for each
+                // recursive file and creates the mirrored subfolder before ffmpeg runs.
+                outputDir = BatchOutputRoot() + @"\";
+
+                if (VM.ConfigureView.Shell_SelectedItem == "PowerShell")
+                {
+                    output = "$outputSubDir\\$outputName" + outputExt;
+                }
+                else
+                {
+                    output = outputDir.TrimEnd('\\') + "\\!relDir!%~nf" + outputExt;
+                }
+            }
+            else
+            {
+                output = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
+            }
         }
 
 

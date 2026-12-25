@@ -568,6 +568,25 @@ namespace ViewModel
             }
         }
 
+        // --------------------------------------------------
+        // Batch - Preserve Folder Structure - CheckBox
+        // --------------------------------------------------
+        private bool _BatchPreserveFolderStructure_IsChecked;
+        public bool BatchPreserveFolderStructure_IsChecked
+        {
+            get { return _BatchPreserveFolderStructure_IsChecked; }
+            set
+            {
+                if (_BatchPreserveFolderStructure_IsChecked == value)
+                {
+                    return;
+                }
+
+                _BatchPreserveFolderStructure_IsChecked = value;
+                OnPropertyChanged("BatchPreserveFolderStructure_IsChecked");
+            }
+        }
+
 
 
         // --------------------------------------------------------------------------------------------------------

@@ -89,6 +89,15 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | audio settings as selected (`opus`, `128k`, `2`, …) |
 
 Token names are case-insensitive; aliases such as `<videocodec>`, `<resolution>`, `<speed>`, `<audiocodec>` and `<filename>` are accepted. Unknown tokens are kept as written, empty tokens vanish with their surrounding spaces, unsafe file name characters become `-`, and batch mode (`%~nf`) is unchanged. Full reference: [docs/output-filename-tokens.md](docs/output-filename-tokens.md).
+## Batch: preserve folder structure (unreleased)
+
+Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mode can now mirror subfolders into the output folder.
+
+* Enable **Settings → App → Preserve Folders** while Batch is on.
+* Both CMD and PowerShell batch scripts recurse into every subfolder (`for /r` / `Get-ChildItem -Recurse`) and recreate the same relative folder tree under the output folder, so `Input\movie.mp4`, `Input\series\ep1.mp4` become `Output\movie.mp4`, `Output\series\ep1.mp4`.
+* With the option off, batch mode stays the same non-recursive single-folder scan.
+* CMD output-path mode enables delayed expansion (`cmd.exe /v:on`) when Axiom launches the batch script; PowerShell resolves the input root with `Get-Item` so 8.3 short paths and long paths map to the same relative folder.
+
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.

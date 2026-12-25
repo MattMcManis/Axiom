@@ -135,6 +135,7 @@ namespace Axiom
         public static bool updateAutoCheck_IsChecked_Read { get; set; }
         public static bool cmdWindowKeep_IsChecked_Read { get; set; }
         public static bool autoSortScript_IsChecked_Read { get; set; }
+        public static bool batchPreserveFolderStructure_IsChecked_Read { get; set; }
         public static string configPath_SelectedItem_Read { get; set; }
         public static string customPresetsPath_Text_Read { get; set; }
         public static string ffmpegPath_Text_Read { get; set; }
@@ -786,6 +787,12 @@ namespace Axiom
                     VM.MainView.AutoSortScript_IsChecked = mainwindow_AutoSortScript_IsChecked;
                     autoSortScript_IsChecked_Read = mainwindow_AutoSortScript_IsChecked;
 
+                    // Batch: Preserve Folder Structure
+                    bool batchPreserveFolderStructure_IsChecked = false;
+                    bool.TryParse(Controls.Configure.ConfigFile.conf.Read("Main Window", "BatchPreserveFolderStructure_IsChecked").ToLower(), out batchPreserveFolderStructure_IsChecked);
+                    VM.MainView.BatchPreserveFolderStructure_IsChecked = batchPreserveFolderStructure_IsChecked;
+                    batchPreserveFolderStructure_IsChecked_Read = batchPreserveFolderStructure_IsChecked;
+
                     // Theme
                     string theme_SelectedItem = Controls.Configure.ConfigFile.conf.Read("Settings", "Theme_SelectedItem");
                     if (!string.IsNullOrWhiteSpace(theme_SelectedItem))
@@ -1042,6 +1049,7 @@ namespace Axiom
                     //this.WindowState != maximized_Read || //problem
                     VM.MainView.CMDWindowKeep_IsChecked != cmdWindowKeep_IsChecked_Read ||
                     VM.MainView.AutoSortScript_IsChecked != autoSortScript_IsChecked_Read ||
+                    VM.MainView.BatchPreserveFolderStructure_IsChecked != batchPreserveFolderStructure_IsChecked_Read ||
                     VM.ConfigureView.Theme_SelectedItem != theme_SelectedItem_Read ||
                     VM.ConfigureView.Language_SelectedItem != language_SelectedItem_Read ||
                     VM.ConfigureView.UpdateAutoCheck_IsChecked != updateAutoCheck_IsChecked_Read ||
@@ -1115,6 +1123,9 @@ namespace Axiom
 
                             // Auto Sort Script Toggle
                             conf.Write("Main Window", "AutoSortScript_IsChecked", VM.MainView.AutoSortScript_IsChecked.ToString().ToLower());
+
+                            // Batch: Preserve Folder Structure
+                            conf.Write("Main Window", "BatchPreserveFolderStructure_IsChecked", VM.MainView.BatchPreserveFolderStructure_IsChecked.ToString().ToLower());
 
                             // Theme
                             conf.Write("Settings", "Theme_SelectedItem", VM.ConfigureView.Theme_SelectedItem);

@@ -81,6 +81,8 @@ namespace Axiom
             table["Program Theme"] = "程序主题";
             table["Language"] = "语言";
             table["Interface language"] = "界面语言";
+            table["Preserve Folders"] = "保留文件夹";
+            table["Batch: include subfolders and mirror their folder structure in the output folder."] = "批量：包含子文件夹，并在输出文件夹中还原相同的目录结构。";
             table["Updates"] = "更新";
             table["Auto-Check"] = "自动检查";
             table["Timing"] = "时间";
