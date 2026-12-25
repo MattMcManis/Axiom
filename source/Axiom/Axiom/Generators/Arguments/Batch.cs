@@ -173,7 +173,7 @@ namespace Generate
                                 ffmpegBatchArgsList = new List<string>()
                                 {
                                     "setlocal EnableDelayedExpansion &&",
-                                    "cd /d",
+                                    "pushd",
                                     "\"" + inputRoot + "\"" + " && ",
 
                                     "\r\n\r\n" + "for /r \"" + inputRoot + "\" %f in",
@@ -216,7 +216,7 @@ namespace Generate
                                 ffmpegBatchArgsList = new List<string>()
                                 {
                                     (string.IsNullOrEmpty(batchSubtitleCmd) ? string.Empty : "setlocal EnableDelayedExpansion &&"),
-                                    "cd /d",
+                                    "pushd",
                                     "\"" + MainWindow.BatchInputDirectory() + "\"" + " && ",
 
                                     "\r\n\r\n" + "for %f in",

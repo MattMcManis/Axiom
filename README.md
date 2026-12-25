@@ -103,7 +103,14 @@ Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mo
 * Enable **Settings → App → Preserve Folders** while Batch is on.
 * Both CMD and PowerShell batch scripts recurse into every subfolder (`for /r` / `Get-ChildItem -Recurse`) and recreate the same relative folder tree under the output folder, so `Input\movie.mp4`, `Input\series\ep1.mp4` become `Output\movie.mp4`, `Output\series\ep1.mp4`.
 * With the option off, batch mode stays the same non-recursive single-folder scan.
-* CMD output-path mode enables delayed expansion (`cmd.exe /v:on`) when Axiom launches the batch script; PowerShell resolves the input root with `Get-Item` so 8.3 short paths and long paths map to the same relative folder.
+* Axiom launches CMD batch scripts with delayed expansion (`cmd.exe /v:on`) in this mode; PowerShell resolves the input root with `Get-Item` so 8.3 short paths and long paths map to the same relative folder.
+## Batch input on UNC paths (unreleased)
+
+Upstream issue [#29](https://github.com/MattMcManis/Axiom/issues/29): CMD batch scripts now accept UNC input folders such as `\\NAS\Movies`.
+
+* The generated CMD script changes to the input folder with `pushd` instead of `cd /d`; `cd /d` refuses UNC paths (`CMD does not support UNC paths as current directories`), so nothing was processed before.
+* `pushd` maps a temporary drive for UNC paths while the generated `for` loops, ffmpeg `-i` arguments and **Preserve Folders** relative-folder logic keep using the original UNC paths.
+* Local drive input paths and PowerShell batch scripts are unchanged.
 ## Subtitle and audio stream metadata in MP4/MOV (unreleased)
 
 Upstream issue [#76](https://github.com/MattMcManis/Axiom/issues/76): muxing external subtitles or audio into `mp4` / `mov` no longer drops the video, audio and subtitle metadata.

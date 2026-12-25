@@ -104,6 +104,13 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * CMD 与 PowerShell 批量脚本都会递归子文件夹（`for /r` / `Get-ChildItem -Recurse`），并在输出目录下重建相同的相对目录结构：`Input\movie.mp4`、`Input\series\ep1.mp4` 会输出为 `Output\movie.mp4`、`Output\series\ep1.mp4`。
 * 不勾选时保持原来的单文件夹批量处理，不递归子文件夹。
 * Axiom 启动 CMD 批量脚本时会启用延迟展开（`cmd.exe /v:on`）；PowerShell 通过 `Get-Item` 解析输入根目录，避免 8.3 短路径与长路径混用导致相对目录算错。
+## 批量输入支持 UNC 路径（未发布）
+
+上游 issue [#29](https://github.com/MattMcManis/Axiom/issues/29)：CMD 批量脚本现在支持 `\\NAS\Movies` 这类 UNC 输入目录。
+
+* 生成的 CMD 脚本改用 `pushd` 切换到输入目录，不再使用 `cd /d`；`cd /d` 会拒绝 UNC 路径（`CMD does not support UNC paths as current directories`），之前一个文件都不会处理。
+* `pushd` 会为 UNC 路径临时映射盘符，而生成的 `for` 循环、ffmpeg `-i` 参数以及 **Preserve Folders（保留文件夹）** 的相对目录计算仍使用原始 UNC 路径。
+* 本地磁盘输入路径与 PowerShell 批量脚本保持不变。
 ## MP4/MOV 字幕与音频流元数据（未发布）
 
 上游 issue [#76](https://github.com/MattMcManis/Axiom/issues/76)：把外挂字幕或音频混流进 `mp4` / `mov` 时，不再丢失视频、音频和字幕的元数据。
