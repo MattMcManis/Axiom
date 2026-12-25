@@ -154,6 +154,16 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 生成的 `-vf` 链会加入 `subtitles='<输入文件>':si=<索引>`，例如 `subtitles='C\:\\Videos\\movie.mkv':si=1`，无需再添加外挂字幕文件。
 * 原有的外挂烧录保持不变：Stream 保持 `external`，照旧在 Mux 中添加字幕文件；`none` 不添加烧录滤镜。
 * 内嵌烧录仅支持单文件模式，批量模式仍使用外挂字幕文件；选择会随预设配置一起保存。
+## 批量字幕匹配（未发布）
+
+上游 issue [#67](https://github.com/MattMcManis/Axiom/issues/67)：批量模式现在可以自动烧录与每个视频文件名匹配的字幕。
+
+* 开启 **Batch（批量）**，把 **Subtitle Codec（字幕编码）** 设为 **Burn（烧录）**，再勾选 **Subtitle（字幕）→ Batch Match（批量字幕匹配）**。
+* **Suffix（后缀）** 留空时，`movie.mp4` 只匹配 `movie.ass`（不会匹配 `movie.eng.ass`）；填写 `.eng`（开头的点可省略）时匹配 `movie.eng.ass`。
+* 扩展名按 `.ass`、`.srt`、`.ssa`、`.sub`、`.vtt` 的顺序查找，使用第一个存在的文件。
+* **Folder（文件夹）** 留空则在视频所在目录查找；可填相对批量输入目录的子文件夹（如 `subs`）或绝对路径。
+* 没有匹配字幕的视频仍会正常编码，滤镜自动回退为 `null`，保持 `-vf` 链合法。
+* CMD 与 PowerShell 批量脚本均支持，可与 **Preserve Folders（保留文件夹）** 同时使用；三项设置随预设保存并已加入简体中文界面；单文件模式不变。
 ## 硬件编码器自定义 CRF（未发布）
 
 上游 issue [#77](https://github.com/MattMcManis/Axiom/issues/77)：硬件编码器选择 Quality **Custom**、Pass **CRF** 时，现在会使用你输入的 CRF 值。

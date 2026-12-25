@@ -83,6 +83,12 @@ namespace Axiom
             table["Interface language"] = "界面语言";
             table["Preserve Folders"] = "保留文件夹";
             table["Batch: include subfolders and mirror their folder structure in the output folder."] = "批量：包含子文件夹，并在输出文件夹中还原相同的目录结构。";
+            table["Batch Match"] = "批量字幕匹配";
+            table["Batch mode: automatically burn subtitles matching each video file name (Subtitle Codec must be Burn)."] = "批量模式：自动烧录与每个视频文件名匹配的字幕（字幕编码需为 Burn）。";
+            table["Suffix"] = "后缀";
+            table["Optional language suffix before the subtitle extension, e.g. .eng (leave empty for video.ass)."] = "字幕扩展名前可选的语言后缀，例如 .eng（留空则匹配 video.ass）。";
+            table["Folder"] = "文件夹";
+            table["Optional subtitle folder: relative to the batch input folder (e.g. subs) or an absolute path; leave empty for the video's folder."] = "可选的字幕文件夹：相对批量输入文件夹（例如 subs）或绝对路径；留空则查找视频所在文件夹。";
             table["Updates"] = "更新";
             table["Auto-Check"] = "自动检查";
             table["Timing"] = "时间";

@@ -154,6 +154,16 @@ Upstream issue [#98](https://github.com/MattMcManis/Axiom/issues/98): when Subti
 * It emits `subtitles='<input file>':si=<index>` in the `-vf` chain, e.g. `subtitles='C\:\\Videos\\movie.mkv':si=1`, so no external subtitle file has to be added.
 * External Burn is unchanged: keep Stream on `external` and add subtitle files under Mux as before. `none` adds no burn filter.
 * Embedded burn works in single-file mode only; batch mode keeps using external subtitle files. The selection is saved with profiles.
+## Batch subtitle matching (unreleased)
+
+Upstream issue [#67](https://github.com/MattMcManis/Axiom/issues/67): batch mode can now automatically burn the subtitle file that matches each video's file name.
+
+* Turn **Batch** on, set **Subtitle Codec** to **Burn**, then check **Subtitle → Batch Match**.
+* Leave **Suffix** empty to match `movie.mp4` with `movie.ass` only; enter `.eng` (a leading dot is optional) to match `movie.eng.ass`.
+* Extensions are checked in order `.ass`, `.srt`, `.ssa`, `.sub`, `.vtt`; the first existing file wins.
+* Leave **Folder** empty to look next to each video, enter a relative folder such as `subs` (resolved against the batch input folder) or an absolute path.
+* Videos with no matching subtitle are still encoded; their filter falls back to `null` so the `-vf` chain stays valid.
+* Works in CMD and PowerShell batch scripts, with or without **Preserve Folders**. The three options are saved in profiles and localized in the Simplified Chinese UI; single-file mode is unchanged.
 ## Hardware encoder Custom CRF (unreleased)
 
 Upstream issue [#77](https://github.com/MattMcManis/Axiom/issues/77): choosing Quality **Custom** with Pass **CRF** on a hardware encoder now uses the CRF value you enter.

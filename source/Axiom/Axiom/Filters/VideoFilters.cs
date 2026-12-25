@@ -594,6 +594,26 @@ namespace Filters
                 return;
             }
 
+            // -------------------------
+            // Batch subtitle matching
+            // Per-file subtitle path is resolved by the generated batch script;
+            // its variable is either "null" or "subtitles='...'".
+            // -------------------------
+            if (VM.MainView.Batch_IsChecked &&
+                VM.SubtitleView.Subtitle_BatchMatch_IsChecked)
+            {
+                if (VM.ConfigureView.Shell_SelectedItem == "PowerShell")
+                {
+                    vFiltersList.Add("$batchSubtitleFilter");
+                }
+                else
+                {
+                    vFiltersList.Add("!batchSubtitleFilter!");
+                }
+
+                return;
+            }
+
             if (Generate.Subtitle.Subtitle.subtitleFileNamesList.Count > 0)
             {
                 // Join File Names List

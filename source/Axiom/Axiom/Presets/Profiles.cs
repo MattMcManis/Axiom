@@ -585,6 +585,13 @@ namespace Profiles
                 else
                     listFailedImports.Add("Subtitle: Stream");
 
+                // Batch subtitle matching
+                bool subtitleBatchMatch;
+                bool.TryParse(inif.Read("Subtitle", "BatchMatch_IsChecked"), out subtitleBatchMatch);
+                VM.SubtitleView.Subtitle_BatchMatch_IsChecked = subtitleBatchMatch;
+                VM.SubtitleView.Subtitle_BatchSuffix_Text = inif.Read("Subtitle", "BatchSuffix_Text");
+                VM.SubtitleView.Subtitle_BatchFolder_Text = inif.Read("Subtitle", "BatchFolder_Text");
+
 
                 // --------------------------------------------------
                 // Filter Video
@@ -1131,6 +1138,11 @@ namespace Profiles
 
                 // Stream
                 inif.Write("Subtitle", "Stream_SelectedItem", VM.SubtitleView.Subtitle_Stream_SelectedItem);
+
+                // Batch subtitle matching
+                inif.Write("Subtitle", "BatchMatch_IsChecked", VM.SubtitleView.Subtitle_BatchMatch_IsChecked.ToString().ToLower());
+                inif.Write("Subtitle", "BatchSuffix_Text", VM.SubtitleView.Subtitle_BatchSuffix_Text);
+                inif.Write("Subtitle", "BatchFolder_Text", VM.SubtitleView.Subtitle_BatchFolder_Text);
 
 
                 // --------------------------------------------------

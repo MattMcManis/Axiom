@@ -77,6 +77,10 @@ namespace ViewModel
 
             Subtitle_Delay_IsEnabled = false;
             Subtitle_Delay_Text = string.Empty;
+
+            Subtitle_BatchMatch_IsChecked = false;
+            Subtitle_BatchSuffix_Text = string.Empty;
+            Subtitle_BatchFolder_Text = string.Empty;
         }
 
 
@@ -265,6 +269,61 @@ namespace ViewModel
 
                 _Subtitle_Stream_IsEnabled = value;
                 OnPropertyChanged("Subtitle_Stream_IsEnabled");
+            }
+        }
+
+
+        // --------------------------------------------------
+        // Batch Subtitle Matching
+        // --------------------------------------------------
+        // CheckBox
+        private bool _Subtitle_BatchMatch_IsChecked;
+        public bool Subtitle_BatchMatch_IsChecked
+        {
+            get { return _Subtitle_BatchMatch_IsChecked; }
+            set
+            {
+                if (_Subtitle_BatchMatch_IsChecked == value)
+                {
+                    return;
+                }
+
+                _Subtitle_BatchMatch_IsChecked = value;
+                OnPropertyChanged("Subtitle_BatchMatch_IsChecked");
+            }
+        }
+
+        // Language Suffix
+        private string _Subtitle_BatchSuffix_Text = string.Empty;
+        public string Subtitle_BatchSuffix_Text
+        {
+            get { return _Subtitle_BatchSuffix_Text; }
+            set
+            {
+                if (_Subtitle_BatchSuffix_Text == value)
+                {
+                    return;
+                }
+
+                _Subtitle_BatchSuffix_Text = value;
+                OnPropertyChanged("Subtitle_BatchSuffix_Text");
+            }
+        }
+
+        // Subtitle Folder
+        private string _Subtitle_BatchFolder_Text = string.Empty;
+        public string Subtitle_BatchFolder_Text
+        {
+            get { return _Subtitle_BatchFolder_Text; }
+            set
+            {
+                if (_Subtitle_BatchFolder_Text == value)
+                {
+                    return;
+                }
+
+                _Subtitle_BatchFolder_Text = value;
+                OnPropertyChanged("Subtitle_BatchFolder_Text");
             }
         }
 

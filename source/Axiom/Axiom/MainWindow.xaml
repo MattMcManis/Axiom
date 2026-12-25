@@ -4938,6 +4938,9 @@
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="22" />
+                                <RowDefinition Height="33" />
+                                <RowDefinition Height="33" />
+                                <RowDefinition Height="33" />
                             </Grid.RowDefinitions>
 
                             <!-- Subtitle Codec -->
@@ -5255,6 +5258,81 @@
                                          Margin="0,2,0,0" 
                                          KeyUp="tbxSubtitle_Delay_KeyUp"
                                          />-->
+
+                        <!-- Batch Subtitle Matching -->
+                            <CheckBox x:Name="cbxSubtitle_BatchMatch"
+                                      IsChecked="{Binding Subtitle_BatchMatch_IsChecked, Mode=TwoWay}"
+                                      Content="Batch Match"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Top"
+                                      Margin="0,4,0,0"
+                                      ToolTipService.InitialShowDelay="500"
+                                      ToolTipService.ShowOnDisabled="True"
+                                      ToolTip="Batch mode: automatically burn subtitles matching each video file name (Subtitle Codec must be Burn)."
+                                      Style="{DynamicResource CheckBoxStyle}"
+                                      Grid.Row="10"
+                                      Grid.Column="1"
+                                      Grid.ColumnSpan="2" />
+
+                            <!-- Batch Subtitle Suffix -->
+                            <Label Style="{DynamicResource LabelStyle}"
+                                   Content="Suffix"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Width="85"
+                                   ToolTipService.InitialShowDelay="500"
+                                   ToolTipService.ShowOnDisabled="True"
+                                   ToolTip="Optional language suffix before the subtitle extension, e.g. .eng (leave empty for video.ass)."
+                                   FontFamily="Segoe UI Semilight"
+                                   Grid.Row="11"
+                                   Grid.Column="1" />
+                            <TextBox x:Name="tbxSubtitle_BatchSuffix"
+                                     Text="{Binding Subtitle_BatchSuffix_Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Subtitle_BatchMatch_IsChecked}"
+                                     Style="{DynamicResource TextBoxStyle}"
+                                     HorizontalAlignment="Left"
+                                     Height="22"
+                                     Width="105"
+                                     Padding="2, 1, 0, 0"
+                                     TextWrapping="NoWrap"
+                                     VerticalAlignment="Top"
+                                     MaxLines="1"
+                                     ToolTipService.InitialShowDelay="500"
+                                     ToolTipService.ShowOnDisabled="True"
+                                     ToolTip="Optional language suffix before the subtitle extension, e.g. .eng (leave empty for video.ass)."
+                                     Grid.Column="2"
+                                     Grid.Row="11"
+                                     Margin="0,2,0,0" />
+
+                            <!-- Batch Subtitle Folder -->
+                            <Label Style="{DynamicResource LabelStyle}"
+                                   Content="Folder"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Width="85"
+                                   ToolTipService.InitialShowDelay="500"
+                                   ToolTipService.ShowOnDisabled="True"
+                                   ToolTip="Optional subtitle folder: relative to the batch input folder (e.g. subs) or an absolute path; leave empty for the video's folder."
+                                   FontFamily="Segoe UI Semilight"
+                                   Grid.Row="12"
+                                   Grid.Column="1" />
+                            <TextBox x:Name="tbxSubtitle_BatchFolder"
+                                     Text="{Binding Subtitle_BatchFolder_Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Subtitle_BatchMatch_IsChecked}"
+                                     Style="{DynamicResource TextBoxStyle}"
+                                     HorizontalAlignment="Left"
+                                     Height="22"
+                                     Width="105"
+                                     Padding="2, 1, 0, 0"
+                                     TextWrapping="NoWrap"
+                                     VerticalAlignment="Top"
+                                     MaxLines="1"
+                                     ToolTipService.InitialShowDelay="500"
+                                     ToolTipService.ShowOnDisabled="True"
+                                     ToolTip="Optional subtitle folder: relative to the batch input folder (e.g. subs) or an absolute path; leave empty for the video's folder."
+                                     Grid.Column="2"
+                                     Grid.Row="12"
+                                     Margin="0,2,0,0" />
 
                         </Grid>
 
