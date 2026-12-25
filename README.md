@@ -113,6 +113,13 @@ Upstream issue [#76](https://github.com/MattMcManis/Axiom/issues/76): muxing ext
 * Multiple `-map` and `-metadata:s:*` options are separated by spaces, so the generated inline command no longer joins them as `-map 1:s?-map 2:s?`.
 * Example output tags after muxing `video.mkv` + `en.srt` + `nl.srt`: video `language=eng`, audio `language=eng`, subtitle 0 `language=eng title="English"`, subtitle 1 `language=nld title="Nederlands"`, container `title=...`.
 
+## Video Denoise: atadenoise presets (unreleased)
+
+Upstream issue [#73](https://github.com/MattMcManis/Axiom/issues/73): the **Denoise** video filter also offers FFmpeg's temporal **atadenoise** filter in three presets.
+
+* Pick **atadenoise light**, **atadenoise medium** or **atadenoise strong** under Filters → Video → Denoise.
+* The presets average 5 / 9 / 15 frames with matching luma and chroma thresholds, emitted as `-vf "atadenoise=..."`.
+* Existing `nlmeans`, `hqdn3d`, `vaguedenoiser` and `removegrain` presets are unchanged.
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.

@@ -693,6 +693,24 @@ namespace Filters
                     case "removegrain strong":
                         denoise = "removegrain=24";
                         break;
+
+                    // -------------------------
+                    // atadenoise
+                    // -------------------------
+                    // Light
+                    case "atadenoise light":
+                        denoise = "atadenoise=0a=0.01:0b=0.02:1a=0.01:1b=0.02:2a=0.01:2b=0.02:s=5";
+                        break;
+
+                    // Medium
+                    case "atadenoise medium":
+                        denoise = "atadenoise=0a=0.02:0b=0.04:1a=0.02:1b=0.04:2a=0.02:2b=0.04:s=9";
+                        break;
+
+                    // Strong
+                    case "atadenoise strong":
+                        denoise = "atadenoise=0a=0.04:0b=0.08:1a=0.04:1b=0.08:2a=0.04:2b=0.08:s=15";
+                        break;
                 }
 
                 //switch (VM.FilterVideoView.FilterVideo_Denoise_SelectedItem)

@@ -113,6 +113,13 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 多条 `-map` 和 `-metadata:s:*` 之间用空格分隔，生成的单行命令不会再粘成 `-map 1:s?-map 2:s?`。
 * 混流 `video.mkv` + `en.srt` + `nl.srt` 后的标签示例：视频 `language=eng`、音频 `language=eng`、字幕 0 `language=eng title="English"`、字幕 1 `language=nld title="Nederlands"`、容器 `title=...`。
 
+## 视频降噪：atadenoise 预设（未发布）
+
+上游 issue [#73](https://github.com/MattMcManis/Axiom/issues/73)：**Denoise（降噪）** 滤镜新增 FFmpeg 时域降噪滤镜 **atadenoise** 的三档预设。
+
+* 在 Filters（滤镜）→ Video（视频）→ Denoise（降噪）中选择 **atadenoise light / medium / strong**。
+* 三档预设分别使用 5 / 9 / 15 帧平均并匹配亮度与色度阈值，生成 `-vf "atadenoise=..."`。
+* 原有的 `nlmeans`、`hqdn3d`、`vaguedenoiser`、`removegrain` 预设保持不变。
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

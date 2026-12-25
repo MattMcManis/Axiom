@@ -457,6 +457,11 @@ namespace ViewModel
             "removegrain medium",
             "removegrain strong",
 
+            // atadenoise
+            "atadenoise light",
+            "atadenoise medium",
+            "atadenoise strong",
+
             //"light",
             //"medium",
             //"heavy",
