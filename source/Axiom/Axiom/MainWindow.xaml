@@ -4992,7 +4992,7 @@
                                       Width="105"
                                       ToolTipService.InitialShowDelay="500"
                                       ToolTipService.ShowOnDisabled="True"
-                                      ToolTip="Subtitle Stream to keep. Add External Subtitle files. Mark CheckBox for Default."
+                                      ToolTip="Subtitle Stream to keep. Add External Subtitle files. Mark CheckBox for Default. Burn: choose embedded 0-9 to burn an internal subtitle track (single file)."
                                       FontFamily="Segoe UI Semilight"
                                       Grid.Row="1"
                                       Grid.Column="2"

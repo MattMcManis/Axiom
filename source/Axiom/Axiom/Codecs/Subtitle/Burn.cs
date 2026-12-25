@@ -45,7 +45,17 @@ namespace Controls.Subtitles.Codec
         public ObservableCollection<string> stream { get; set; } = new ObservableCollection<string>()
         {
             "none",
-            "external"
+            "external",
+            "embedded 0",
+            "embedded 1",
+            "embedded 2",
+            "embedded 3",
+            "embedded 4",
+            "embedded 5",
+            "embedded 6",
+            "embedded 7",
+            "embedded 8",
+            "embedded 9"
         };
 
 

@@ -207,6 +207,7 @@ namespace Axiom
             table["Show Advanced Bit Rate Controls"] = "显示高级比特率控制";
             table["Subtitle Stream to keep."] = "保留的字幕流。";
             table["Subtitle Stream to keep. Add External Subtitle files. Mark CheckBox for Default."] = "保留的字幕流。可添加外挂字幕文件，勾选复选框设为默认。";
+            table["Subtitle Stream to keep. Add External Subtitle files. Mark CheckBox for Default. Burn: choose embedded 0-9 to burn an internal subtitle track (single file)."] = "保留的字幕流。可添加外挂字幕文件，勾选复选框设为默认。Burn（烧录）时可选择 embedded 0-9 烧录内嵌字幕轨（仅单文件）。";
             table["Toggle Variable Bit Rate for Vorbis (always), Opus, Lame, AAC, (if not Auto)."] = "切换可变比特率（Vorbis 始终启用，Opus、Lame、AAC 在非 Auto 时生效）。";
             table["Toggle Variable Bit Rate."] = "切换可变比特率。";
             table["Video Bit Rate (e.g. 1000K or 1M)"] = "视频比特率（例如 1000K 或 1M）";

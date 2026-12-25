@@ -146,6 +146,14 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
   * **Mid（折中）**：介于均衡与对白之间：`c0=0.5*c0+0.4*c2+0.1*c4`，`c1=0.5*c1+0.4*c2+0.1*c5`。
   * **DPLII**：供 Dolby Pro Logic II 解码器还原的矩阵：`c0=0.3254*c0+0.2301*c2+0.2818*c4+0.1627*c5`，`c1=0.3254*c1+0.2301*c2-0.1627*c4-0.2818*c5`。
 * 7.1 输入要转立体声时，同时启用 **7.1 to 5.1** 与一个 **Stereo Mix** 预设，滤镜按此顺序执行。两项默认均为 `disabled`，选择会随预设配置一起保存。
+## 烧录内嵌字幕（未发布）
+
+上游 issue [#98](https://github.com/MattMcManis/Axiom/issues/98)：Subtitle Codec（字幕编码）选择 **Burn（烧录）** 时，Stream（字幕流）下拉框在 `external` 之外新增 `embedded 0` 至 `embedded 9`。
+
+* 选择 `embedded 1` 表示烧录输入文件里的第 2 条字幕轨（索引从 0 开始，只统计字幕流）。
+* 生成的 `-vf` 链会加入 `subtitles='<输入文件>':si=<索引>`，例如 `subtitles='C\:\\Videos\\movie.mkv':si=1`，无需再添加外挂字幕文件。
+* 原有的外挂烧录保持不变：Stream 保持 `external`，照旧在 Mux 中添加字幕文件；`none` 不添加烧录滤镜。
+* 内嵌烧录仅支持单文件模式，批量模式仍使用外挂字幕文件；选择会随预设配置一起保存。
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

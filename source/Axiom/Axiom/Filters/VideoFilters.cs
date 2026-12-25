@@ -564,8 +564,37 @@ namespace Filters
         {
             string burn = string.Empty;
 
-            if (VM.SubtitleView.Subtitle_Codec_SelectedItem == "Burn" &&
-                Generate.Subtitle.Subtitle.subtitleFileNamesList.Count > 0)
+            if (VM.SubtitleView.Subtitle_Codec_SelectedItem != "Burn")
+            {
+                return;
+            }
+
+            // -------------------------
+            // Embedded Subtitle Stream (single file)
+            // e.g. subtitles='C\:\\Videos\\input.mkv':si=1
+            // Stream index is relative to subtitle streams (0 = first subtitle track)
+            // -------------------------
+            string subtitleStream = VM.SubtitleView.Subtitle_Stream_SelectedItem;
+
+            if (!string.IsNullOrEmpty(subtitleStream) &&
+                subtitleStream.StartsWith("embedded ", StringComparison.Ordinal) &&
+                VM.MainView.Batch_IsChecked == false)
+            {
+                int embeddedIndex;
+
+                if (int.TryParse(subtitleStream.Substring("embedded ".Length), out embeddedIndex) &&
+                    embeddedIndex >= 0 &&
+                    !string.IsNullOrWhiteSpace(VM.MainView.Input_Text))
+                {
+                    string input = EscapeSubtitleFilterPath(MainWindow.WrapWithQuotes(VM.MainView.Input_Text));
+                    burn = "subtitles=" + input + ":si=" + embeddedIndex;
+                    vFiltersList.Add(burn);
+                }
+
+                return;
+            }
+
+            if (Generate.Subtitle.Subtitle.subtitleFileNamesList.Count > 0)
             {
                 // Join File Names List
                 //string files = string.Join(",", subtitleFileNamesList.Where(s => !string.IsNullOrEmpty(s)));
@@ -576,11 +605,7 @@ namespace Filters
                 // -------------------------
                 // Get First Subtitle File
                 // -------------------------
-                string file = Generate.Subtitle.Subtitle.subtitleFilePathsList.First() //"C:\Users\Axiom\Videos\subtitles.srt"
-                                               .Replace("`\"", @"'")    //`"C:\Users\Axiom\Videos\subtitles.srt`" (escaped)
-                                               .Replace("\"", @"'")    //'C:\Users\Axiom\Videos\subtitles.srt'
-                                               .Replace(@"\", @"\\")   //'C:\\Users\\Axiom\\Videos\\subtitles.srt'
-                                               .Replace(@":", @"\:");  //'C\:\Users\Axiom\Videos\subtitles.srt'
+                string file = EscapeSubtitleFilterPath(Generate.Subtitle.Subtitle.subtitleFilePathsList.First()); //"C:\Users\Axiom\Videos\subtitles.srt"
 
                 // -------------------------
                 // Create Subtitles Filter
@@ -592,6 +617,18 @@ namespace Filters
                 // -------------------------
                 vFiltersList.Add(burn);
             }
+        }
+
+
+        /// <summary>
+        /// Escape a file path for the subtitles filter
+        /// </summary>
+        private static string EscapeSubtitleFilterPath(string path)
+        {
+            return path.Replace("`\"", @"'")    //`"C:\Users\Axiom\Videos\subtitles.srt`" (escaped)
+                       .Replace("\"", @"'")     //'C:\Users\Axiom\Videos\subtitles.srt'
+                       .Replace(@"\", @"\\")    //'C:\\Users\\Axiom\\Videos\\subtitles.srt'
+                       .Replace(@":", @"\:");   //'C\:\\Users\\Axiom\\Videos\\subtitles.srt'
         }
 
 

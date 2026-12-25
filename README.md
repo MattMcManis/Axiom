@@ -146,6 +146,14 @@ Upstream issue [#70](https://github.com/MattMcManis/Axiom/issues/70): **Filters 
   * **Mid** — intermediate mix: `c0=0.5*c0+0.4*c2+0.1*c4`, `c1=0.5*c1+0.4*c2+0.1*c5`.
   * **DPLII** — Dolby Pro Logic II matrix for a DPLII decoder: `c0=0.3254*c0+0.2301*c2+0.2818*c4+0.1627*c5`, `c1=0.3254*c1+0.2301*c2-0.1627*c4-0.2818*c5`.
 * For 7.1 → stereo enable both **7.1 to 5.1** and a **Stereo Mix** preset; filters run in that order. Both are `disabled` by default and saved with profiles.
+## Burn embedded subtitles (unreleased)
+
+Upstream issue [#98](https://github.com/MattMcManis/Axiom/issues/98): when Subtitle Codec is **Burn**, the Stream dropdown now lists `embedded 0` through `embedded 9` next to `external`.
+
+* Pick `embedded 1` to burn the second subtitle track inside the input file (the index is zero-based, counted only among subtitle streams).
+* It emits `subtitles='<input file>':si=<index>` in the `-vf` chain, e.g. `subtitles='C\:\\Videos\\movie.mkv':si=1`, so no external subtitle file has to be added.
+* External Burn is unchanged: keep Stream on `external` and add subtitle files under Mux as before. `none` adds no burn filter.
+* Embedded burn works in single-file mode only; batch mode keeps using external subtitle files. The selection is saved with profiles.
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.
