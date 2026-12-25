@@ -292,6 +292,11 @@ namespace Axiom
             table["Highpass"] = "高通";
             table["Lowpass"] = "低通";
             table["Headphones"] = "耳机";
+            table["Downmix"] = "下混";
+            table["7.1 to 5.1"] = "7.1 转 5.1";
+            table["Stereo Mix"] = "立体声混音";
+            table["Fold 7.1 rear and side channels into 5.1 surrounds (pan=5.1); requires a 7.1 input"] = "将 7.1 的后置与侧置声道并入 5.1 环绕声（pan=5.1）；需要 7.1 输入";
+            table["Downmix 5.1 to stereo with clip-safe pan coefficients; enable 7.1 to 5.1 first for 7.1 input"] = "使用防削波的 pan 系数将 5.1 下混为立体声；7.1 输入请先启用 7.1 转 5.1";
 
             return table;
         }

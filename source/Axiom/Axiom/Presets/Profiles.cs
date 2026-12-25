@@ -902,6 +902,30 @@ namespace Profiles
                 else
                     listFailedImports.Add("Filter Audio: Headphones");
 
+                // Downmix 7.1 to 5.1
+                string filterAudioDownmix71 = inif.Read("Filter Audio", "Downmix71_SelectedItem");
+
+                // Presets saved before Downmix existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterAudioDownmix71))
+                    filterAudioDownmix71 = "disabled";
+
+                if (VM.FilterAudioView.FilterAudio_Downmix71_Items.Contains(filterAudioDownmix71))
+                    VM.FilterAudioView.FilterAudio_Downmix71_SelectedItem = filterAudioDownmix71;
+                else
+                    listFailedImports.Add("Filter Audio: Downmix 7.1 to 5.1");
+
+                // Stereo Mix
+                string filterAudioStereoMix = inif.Read("Filter Audio", "StereoMix_SelectedItem");
+
+                // Presets saved before Stereo Mix existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterAudioStereoMix))
+                    filterAudioStereoMix = "disabled";
+
+                if (VM.FilterAudioView.FilterAudio_StereoMix_Items.Contains(filterAudioStereoMix))
+                    VM.FilterAudioView.FilterAudio_StereoMix_SelectedItem = filterAudioStereoMix;
+                else
+                    listFailedImports.Add("Filter Audio: Stereo Mix");
+
                 // Tempo
                 double filterAudio_Tempo_Value;
                 double.TryParse(inif.Read("Filter Audio", "Tempo_Value"), out filterAudio_Tempo_Value);
@@ -1204,6 +1228,12 @@ namespace Profiles
 
                 // Headphones
                 inif.Write("Filter Audio", "Headphones_SelectedItem", VM.FilterAudioView.FilterAudio_Headphones_SelectedItem);
+
+                // Downmix 7.1 to 5.1
+                inif.Write("Filter Audio", "Downmix71_SelectedItem", VM.FilterAudioView.FilterAudio_Downmix71_SelectedItem);
+
+                // Stereo Mix
+                inif.Write("Filter Audio", "StereoMix_SelectedItem", VM.FilterAudioView.FilterAudio_StereoMix_SelectedItem);
 
                 // Tempo
                 inif.Write("Filter Audio", "Tempo_Value", VM.FilterAudioView.FilterAudio_Tempo_Value.ToString());

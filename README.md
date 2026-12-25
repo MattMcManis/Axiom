@@ -135,6 +135,17 @@ Upstream issue [#32](https://github.com/MattMcManis/Axiom/issues/32): the **Inte
 * Pick **30 fps**, **60 fps** or **120 fps** under Filters → Video → Interpolate.
 * Each preset emits `-vf "minterpolate=fps=<rate>:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"` and changes the output frame rate to the chosen target.
 * Leave Video → Frame Rate on **auto** so the interpolated frame rate reaches the output; `disabled` (default) adds no filter, and the selection is saved with profiles.
+## Multichannel audio downmix presets (unreleased)
+
+Upstream issue [#70](https://github.com/MattMcManis/Axiom/issues/70): **Filters → Audio → Downmix** adds clip-safe multichannel downmix presets using FFmpeg's `pan` filter.
+
+* **7.1 to 5.1** folds the rear (`BL`/`BR`) and side (`SL`/`SR`) channels into the two surround channels: `pan=5.1|c0=c0|c1=c1|c2=c2|c3=c3|c4=0.5*c4+0.5*c6|c5=0.5*c5+0.5*c7`. It requires a 7.1 input; leave Audio → Channel on `Source`.
+* **Stereo Mix** downmixes 5.1 to stereo (LFE ignored, coefficients sum to 1 per channel to avoid clipping) and appends `aformat=channel_layouts=stereo`:
+  * **Balanced** — preserves the balance between all channels: `c0=0.3694*c0+0.2612*c2+0.3694*c4`, `c1=0.3694*c1+0.2612*c2+0.3694*c5`.
+  * **Dialogue** — maximizes the center channel: `c0=0.5*c0+0.5*c2`, `c1=0.5*c1+0.5*c2`.
+  * **Mid** — intermediate mix: `c0=0.5*c0+0.4*c2+0.1*c4`, `c1=0.5*c1+0.4*c2+0.1*c5`.
+  * **DPLII** — Dolby Pro Logic II matrix for a DPLII decoder: `c0=0.3254*c0+0.2301*c2+0.2818*c4+0.1627*c5`, `c1=0.3254*c1+0.2301*c2-0.1627*c4-0.2818*c5`.
+* For 7.1 → stereo enable both **7.1 to 5.1** and a **Stereo Mix** preset; filters run in that order. Both are `disabled` by default and saved with profiles.
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.

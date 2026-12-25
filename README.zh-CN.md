@@ -135,6 +135,17 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 在 Filters（滤镜）→ Video（视频）→ Interpolate（插帧）中选择 **30 fps**、**60 fps** 或 **120 fps**。
 * 每档生成 `-vf "minterpolate=fps=<帧率>:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"`，把输出帧率变为目标帧率。
 * 请把 Video → Frame Rate（帧率）保持为 **auto**，让插帧后的帧率传递到输出；`disabled`（默认）不添加滤镜，选择会随预设配置一起保存。
+## 多声道音频下混预设（未发布）
+
+上游 issue [#70](https://github.com/MattMcManis/Axiom/issues/70)：**Filters（滤镜）→ Audio（音频）→ Downmix（下混）** 新增基于 FFmpeg `pan` 滤镜的防削波多声道下混预设。
+
+* **7.1 to 5.1（7.1 转 5.1）**：把后置（`BL`/`BR`）与侧置（`SL`/`SR`）声道并入两个环绕声道：`pan=5.1|c0=c0|c1=c1|c2=c2|c3=c3|c4=0.5*c4+0.5*c6|c5=0.5*c5+0.5*c7`。需要 7.1 输入；Audio → Channel（声道）保持 `Source`。
+* **Stereo Mix（立体声混音）**：把 5.1 下混为立体声（忽略 LFE，每个输出声道的系数之和为 1，避免削波），并追加 `aformat=channel_layouts=stereo`：
+  * **Balanced（均衡）**：保持各声道平衡：`c0=0.3694*c0+0.2612*c2+0.3694*c4`，`c1=0.3694*c1+0.2612*c2+0.3694*c5`。
+  * **Dialogue（对白）**：尽量突出中置声道：`c0=0.5*c0+0.5*c2`，`c1=0.5*c1+0.5*c2`。
+  * **Mid（折中）**：介于均衡与对白之间：`c0=0.5*c0+0.4*c2+0.1*c4`，`c1=0.5*c1+0.4*c2+0.1*c5`。
+  * **DPLII**：供 Dolby Pro Logic II 解码器还原的矩阵：`c0=0.3254*c0+0.2301*c2+0.2818*c4+0.1627*c5`，`c1=0.3254*c1+0.2301*c2-0.1627*c4-0.2818*c5`。
+* 7.1 输入要转立体声时，同时启用 **7.1 to 5.1** 与一个 **Stereo Mix** 预设，滤镜按此顺序执行。两项默认均为 `disabled`，选择会随预设配置一起保存。
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

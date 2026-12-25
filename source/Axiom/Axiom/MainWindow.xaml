@@ -5774,6 +5774,9 @@
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
                                                 <RowDefinition Height="22" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
@@ -6006,6 +6009,67 @@
                                                       Grid.Row="10">
                                             </ComboBox>
 
+                                            <!-- Downmix Group -->
+                                            <Label Style="{DynamicResource LabelStyle}"
+                                                   Content="Downmix"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Top"
+                                                   Width="85"
+                                                   FontFamily="Segoe UI Semibold"
+                                                   Height="26"
+                                                   Grid.Column="1"
+                                                   Grid.Row="11" />
+
+                                            <!-- 7.1 to 5.1 -->
+                                            <Label Style="{DynamicResource LabelStyle}"
+                                                   Content="7.1 to 5.1"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Top"
+                                                   Width="85"
+                                                   FontFamily="Segoe UI Semilight"
+                                                   Height="26"
+                                                   ToolTip="Fold 7.1 rear and side channels into 5.1 surrounds (pan=5.1); requires a 7.1 input"
+                                                   Grid.Column="1"
+                                                   Grid.Row="12" />
+                                            <ComboBox x:Name="cboFilterAudio_Downmix71"
+                                                      ItemsSource="{Binding FilterAudio_Downmix71_Items}"
+                                                      SelectedItem="{Binding FilterAudio_Downmix71_SelectedItem, Mode=TwoWay}"
+                                                      IsEnabled="{Binding FilterAudio_Downmix71_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{DynamicResource ComboBoxStyle}"
+                                                      ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                      HorizontalAlignment="Left"
+                                                      Margin="0,2,0,0"
+                                                      VerticalAlignment="Top"
+                                                      Width="105"
+                                                      Height="22"
+                                                      Grid.Row="12"
+                                                      Grid.Column="2" />
+
+                                            <!-- Stereo Mix -->
+                                            <Label Style="{DynamicResource LabelStyle}"
+                                                   Content="Stereo Mix"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Top"
+                                                   Width="85"
+                                                   FontFamily="Segoe UI Semilight"
+                                                   Height="26"
+                                                   ToolTip="Downmix 5.1 to stereo with clip-safe pan coefficients; enable 7.1 to 5.1 first for 7.1 input"
+                                                   Grid.Column="1"
+                                                   Grid.Row="13" />
+                                            <ComboBox x:Name="cboFilterAudio_StereoMix"
+                                                      ItemsSource="{Binding FilterAudio_StereoMix_Items}"
+                                                      SelectedItem="{Binding FilterAudio_StereoMix_SelectedItem, Mode=TwoWay}"
+                                                      IsEnabled="{Binding FilterAudio_StereoMix_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{DynamicResource ComboBoxStyle}"
+                                                      ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                      HorizontalAlignment="Left"
+                                                      Margin="0,2,0,0"
+                                                      VerticalAlignment="Top"
+                                                      Width="105"
+                                                      Height="22"
+                                                      Grid.Row="13"
+                                                      Grid.Column="2" />
+
                                             <!-- Timing Group -->
                                             <Label Style="{DynamicResource LabelStyle}"
                                                    Content="Timing"
@@ -6015,7 +6079,7 @@
                                                    FontFamily="Segoe UI Semibold"
                                                    Height="26"
                                                    Grid.Column="1"
-                                                   Grid.Row="12" />
+                                                   Grid.Row="15" />
 
                                             <!-- Tempo -->
                                             <Label Style="{DynamicResource LabelStyle}"
@@ -6026,7 +6090,7 @@
                                                    FontFamily="Segoe UI Semilight"
                                                    Height="26"
                                                    Grid.Column="1"
-                                                   Grid.Row="13" />
+                                                   Grid.Row="16" />
                                             <Slider x:Name="slFilterAudio_Tempo"
                                                     Style="{DynamicResource SliderStyle}"
                                                     Margin="0,4,50,0"
@@ -6040,7 +6104,7 @@
                                                     MouseDoubleClick="slFilterAudio_Tempo_MouseDoubleClick"
                                                     PreviewMouseUp="slFilterAudio_Tempo_PreviewMouseUp"
                                                     Grid.Column="2"
-                                                    Grid.Row="13"
+                                                    Grid.Row="16"
                                                     Height="18" />
                                             <TextBox x:Name="tbxFilterAudio_Tempo"
                                                      Style="{DynamicResource TextBoxStyle}"
@@ -6056,7 +6120,7 @@
                                                      KeyDown="tbxFilterAudio_Tempo_KeyDown"
                                                      PreviewKeyUp="tbxFilterAudio_Tempo_PreviewKeyUp"
                                                      Grid.Column="2"
-                                                     Grid.Row="13" />
+                                                     Grid.Row="16" />
 
                                         </Grid>
 
