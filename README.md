@@ -89,8 +89,15 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | audio settings as selected (`opus`, `128k`, `2`, …) |
 
 Token names are case-insensitive; aliases such as `<videocodec>`, `<resolution>`, `<speed>`, `<audiocodec>` and `<filename>` are accepted. Unknown tokens are kept as written, empty tokens vanish with their surrounding spaces, unsafe file name characters become `-`, and batch mode (`%~nf`) is unchanged. Full reference: [docs/output-filename-tokens.md](docs/output-filename-tokens.md).
-## Batch: preserve folder structure (unreleased)
+## AV1 output in MP4 and WebM (unreleased)
 
+Upstream issue [#86](https://github.com/MattMcManis/Axiom/issues/86): **AV1** is now selectable for `mp4` and `webm` containers, not only `mkv`.
+
+* Pick container `mp4` or `webm`, then choose **AV1** under Video → Codec (or with HW Accel → On for `mp4`).
+* Axiom emits FFmpeg's native `libaom-av1` encoder with `-strict -2` plus the usual CRF / CPU-speed options, writing real `.mp4` or `.webm` output.
+* Default codecs are unchanged: `x264` for `mp4`, `VP8` for `webm`.
+
+## Batch: preserve folder structure (unreleased)
 Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mode can now mirror subfolders into the output folder.
 
 * Enable **Settings → App → Preserve Folders** while Batch is on.

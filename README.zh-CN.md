@@ -89,8 +89,15 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | 当前音频设置（`opus`、`128k`、`2` 等） |
 
 变量名不区分大小写，支持别名 `<videocodec>`、`<resolution>`、`<speed>`、`<audiocodec>`、`<filename>` 等；不认识的变量原样保留，空值连同多余空格一起消失，Windows 不允许的文件名字符替换为 `-`，批量模式（`%~nf`）不变。完整说明：[docs/output-filename-tokens.md](docs/output-filename-tokens.md)。
-## 批量处理：保留文件夹结构（未发布）
+## MP4 与 WebM 的 AV1 输出（未发布）
 
+上游 issue [#86](https://github.com/MattMcManis/Axiom/issues/86)：**AV1** 现在除了 `mkv` 之外，也可以选择 `mp4` 和 `webm` 容器。
+
+* 选择容器 `mp4` 或 `webm`，在 Video → Codec 中选择 **AV1**（`mp4` 开启 HW Accel → On 时也可选）。
+* Axiom 会生成 FFmpeg 原生的 `libaom-av1` 编码器参数 `-strict -2`，并保留 CRF / CPU 速度选项，正常输出 `.mp4` 或 `.webm`。
+* 默认编码保持不变：`mp4` 为 `x264`，`webm` 为 `VP8`。
+
+## 批量处理：保留文件夹结构（未发布）
 上游 issue [#102](https://github.com/MattMcManis/Axiom/issues/102)：批量模式现在可以把子文件夹结构原样复制到输出目录。
 
 * 开启 Batch 后，在 **Settings（设置）→ App（应用）→ Preserve Folders（保留文件夹）** 勾选即可。
