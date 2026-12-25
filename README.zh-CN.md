@@ -104,6 +104,14 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * CMD 与 PowerShell 批量脚本都会递归子文件夹（`for /r` / `Get-ChildItem -Recurse`），并在输出目录下重建相同的相对目录结构：`Input\movie.mp4`、`Input\series\ep1.mp4` 会输出为 `Output\movie.mp4`、`Output\series\ep1.mp4`。
 * 不勾选时保持原来的单文件夹批量处理，不递归子文件夹。
 * Axiom 启动 CMD 批量脚本时会启用延迟展开（`cmd.exe /v:on`）；PowerShell 通过 `Get-Item` 解析输入根目录，避免 8.3 短路径与长路径混用导致相对目录算错。
+## MP4/MOV 字幕与音频流元数据（未发布）
+
+上游 issue [#76](https://github.com/MattMcManis/Axiom/issues/76)：把外挂字幕或音频混流进 `mp4` / `mov` 时，不再丢失视频、音频和字幕的元数据。
+
+* 元数据统一用 `-map_metadata 0` 复制，去掉原来的 `-map_metadata:s:v 0` / `-map_metadata:s:a 0` / `-map_metadata:s:s 0` 流级映射（旧写法会把容器标题写进流名称，并丢掉语言标签）。
+* 字幕和音频语言列表改为生成 ISO 639-2 三字母代码（`eng`、`nld`、`jpn` 等），MP4 的 `mov_text` 和音频流才能保存语言；原来的两字母代码会被忽略。
+* 多条 `-map` 和 `-metadata:s:*` 之间用空格分隔，生成的单行命令不会再粘成 `-map 1:s?-map 2:s?`。
+* 混流 `video.mkv` + `en.srt` + `nl.srt` 后的标签示例：视频 `language=eng`、音频 `language=eng`、字幕 0 `language=eng title="English"`、字幕 1 `language=nld title="Nederlands"`、容器 `title=...`。
 
 ## MP2 音频输出（未发布）
 

@@ -54,7 +54,7 @@ namespace Generate.Subtitle
                         // Title
                         if (!string.IsNullOrWhiteSpace(titleList[i]))
                         {
-                            metadata += "-metadata:s:s:" + i + " title=" + MainWindow.WrapWithQuotes(titleList[i]) + "\r\n";
+                            metadata += "-metadata:s:s:" + i + " title=" + MainWindow.WrapWithQuotes(titleList[i]) + " ";
                         }
 
                         // Language
@@ -64,7 +64,7 @@ namespace Generate.Subtitle
                             metadata += "-metadata:s:s:" + i + " language=" + MainWindow.WrapWithQuotes(
                                                                                 VM.SubtitleView.Subtitle_Metadata_Language_Items
                                                                                     .FirstOrDefault(item => item.Name == languageList[i])?.Param
-                                                                            ) + "\r\n";
+                                                                            ) + " ";
                         }
                     }
                 }
@@ -76,6 +76,8 @@ namespace Generate.Subtitle
                                     MessageBoxImage.Error);
 
                 }
+
+                metadata = metadata.TrimEnd(' ', '\r', '\n');
             }
 
             return metadata;

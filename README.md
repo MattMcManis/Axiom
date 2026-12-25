@@ -104,6 +104,14 @@ Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mo
 * Both CMD and PowerShell batch scripts recurse into every subfolder (`for /r` / `Get-ChildItem -Recurse`) and recreate the same relative folder tree under the output folder, so `Input\movie.mp4`, `Input\series\ep1.mp4` become `Output\movie.mp4`, `Output\series\ep1.mp4`.
 * With the option off, batch mode stays the same non-recursive single-folder scan.
 * CMD output-path mode enables delayed expansion (`cmd.exe /v:on`) when Axiom launches the batch script; PowerShell resolves the input root with `Get-Item` so 8.3 short paths and long paths map to the same relative folder.
+## Subtitle and audio stream metadata in MP4/MOV (unreleased)
+
+Upstream issue [#76](https://github.com/MattMcManis/Axiom/issues/76): muxing external subtitles or audio into `mp4` / `mov` no longer drops the video, audio and subtitle metadata.
+
+* Metadata is now copied with `-map_metadata 0` instead of stream-specific `-map_metadata:s:v 0` / `-map_metadata:s:a 0` / `-map_metadata:s:s 0` maps, which copied the container title into stream names and dropped language tags.
+* Subtitle and audio language lists now emit ISO 639-2 three-letter codes (`eng`, `nld`, `jpn`, …) that MP4 `mov_text` and audio streams store, instead of two-letter codes that were silently ignored.
+* Multiple `-map` and `-metadata:s:*` options are separated by spaces, so the generated inline command no longer joins them as `-map 1:s?-map 2:s?`.
+* Example output tags after muxing `video.mkv` + `en.srt` + `nl.srt`: video `language=eng`, audio `language=eng`, subtitle 0 `language=eng title="English"`, subtitle 1 `language=nld title="Nederlands"`, container `title=...`.
 
 ## MP2 audio output (unreleased)
 

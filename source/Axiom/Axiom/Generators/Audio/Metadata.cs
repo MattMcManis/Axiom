@@ -54,7 +54,7 @@ namespace Generate.Audio
                         // Title
                         if (!string.IsNullOrWhiteSpace(titleList[i]))
                         {
-                            metadata += "-metadata:s:a:" + i + " title=" + MainWindow.WrapWithQuotes(titleList[i]) + "\r\n";
+                            metadata += "-metadata:s:a:" + i + " title=" + MainWindow.WrapWithQuotes(titleList[i]) + " ";
                         }
 
                         // Language
@@ -64,7 +64,7 @@ namespace Generate.Audio
                             metadata += "-metadata:s:a:" + i + " language=" + MainWindow.WrapWithQuotes(
                                                                                 VM.AudioView.Audio_Metadata_Language_Items
                                                                                     .FirstOrDefault(item => item.Name == languageList[i])?.Param
-                                                                            ) + "\r\n";
+                                                                            ) + " ";
                         }
                     }
                 }
@@ -78,7 +78,7 @@ namespace Generate.Audio
                 }
 
                 // Remove last linebreak
-                metadata = metadata.TrimEnd('\r', '\n');
+                metadata = metadata.TrimEnd(' ', '\r', '\n');
             }
 
             return metadata;
