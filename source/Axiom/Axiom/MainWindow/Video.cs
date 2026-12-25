@@ -702,13 +702,10 @@ namespace Axiom
         // Speed Custom KeyDown
         private void cboVideo_FrameRate_KeyDown(object sender, KeyEventArgs e)
         {
-            // Only allow Numbers and Backspace
+            // Only allow Numbers, Numpad, Backspace and Delete
             // Deny Symbols (Shift + Number)
-            // Allow Forward Slash
-            if (!(e.Key >= Key.D0 && e.Key <= Key.D9) && e.Key != Key.Back ||
-                Keyboard.IsKeyDown(Key.LeftShift) && (e.Key >= Key.D0 && e.Key <= Key.D9) ||
-                Keyboard.IsKeyDown(Key.RightShift) && (e.Key >= Key.D0 && e.Key <= Key.D9)
-                )
+            bool shift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            if (!MainWindow.IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }

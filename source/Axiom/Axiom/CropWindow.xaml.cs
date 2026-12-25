@@ -76,8 +76,10 @@ namespace Axiom
         /// </summary>
         private void tbxVideo_Crop_Width_KeyDown(object sender, KeyEventArgs e)
         {
-            // Only allow Numbers or Backspace
-            if (!(e.Key >= Key.D0 && e.Key <= Key.D9) && e.Key != Key.Back)
+            // Only allow Numbers, Numpad, Backspace or Delete
+            // Deny Symbols (Shift + Number)
+            bool shift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            if (!MainWindow.IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }
@@ -88,8 +90,10 @@ namespace Axiom
         /// </summary>
         private void tbxVideo_Crop_Height_KeyDown(object sender, KeyEventArgs e)
         {
-            // Only allow Numbers or Backspace
-            if (!(e.Key >= Key.D0 && e.Key <= Key.D9) && e.Key != Key.Back)
+            // Only allow Numbers, Numpad, Backspace or Delete
+            // Deny Symbols (Shift + Number)
+            bool shift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            if (!MainWindow.IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }
@@ -100,8 +104,10 @@ namespace Axiom
         /// </summary>
         private void tbxVideo_Crop_X_KeyDown(object sender, KeyEventArgs e)
         {
-            // Only allow Numbers or Backspace
-            if (!(e.Key >= Key.D0 && e.Key <= Key.D9) && e.Key != Key.Back)
+            // Only allow Numbers, Numpad, Backspace or Delete
+            // Deny Symbols (Shift + Number)
+            bool shift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            if (!MainWindow.IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }
@@ -112,8 +118,10 @@ namespace Axiom
         /// </summary>
         private void tbxVideo_Crop_Y_KeyDown(object sender, KeyEventArgs e)
         {
-            // Only allow Numbers or Backspace
-            if (!(e.Key >= Key.D0 && e.Key <= Key.D9) && e.Key != Key.Back)
+            // Only allow Numbers, Numpad, Backspace or Delete
+            // Deny Symbols (Shift + Number)
+            bool shift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            if (!MainWindow.IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }

@@ -1592,19 +1592,34 @@ namespace Axiom
         }
 
         /// <summary>
-        /// Allow Only Numbers & Backspace
+        /// Returns true when a key may be typed into a number-only field:
+        /// top-row digits (without Shift), numeric keypad digits, Backspace and Delete.
+        /// Shift + top-row digits (symbols) are rejected.
+        /// </summary>
+        public static bool IsAllowedNumberKey(System.Windows.Input.Key key, bool shift)
+        {
+            if (key >= System.Windows.Input.Key.NumPad0 && key <= System.Windows.Input.Key.NumPad9)
+            {
+                return true;
+            }
+
+            if (key >= System.Windows.Input.Key.D0 && key <= System.Windows.Input.Key.D9)
+            {
+                return !shift;
+            }
+
+            return key == System.Windows.Input.Key.Back || key == System.Windows.Input.Key.Delete;
+        }
+
+        /// <summary>
+        /// Allow Only Numbers, Numpad, Backspace & Delete
         /// </summary>
         public void Allow_Only_Number_Keys(KeyEventArgs e)
         {
-            // Only allow Numbers
-            // Deny Symbols (Shift + Number)
-            if (!(e.Key >= System.Windows.Input.Key.D0 && e.Key <= System.Windows.Input.Key.D9) ||
-                (e.Key >= System.Windows.Input.Key.NumPad0 && e.Key <= System.Windows.Input.Key.NumPad9) ||
-                e.Key == System.Windows.Input.Key.Back ||
-                e.Key == System.Windows.Input.Key.Delete ||
-                (Keyboard.IsKeyDown(System.Windows.Input.Key.LeftShift) && (e.Key >= System.Windows.Input.Key.D9)) ||
-                (Keyboard.IsKeyDown(System.Windows.Input.Key.RightShift) && (e.Key >= System.Windows.Input.Key.D9))
-                )
+            bool shift = Keyboard.IsKeyDown(System.Windows.Input.Key.LeftShift) ||
+                         Keyboard.IsKeyDown(System.Windows.Input.Key.RightShift);
+
+            if (!IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }
