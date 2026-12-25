@@ -128,6 +128,13 @@ Upstream issue [#31](https://github.com/MattMcManis/Axiom/issues/31): the **Ster
 * `SBS` means side-by-side and `TAB` means top-and-bottom (above-below). The **RC** presets convert either half or full layouts to a red/cyan anaglyph using FFmpeg's default Dubois method (`stereo3d=in=sbs2l:out=arcd`, `in=sbsl:out=arcd`, `in=ab2l:out=arcd`, `in=abl:out=arcd`).
 * **SBS half left** / **SBS half right** extract a single eye as mono (`stereo3d=in=sbs2l:out=ml` / `out=mr`).
 * The selection is saved with profiles, and existing filters are unchanged.
+## Frame interpolation: minterpolate presets (unreleased)
+
+Upstream issue [#32](https://github.com/MattMcManis/Axiom/issues/32): the **Interpolate** filter under Filters → Video adds motion-compensated frame interpolation using FFmpeg's `minterpolate`.
+
+* Pick **30 fps**, **60 fps** or **120 fps** under Filters → Video → Interpolate.
+* Each preset emits `-vf "minterpolate=fps=<rate>:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"` and changes the output frame rate to the chosen target.
+* Leave Video → Frame Rate on **auto** so the interpolated frame rate reaches the output; `disabled` (default) adds no filter, and the selection is saved with profiles.
 ## MP2 audio output (unreleased)
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.

@@ -598,6 +598,18 @@ namespace Profiles
                 else
                     listFailedImports.Add("Filter Video: DropFrames");
 
+                // Interpolate
+                string filterVideoInterpolate = inif.Read("Filter Video", "Interpolate_SelectedItem");
+
+                // Presets saved before Interpolate existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterVideoInterpolate))
+                    filterVideoInterpolate = "disabled";
+
+                if (VM.FilterVideoView.FilterVideo_Interpolate_Items.Contains(filterVideoInterpolate))
+                    VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem = filterVideoInterpolate;
+                else
+                    listFailedImports.Add("Filter Video: Interpolate");
+
                 // Fix
                 // Deinterlace
                 string filterVideoDeinterlace = inif.Read("Filter Video", "Deinterlace_SelectedItem");
@@ -1102,6 +1114,7 @@ namespace Profiles
                 // --------------------------------------------------
                 // Display
                 inif.Write("Filter Video", "DropFrames_SelectedItem", VM.FilterVideoView.FilterVideo_DropFrames_SelectedItem);
+                inif.Write("Filter Video", "Interpolate_SelectedItem", VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem);
 
                 // Fix
                 inif.Write("Filter Video", "Deinterlace_SelectedItem", VM.FilterVideoView.FilterVideo_Deinterlace_SelectedItem);

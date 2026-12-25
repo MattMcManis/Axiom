@@ -54,6 +54,14 @@ namespace Axiom
         }
 
         /// <summary>
+        /// Filter Video - Interpolate
+        /// </summary>
+        private void cboFilterVideo_Interpolate_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+
+        /// <summary>
         /// Filter Video - Selective SelectiveColorPreview - ComboBox
         /// </summary>
         //public static List<Filters.Video.FilterVideoSelectiveColor> cboSelectiveColor_Items = new List<Filters.Video.FilterVideoSelectiveColor>()

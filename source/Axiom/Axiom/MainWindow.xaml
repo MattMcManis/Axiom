@@ -5329,6 +5329,7 @@
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
+                                                    <RowDefinition Height="33" />
                                                     <RowDefinition Height="22" />
                                                 </Grid.RowDefinitions>
 
@@ -5380,6 +5381,33 @@
                                                           Grid.Column="2"
                                                           Height="22"
                                                           SelectionChanged="cboFilterVideo_DropFrames_SelectionChanged">
+                                                </ComboBox>
+
+                                                <!-- Interpolate -->
+                                                <Label Style="{DynamicResource LabelStyle}"
+                                                       Content="Interpolate"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Top"
+                                                       Width="85"
+                                                       FontFamily="Segoe UI Semilight"
+                                                       Grid.Row="2"
+                                                       Height="26"
+                                                       Grid.Column="1"
+                                                       ToolTip="Motion-compensated frame interpolation (minterpolate MCI); set Video → Frame Rate to auto" />
+                                                <ComboBox x:Name="cboFilterVideo_Interpolate"
+                                                          ItemsSource="{Binding FilterVideo_Interpolate_Items}"
+                                                          SelectedItem="{Binding FilterVideo_Interpolate_SelectedItem, Mode=TwoWay}"
+                                                          IsEnabled="{Binding FilterVideo_Interpolate_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          Style="{DynamicResource ComboBoxStyle}"
+                                                          ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                          HorizontalAlignment="Left"
+                                                          Margin="0,2,0,0"
+                                                          VerticalAlignment="Top"
+                                                          Width="105"
+                                                          Grid.Row="2"
+                                                          Grid.Column="2"
+                                                          Height="22"
+                                                          SelectionChanged="cboFilterVideo_Interpolate_SelectionChanged">
                                                 </ComboBox>
                                             </Grid>
 

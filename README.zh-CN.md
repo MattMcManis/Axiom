@@ -128,6 +128,13 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * `SBS` 表示左右并排（side-by-side），`TAB` 表示上下并排（above-below）。**RC** 预设把半宽/半高或全宽/全高布局转成红青立体（红青重影），使用 FFmpeg 默认的 Dubois 算法：`stereo3d=in=sbs2l:out=arcd`、`in=sbsl:out=arcd`、`in=ab2l:out=arcd`、`in=abl:out=arcd`。
 * **SBS half left** / **SBS half right** 则提取单眼作为普通 2D 画面（`stereo3d=in=sbs2l:out=ml` / `out=mr`）。
 * 选择会随预设配置一起保存，原有滤镜保持不变。
+## 帧插值：minterpolate 预设（未发布）
+
+上游 issue [#32](https://github.com/MattMcManis/Axiom/issues/32)：Filters（滤镜）→ Video（视频）新增 **Interpolate（插帧）** 滤镜，使用 FFmpeg 的 `minterpolate` 做运动补偿帧插值。
+
+* 在 Filters（滤镜）→ Video（视频）→ Interpolate（插帧）中选择 **30 fps**、**60 fps** 或 **120 fps**。
+* 每档生成 `-vf "minterpolate=fps=<帧率>:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"`，把输出帧率变为目标帧率。
+* 请把 Video → Frame Rate（帧率）保持为 **auto**，让插帧后的帧率传递到输出；`disabled`（默认）不添加滤镜，选择会随预设配置一起保存。
 ## MP2 音频输出（未发布）
 
 上游 issue [#104](https://github.com/MattMcManis/Axiom/issues/104)：新增纯音频 **MP2** 输出容器（`.mp2`），与 `mp3`、`m4a`、`ogg` 并列。

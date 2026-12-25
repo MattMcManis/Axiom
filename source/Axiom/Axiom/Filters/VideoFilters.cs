@@ -26,6 +26,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
  * DisableAll
  * ControlsSelectDefaults
  * Drop Frames
+ * Interpolate
  * PNG to JPG
  * Subtitles Burn
  * Deinterlace
@@ -79,6 +80,8 @@ namespace Filters
             // Display
             // Drop Frames
             VM.FilterVideoView.FilterVideo_DropFrames_IsEnabled = true;
+            // Interpolate
+            VM.FilterVideoView.FilterVideo_Interpolate_IsEnabled = true;
 
             // Fix
             // Deinterlace
@@ -192,6 +195,8 @@ namespace Filters
             // Display
             // Drop Frames
             VM.FilterVideoView.FilterVideo_DropFrames_IsEnabled = false;
+            // Interpolate
+            VM.FilterVideoView.FilterVideo_Interpolate_IsEnabled = false;
 
             // Fix
             // Deinterlace
@@ -307,6 +312,8 @@ namespace Filters
             // Display
             // Drop Frames
             VM.FilterVideoView.FilterVideo_DropFrames_SelectedItem = "disabled";
+            // Interpolate
+            VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem = "disabled";
 
             // Fix
             // Deinterlace
@@ -396,6 +403,45 @@ namespace Filters
                 }
 
                 vFiltersList.Add(dropframes);
+            }
+        }
+
+
+        /// <summary>
+        /// Interpolate (Method)
+        /// </summary>
+        public static void Interpolate_Filter()
+        {
+            string selected = VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem;
+
+            if (string.IsNullOrEmpty(selected) || selected == "disabled")
+            {
+                return;
+            }
+
+            string interpolate = string.Empty;
+
+            switch (selected)
+            {
+                case "30 fps":
+                    interpolate = "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1";
+                    break;
+
+                case "60 fps":
+                    interpolate = "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1";
+                    break;
+
+                case "120 fps":
+                    interpolate = "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1";
+                    break;
+            }
+
+            if (!string.IsNullOrEmpty(interpolate))
+            {
+                // -------------------------
+                // Add Filter to List
+                // -------------------------
+                vFiltersList.Add(interpolate);
             }
         }
 
@@ -1671,6 +1717,11 @@ namespace Filters
                 //  Drop Frames
                 // -------------------------
                 DropFrames_Filter();
+
+                // -------------------------
+                //  Interpolate
+                // -------------------------
+                Interpolate_Filter();
 
                 // --------------------------------------------------
                 //  Fix

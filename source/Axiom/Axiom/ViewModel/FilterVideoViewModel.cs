@@ -73,6 +73,8 @@ namespace ViewModel
             // Display
             FilterVideo_DropFrames_IsEnabled = true;
             FilterVideo_DropFrames_SelectedItem = "disabled";
+            FilterVideo_Interpolate_IsEnabled = true;
+            FilterVideo_Interpolate_SelectedItem = "disabled";
 
             // Fix
             FilterVideo_Deinterlace_IsEnabled = true;
@@ -236,6 +238,55 @@ namespace ViewModel
 
                 _FilterVideo_DropFrames_IsEnabled = value;
                 OnPropertyChanged("FilterVideo_DropFrames_IsEnabled");
+            }
+        }
+
+        // -------------------------
+        // Interpolate
+        // -------------------------
+        // Items
+        public ObservableCollection<string> _FilterVideo_Interpolate_Items = new ObservableCollection<string>()
+        {
+            "disabled",
+            "30 fps",
+            "60 fps",
+            "120 fps"
+        };
+        public ObservableCollection<string> FilterVideo_Interpolate_Items
+        {
+            get { return _FilterVideo_Interpolate_Items; }
+            set { _FilterVideo_Interpolate_Items = value; }
+        }
+        // Selected Item
+        private string _FilterVideo_Interpolate_SelectedItem;
+        public string FilterVideo_Interpolate_SelectedItem
+        {
+            get { return _FilterVideo_Interpolate_SelectedItem; }
+            set
+            {
+                if (_FilterVideo_Interpolate_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Interpolate_SelectedItem = value;
+                OnPropertyChanged("FilterVideo_Interpolate_SelectedItem");
+            }
+        }
+        // Controls Enable
+        private bool _FilterVideo_Interpolate_IsEnabled = true;
+        public bool FilterVideo_Interpolate_IsEnabled
+        {
+            get { return _FilterVideo_Interpolate_IsEnabled; }
+            set
+            {
+                if (_FilterVideo_Interpolate_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Interpolate_IsEnabled = value;
+                OnPropertyChanged("FilterVideo_Interpolate_IsEnabled");
             }
         }
 

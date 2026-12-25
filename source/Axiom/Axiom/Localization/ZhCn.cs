@@ -234,6 +234,8 @@ namespace Axiom
             table["Screen Format"] = "屏幕格式";
             table["Optimize"] = "优化";
             table["Drop Frames"] = "丢帧";
+            table["Interpolate"] = "插帧";
+            table["Motion-compensated frame interpolation (minterpolate MCI); set Video → Frame Rate to auto"] = "运动补偿帧插值（minterpolate MCI）；请将 Video → Frame Rate 设为 auto";
             table["Vsync"] = "垂直同步";
 
             // Filters
