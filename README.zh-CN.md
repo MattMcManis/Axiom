@@ -154,6 +154,13 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 生成的 `-vf` 链会加入 `subtitles='<输入文件>':si=<索引>`，例如 `subtitles='C\:\\Videos\\movie.mkv':si=1`，无需再添加外挂字幕文件。
 * 原有的外挂烧录保持不变：Stream 保持 `external`，照旧在 Mux 中添加字幕文件；`none` 不添加烧录滤镜。
 * 内嵌烧录仅支持单文件模式，批量模式仍使用外挂字幕文件；选择会随预设配置一起保存。
+## 硬件编码器自定义 CRF（未发布）
+
+上游 issue [#77](https://github.com/MattMcManis/Axiom/issues/77)：硬件编码器选择 Quality **Custom**、Pass **CRF** 时，现在会使用你输入的 CRF 值。
+
+* `HEVC NVENC` / `H264 NVENC`：生成 `-rc:v vbr -qmin 0 -cq:v <crf>`，仅在填写 **Bit Rate** 时追加 `-b:v <bitrate>`，不再出现由空的 `Custom` 预设行导致的非法 `-cq:v -b:v`。
+* `H264 QSV` / `HEVC QSV`：生成 `-global_quality <crf>`（`H264 QSV` 仍保留 `-look_ahead 1`）。CRF 留空时使用填写的 Bit Rate。
+* 内置质量预设（Ultra/High/Medium/Low/Sub）以及 libx264/libx265 行为保持不变。
 ## 自动检测裁剪黑边（未发布）
 
 上游 issue [#39](https://github.com/MattMcManis/Axiom/issues/39)：裁剪窗口新增 **自动检测（Auto Detect）** 按钮。

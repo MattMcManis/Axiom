@@ -154,6 +154,13 @@ Upstream issue [#98](https://github.com/MattMcManis/Axiom/issues/98): when Subti
 * It emits `subtitles='<input file>':si=<index>` in the `-vf` chain, e.g. `subtitles='C\:\\Videos\\movie.mkv':si=1`, so no external subtitle file has to be added.
 * External Burn is unchanged: keep Stream on `external` and add subtitle files under Mux as before. `none` adds no burn filter.
 * Embedded burn works in single-file mode only; batch mode keeps using external subtitle files. The selection is saved with profiles.
+## Hardware encoder Custom CRF (unreleased)
+
+Upstream issue [#77](https://github.com/MattMcManis/Axiom/issues/77): choosing Quality **Custom** with Pass **CRF** on a hardware encoder now uses the CRF value you enter.
+
+* `HEVC NVENC` / `H264 NVENC`: emits `-rc:v vbr -qmin 0 -cq:v <crf>` and appends `-b:v <bitrate>` only when **Bit Rate** is filled, instead of the malformed `-cq:v -b:v` that came from the empty `Custom` preset row.
+* `H264 QSV` / `HEVC QSV`: emits `-global_quality <crf>` (`H264 QSV` also keeps `-look_ahead 1`). If CRF is left blank, the entered Bit Rate is used.
+* Built-in presets (Ultra/High/Medium/Low/Sub) and libx264/libx265 behavior are unchanged.
 ## Auto-detect crop borders (unreleased)
 
 Upstream issue [#39](https://github.com/MattMcManis/Axiom/issues/39): the Crop window now has an **Auto Detect** button.

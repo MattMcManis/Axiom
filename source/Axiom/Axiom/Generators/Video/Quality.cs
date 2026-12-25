@@ -392,6 +392,50 @@ namespace Generate.Video
 
 
         /// <summary>
+        /// NVENC CQ args without a trailing empty -b:v
+        /// </summary>
+        private static string NvencCqArgs(string cqValue, string bitrateValue)
+        {
+            string cq = (cqValue ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(cq))
+            {
+                return string.Empty;
+            }
+
+            string args = "-rc:v vbr -qmin 0 -cq:v " + cq;
+            string bitrate = (bitrateValue ?? string.Empty).Trim();
+            if (!string.IsNullOrEmpty(bitrate))
+            {
+                args += " -b:v " + bitrate;
+            }
+
+            return args;
+        }
+
+
+        /// <summary>
+        /// QSV global_quality args
+        /// </summary>
+        private static string QsvQualityArgs(string codec_SelectedItem, string qualityValue)
+        {
+            string quality = (qualityValue ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(quality))
+            {
+                return string.Empty;
+            }
+
+            string args = "-global_quality " + quality;
+            // hevc_qsv has no -look_ahead option, only h264_qsv supports it
+            if (codec_SelectedItem == "H264 QSV")
+            {
+                args += " -look_ahead 1";
+            }
+
+            return args;
+        }
+
+
+        /// <summary>
         /// Video Quality - Custom
         /// <summary>
         public static void QualityCustom(bool vbr_IsChecked,
@@ -436,34 +480,19 @@ namespace Generate.Video
                         //    break;
 
                         case "NVIDIA NVENC":
-                            switch (codec_SelectedItem)
-                            {
-                                case "H264 NVENC":
-                                    // nvenc does not support -crf; use CQ with a bitrate cap
-                                    vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                            "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                    break;
-
-                                case "HEVC NVENC":
-                                    vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                    "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                    break;
-                            }
+                            // Custom uses the user's CRF and optional bitrate values,
+                            // not the empty preset columns of the "Custom" quality row
+                            vCRF = NvencCqArgs(crf_Text, bitrate_Text);
                             break;
 
                         case "Intel QSV":
-                            vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV;
-                            // hevc_qsv has no -look_ahead option, only h264_qsv supports it
-                            if (codec_SelectedItem == "H264 QSV")
-                            {
-                                vCRF += " -look_ahead 1";
-                            }
+                            vCRF = QsvQualityArgs(codec_SelectedItem, crf_Text);
                             break;
                     }
-                }
 
-                // Halt from going any further
-                return;
+                    // Halt from going any further
+                    return;
+                }
             }
 
             // -------------------------
@@ -597,30 +626,15 @@ namespace Generate.Video
                                 //    break;
 
                                 case "NVIDIA NVENC":
-                                    //vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                    //        "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                    switch (codec_SelectedItem)
-                                    {
-                                        case "H264 NVENC":
-                                            // nvenc does not support -crf; use CQ with a bitrate cap
-                                            vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                            "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                            break;
-
-                                        case "HEVC NVENC":
-                                            vCRF = "-rc:v vbr -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                            "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                            break;
-                                    }
+                                    vCRF = NvencCqArgs(
+                                        quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC,
+                                        quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR);
                                     break;
 
                                 case "Intel QSV":
-                                    vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV;
-                                    // hevc_qsv has no -look_ahead option, only h264_qsv supports it
-                                    if (codec_SelectedItem == "H264 QSV")
-                                    {
-                                        vCRF += " -look_ahead 1";
-                                    }
+                                    vCRF = QsvQualityArgs(
+                                        codec_SelectedItem,
+                                        quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV);
                                     break;
                             }
                         }
