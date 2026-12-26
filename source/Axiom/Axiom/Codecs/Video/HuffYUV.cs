@@ -36,7 +36,7 @@ namespace Controls.Video.Codec
         // ---------------------------------------------------------------------------
         public ObservableCollection<ViewModel.Video.VideoCodec> codec { get; set; } = new ObservableCollection<ViewModel.Video.VideoCodec>()
         {
-            new ViewModel.Video.VideoCodec() { Codec = "huffyuv", Parameters = "-context 1 -vstrict -2 -pred 2" }
+            new ViewModel.Video.VideoCodec() { Codec = "huffyuv", Parameters = "-vstrict -2 -pred 2" }
         };
 
 

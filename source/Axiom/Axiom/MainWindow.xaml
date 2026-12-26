@@ -517,7 +517,7 @@
 
             <!-- Format Tab -->
             <TabItem Header="Format"
-                     Width="85"
+                     Width="84"
                      DataContext="{Binding FormatView}"
                      Style="{DynamicResource TabItemStyle}">
 
@@ -1084,7 +1084,7 @@
 
             <!-- Video Tab -->
             <TabItem Header="Video"
-                     Width="86"
+                     Width="84"
                      Style="{DynamicResource TabItemStyle}">
 
                 <Grid Background="Transparent">
@@ -1117,7 +1117,7 @@
 
                                 <!-- Encoding Tab -->
                                 <TabItem Header="Encoding"
-                                         Width="72"
+                                         Width="71"
                                          Style="{DynamicResource TabItemStyle}">
 
                                     <Grid Background="Transparent">
@@ -2032,7 +2032,7 @@
 
                                 <!-- Color Tab -->
                                 <TabItem Header="Color"
-                                         Width="72"
+                                         Width="71"
                                          Style="{DynamicResource TabItemStyle}">
 
                                     <Grid Background="Transparent">
@@ -3862,7 +3862,7 @@
 
                                 <!-- Size Tab -->
                                 <TabItem Header="Size"
-                                         Width="72"
+                                         Width="71"
                                          Style="{DynamicResource TabItemStyle}">
                                     <Grid Background="Transparent">
 
@@ -4128,7 +4128,7 @@
 
             <!-- Audio Tab -->
             <TabItem Header="Audio"
-                     Width="85"
+                     Width="84"
                      DataContext="{Binding AudioView}"
                      Style="{DynamicResource TabItemStyle}">
 
@@ -4907,7 +4907,7 @@
 
             <!-- Subtitles Tab -->
             <TabItem Header="Subtitles"
-                     Width="85"
+                     Width="84"
                      DataContext="{Binding SubtitleView}"
                      Style="{DynamicResource TabItemStyle}">
                 <Grid Background="Transparent">
@@ -4936,8 +4936,11 @@
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="33" />
-                                <RowDefinition Height="33" />
+                                <RowDefinition Height="55" />
                                 <RowDefinition Height="22" />
+                                <RowDefinition Height="33" />
+                                <RowDefinition Height="33" />
+                                <RowDefinition Height="33" />
                             </Grid.RowDefinitions>
 
                             <!-- Subtitle Codec -->
@@ -4992,7 +4995,7 @@
                                       Width="105"
                                       ToolTipService.InitialShowDelay="500"
                                       ToolTipService.ShowOnDisabled="True"
-                                      ToolTip="Subtitle Stream to keep. Add External Subtitle files. Mark CheckBox for Default."
+                                      ToolTip="Subtitle Stream to keep. Add External Subtitle files. Mark CheckBox for Default. Burn: choose embedded 0-9 to burn an internal subtitle track (single file)."
                                       FontFamily="Segoe UI Semilight"
                                       Grid.Row="1"
                                       Grid.Column="2"
@@ -5227,6 +5230,38 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
 
+                            <!-- Embedded Subtitle Titles -->
+                            <Label Style="{DynamicResource LabelStyle}"
+                                   Content="Rename"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Width="85"
+                                   FontFamily="Segoe UI Semilight"
+                                   ToolTipService.InitialShowDelay="500"
+                                   ToolTipService.ShowOnDisabled="True"
+                                   ToolTip="Rename embedded subtitle tracks (Subtitle Codec Copy, Stream all). One per line: INDEX=Title, e.g. 0=Spanish. Optional 3-letter language: 0=spa|Spanish."
+                                   Grid.Row="8"
+                                   Grid.Column="1" />
+                            <TextBox x:Name="tbxSubtitle_Metadata_Embedded_Titles"
+                                     Text="{Binding Subtitle_Metadata_Embedded_Titles_Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Subtitle_Metadata_Embedded_Titles_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{DynamicResource TextBoxStyle}"
+                                     HorizontalAlignment="Left"
+                                     Height="44"
+                                     Width="105"
+                                     Padding="2, 1, 0, 0"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     VerticalAlignment="Top"
+                                     MaxLines="3"
+                                     ToolTipService.InitialShowDelay="500"
+                                     ToolTipService.ShowOnDisabled="True"
+                                     ToolTip="Rename embedded subtitle tracks (Subtitle Codec Copy, Stream all). One per line: INDEX=Title, e.g. 0=Spanish. Optional 3-letter language: 0=spa|Spanish."
+                                     Grid.Column="2"
+                                     Grid.Row="8"
+                                     Margin="0,2,0,0" />
+
                             <!-- Delay -->
                             <!--<Label Style="{DynamicResource LabelStyle}"
                                        Content="Delay"
@@ -5256,6 +5291,81 @@
                                          KeyUp="tbxSubtitle_Delay_KeyUp"
                                          />-->
 
+                        <!-- Batch Subtitle Matching -->
+                            <CheckBox x:Name="cbxSubtitle_BatchMatch"
+                                      IsChecked="{Binding Subtitle_BatchMatch_IsChecked, Mode=TwoWay}"
+                                      Content="Batch Match"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Top"
+                                      Margin="0,4,0,0"
+                                      ToolTipService.InitialShowDelay="500"
+                                      ToolTipService.ShowOnDisabled="True"
+                                      ToolTip="Batch mode: automatically burn subtitles matching each video file name (Subtitle Codec must be Burn)."
+                                      Style="{DynamicResource CheckBoxStyle}"
+                                      Grid.Row="10"
+                                      Grid.Column="1"
+                                      Grid.ColumnSpan="2" />
+
+                            <!-- Batch Subtitle Suffix -->
+                            <Label Style="{DynamicResource LabelStyle}"
+                                   Content="Suffix"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Width="85"
+                                   ToolTipService.InitialShowDelay="500"
+                                   ToolTipService.ShowOnDisabled="True"
+                                   ToolTip="Optional language suffix before the subtitle extension, e.g. .eng (leave empty for video.ass)."
+                                   FontFamily="Segoe UI Semilight"
+                                   Grid.Row="11"
+                                   Grid.Column="1" />
+                            <TextBox x:Name="tbxSubtitle_BatchSuffix"
+                                     Text="{Binding Subtitle_BatchSuffix_Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Subtitle_BatchMatch_IsChecked}"
+                                     Style="{DynamicResource TextBoxStyle}"
+                                     HorizontalAlignment="Left"
+                                     Height="22"
+                                     Width="105"
+                                     Padding="2, 1, 0, 0"
+                                     TextWrapping="NoWrap"
+                                     VerticalAlignment="Top"
+                                     MaxLines="1"
+                                     ToolTipService.InitialShowDelay="500"
+                                     ToolTipService.ShowOnDisabled="True"
+                                     ToolTip="Optional language suffix before the subtitle extension, e.g. .eng (leave empty for video.ass)."
+                                     Grid.Column="2"
+                                     Grid.Row="11"
+                                     Margin="0,2,0,0" />
+
+                            <!-- Batch Subtitle Folder -->
+                            <Label Style="{DynamicResource LabelStyle}"
+                                   Content="Folder"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Width="85"
+                                   ToolTipService.InitialShowDelay="500"
+                                   ToolTipService.ShowOnDisabled="True"
+                                   ToolTip="Optional subtitle folder: relative to the batch input folder (e.g. subs) or an absolute path; leave empty for the video's folder."
+                                   FontFamily="Segoe UI Semilight"
+                                   Grid.Row="12"
+                                   Grid.Column="1" />
+                            <TextBox x:Name="tbxSubtitle_BatchFolder"
+                                     Text="{Binding Subtitle_BatchFolder_Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Subtitle_BatchMatch_IsChecked}"
+                                     Style="{DynamicResource TextBoxStyle}"
+                                     HorizontalAlignment="Left"
+                                     Height="22"
+                                     Width="105"
+                                     Padding="2, 1, 0, 0"
+                                     TextWrapping="NoWrap"
+                                     VerticalAlignment="Top"
+                                     MaxLines="1"
+                                     ToolTipService.InitialShowDelay="500"
+                                     ToolTipService.ShowOnDisabled="True"
+                                     ToolTip="Optional subtitle folder: relative to the batch input folder (e.g. subs) or an absolute path; leave empty for the video's folder."
+                                     Grid.Column="2"
+                                     Grid.Row="12"
+                                     Margin="0,2,0,0" />
+
                         </Grid>
 
                     </ScrollViewer>
@@ -5265,7 +5375,7 @@
 
             <!-- Filters Tab -->
             <TabItem Header="Filters"
-                     Width="86"
+                     Width="84"
                      Style="{DynamicResource TabItemStyle}">
                 <Grid Background="Transparent">
 
@@ -5298,7 +5408,7 @@
 
                                 <!-- Filter Video Tab -->
                                 <TabItem Header="Video"
-                                         Width="72"
+                                         Width="71"
                                          DataContext="{Binding FilterVideoView}"
                                          Style="{DynamicResource TabItemStyle}">
                                     <Grid Background="Transparent">
@@ -5327,6 +5437,7 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <Grid.RowDefinitions>
+                                                    <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="22" />
@@ -5381,6 +5492,33 @@
                                                           Height="22"
                                                           SelectionChanged="cboFilterVideo_DropFrames_SelectionChanged">
                                                 </ComboBox>
+
+                                                <!-- Interpolate -->
+                                                <Label Style="{DynamicResource LabelStyle}"
+                                                       Content="Interpolate"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Top"
+                                                       Width="85"
+                                                       FontFamily="Segoe UI Semilight"
+                                                       Grid.Row="2"
+                                                       Height="26"
+                                                       Grid.Column="1"
+                                                       ToolTip="Motion-compensated frame interpolation (minterpolate MCI); set Video → Frame Rate to auto" />
+                                                <ComboBox x:Name="cboFilterVideo_Interpolate"
+                                                          ItemsSource="{Binding FilterVideo_Interpolate_Items}"
+                                                          SelectedItem="{Binding FilterVideo_Interpolate_SelectedItem, Mode=TwoWay}"
+                                                          IsEnabled="{Binding FilterVideo_Interpolate_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          Style="{DynamicResource ComboBoxStyle}"
+                                                          ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                          HorizontalAlignment="Left"
+                                                          Margin="0,2,0,0"
+                                                          VerticalAlignment="Top"
+                                                          Width="105"
+                                                          Grid.Row="2"
+                                                          Grid.Column="2"
+                                                          Height="22"
+                                                          SelectionChanged="cboFilterVideo_Interpolate_SelectionChanged">
+                                                </ComboBox>
                                             </Grid>
 
                                             <!-- Fix Group -->
@@ -5396,6 +5534,7 @@
 
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="0" />
+                                                    <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
                                                     <RowDefinition Height="33" />
@@ -5597,6 +5736,33 @@
                                                           Grid.Column="2"
                                                           Height="22"
                                                           SelectionChanged="cboFilterVideo_Deblock_SelectionChanged" />
+
+                                                <!-- Stereo3D -->
+                                                <Label Style="{DynamicResource LabelStyle}"
+                                                       Content="Stereo3D"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Top"
+                                                       Width="85"
+                                                       FontFamily="Segoe UI Semilight"
+                                                       Grid.Row="9"
+                                                       Height="26"
+                                                       Grid.Column="1"
+                                                       ToolTip="SBS = side-by-side, TAB = top-and-bottom, RC = red/cyan anaglyph (Dubois)" />
+                                                <ComboBox x:Name="cboFilterVideo_Stereo3D"
+                                                          ItemsSource="{Binding FilterVideo_Stereo3D_Items}"
+                                                          SelectedItem="{Binding FilterVideo_Stereo3D_SelectedItem, Mode=TwoWay}"
+                                                          IsEnabled="{Binding FilterVideo_Stereo3D_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          Style="{DynamicResource ComboBoxStyle}"
+                                                          ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                          HorizontalAlignment="Left"
+                                                          Margin="0,2,0,0"
+                                                          VerticalAlignment="Top"
+                                                          Width="105"
+                                                          Grid.Row="9"
+                                                          Grid.Column="2"
+                                                          Height="22"
+                                                          SelectionChanged="cboFilterVideo_Stereo3D_SelectionChanged">
+                                                </ComboBox>
                                             </Grid>
 
 
@@ -5691,7 +5857,7 @@
 
                                 <!-- Filter Audio Tab -->
                                 <TabItem Header="Audio"
-                                         Width="72"
+                                         Width="71"
                                          DataContext="{Binding FilterAudioView}"
                                          Style="{DynamicResource TabItemStyle}">
                                     <Grid Background="Transparent">
@@ -5714,6 +5880,9 @@
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="22" />
+                                                <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
@@ -5950,6 +6119,67 @@
                                                       Grid.Row="10">
                                             </ComboBox>
 
+                                            <!-- Downmix Group -->
+                                            <Label Style="{DynamicResource LabelStyle}"
+                                                   Content="Downmix"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Top"
+                                                   Width="85"
+                                                   FontFamily="Segoe UI Semibold"
+                                                   Height="26"
+                                                   Grid.Column="1"
+                                                   Grid.Row="11" />
+
+                                            <!-- 7.1 to 5.1 -->
+                                            <Label Style="{DynamicResource LabelStyle}"
+                                                   Content="7.1 to 5.1"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Top"
+                                                   Width="85"
+                                                   FontFamily="Segoe UI Semilight"
+                                                   Height="26"
+                                                   ToolTip="Fold 7.1 rear and side channels into 5.1 surrounds (pan=5.1); requires a 7.1 input"
+                                                   Grid.Column="1"
+                                                   Grid.Row="12" />
+                                            <ComboBox x:Name="cboFilterAudio_Downmix71"
+                                                      ItemsSource="{Binding FilterAudio_Downmix71_Items}"
+                                                      SelectedItem="{Binding FilterAudio_Downmix71_SelectedItem, Mode=TwoWay}"
+                                                      IsEnabled="{Binding FilterAudio_Downmix71_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{DynamicResource ComboBoxStyle}"
+                                                      ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                      HorizontalAlignment="Left"
+                                                      Margin="0,2,0,0"
+                                                      VerticalAlignment="Top"
+                                                      Width="105"
+                                                      Height="22"
+                                                      Grid.Row="12"
+                                                      Grid.Column="2" />
+
+                                            <!-- Stereo Mix -->
+                                            <Label Style="{DynamicResource LabelStyle}"
+                                                   Content="Stereo Mix"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Top"
+                                                   Width="85"
+                                                   FontFamily="Segoe UI Semilight"
+                                                   Height="26"
+                                                   ToolTip="Downmix 5.1 to stereo with clip-safe pan coefficients; enable 7.1 to 5.1 first for 7.1 input"
+                                                   Grid.Column="1"
+                                                   Grid.Row="13" />
+                                            <ComboBox x:Name="cboFilterAudio_StereoMix"
+                                                      ItemsSource="{Binding FilterAudio_StereoMix_Items}"
+                                                      SelectedItem="{Binding FilterAudio_StereoMix_SelectedItem, Mode=TwoWay}"
+                                                      IsEnabled="{Binding FilterAudio_StereoMix_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{DynamicResource ComboBoxStyle}"
+                                                      ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                                      HorizontalAlignment="Left"
+                                                      Margin="0,2,0,0"
+                                                      VerticalAlignment="Top"
+                                                      Width="105"
+                                                      Height="22"
+                                                      Grid.Row="13"
+                                                      Grid.Column="2" />
+
                                             <!-- Timing Group -->
                                             <Label Style="{DynamicResource LabelStyle}"
                                                    Content="Timing"
@@ -5959,7 +6189,7 @@
                                                    FontFamily="Segoe UI Semibold"
                                                    Height="26"
                                                    Grid.Column="1"
-                                                   Grid.Row="12" />
+                                                   Grid.Row="15" />
 
                                             <!-- Tempo -->
                                             <Label Style="{DynamicResource LabelStyle}"
@@ -5970,7 +6200,7 @@
                                                    FontFamily="Segoe UI Semilight"
                                                    Height="26"
                                                    Grid.Column="1"
-                                                   Grid.Row="13" />
+                                                   Grid.Row="16" />
                                             <Slider x:Name="slFilterAudio_Tempo"
                                                     Style="{DynamicResource SliderStyle}"
                                                     Margin="0,4,50,0"
@@ -5984,7 +6214,7 @@
                                                     MouseDoubleClick="slFilterAudio_Tempo_MouseDoubleClick"
                                                     PreviewMouseUp="slFilterAudio_Tempo_PreviewMouseUp"
                                                     Grid.Column="2"
-                                                    Grid.Row="13"
+                                                    Grid.Row="16"
                                                     Height="18" />
                                             <TextBox x:Name="tbxFilterAudio_Tempo"
                                                      Style="{DynamicResource TextBoxStyle}"
@@ -6000,7 +6230,7 @@
                                                      KeyDown="tbxFilterAudio_Tempo_KeyDown"
                                                      PreviewKeyUp="tbxFilterAudio_Tempo_PreviewKeyUp"
                                                      Grid.Column="2"
-                                                     Grid.Row="13" />
+                                                     Grid.Row="16" />
 
                                         </Grid>
 
@@ -6019,7 +6249,7 @@
 
             <!-- Settings Tab -->
             <TabItem Header="Settings"
-                     Width="85"
+                     Width="84"
                      DataContext="{Binding ConfigureView}"
                      Style="{DynamicResource TabItemStyle}">
 
@@ -6052,7 +6282,7 @@
 
                                 <!-- Config Tab -->
                                 <TabItem Header="Config"
-                                         Width="72"
+                                         Width="71"
                                          Style="{DynamicResource TabItemStyle}">
 
                                     <Grid Background="Transparent">
@@ -6462,7 +6692,8 @@
                                                 <RowDefinition Height="55" />
                                                 <RowDefinition Height="33" />
                                                 <RowDefinition Height="33" />
-                                                <RowDefinition Height="22" />
+                                                <RowDefinition Height="33" />
+                                                <RowDefinition Height="33" />
                                             </Grid.RowDefinitions>
 
                                             <!-- App -->
@@ -6599,13 +6830,57 @@
                                                Text="Default"
                                                Margin="0,-1,0,0" />
                                             </Button>
+
+                                            <!-- UI Language -->
+                                            <Label x:Name="labelLanguageUI"
+                                       Style="{DynamicResource LabelStyle}"
+                                       Content="Language"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Top"
+                                       Height="26"
+                                       ToolTipService.InitialShowDelay="500"
+                                       ToolTipService.ShowOnDisabled="True"
+                                       ToolTip="Interface language"
+                                       Grid.Row="3"
+                                       Grid.Column="1"
+                                       Width="52" />
+                                            <ComboBox x:Name="cboLanguage"
+                                          ItemsSource="{Binding Language_Items}"
+                                          SelectedIndex="{Binding Language_SelectedIndex}"
+                                          SelectedItem="{Binding Language_SelectedItem}"
+                                          IsEnabled="{Binding Language_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Style="{DynamicResource ComboBoxStyle}"
+                                          ItemContainerStyle="{DynamicResource ComboBoxStyleItem}"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Top"
+                                          Width="105"
+                                          IsTextSearchEnabled="False"
+                                          SelectionChanged="languageSelect_SelectionChanged"
+                                          Grid.Column="2"
+                                          Grid.Row="3"
+                                          Margin="10,2,0,0" />
+
+                                            <!-- Batch: Preserve Folder Structure -->
+                                            <CheckBox x:Name="cbxBatchPreserveFolders"
+                                          IsChecked="{Binding MainView.BatchPreserveFolderStructure_IsChecked, Mode=TwoWay}"
+                                          Content="Preserve Folders"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Top"
+                                          Margin="0,4,0,0"
+                                          ToolTipService.InitialShowDelay="500"
+                                          ToolTipService.ShowOnDisabled="True"
+                                          ToolTip="Batch: include subfolders and mirror their folder structure in the output folder."
+                                          Style="{DynamicResource CheckBoxStyle}"
+                                          Grid.Row="4"
+                                          Grid.Column="1"
+                                          Grid.ColumnSpan="2" />
                                         </Grid>
                                     </Grid>
                                 </TabItem>
 
                                 <!-- File Tab -->
                                 <TabItem Header="File"
-                                         Width="72"
+                                         Width="71"
                                          Style="{DynamicResource TabItemStyle}">
 
                                     <Grid Background="Transparent">
@@ -7008,7 +7283,7 @@
 
                                 <!-- System Tab -->
                                 <TabItem Header="System"
-                                         Width="72"
+                                         Width="71"
                                          Style="{DynamicResource TabItemStyle}">
 
                                     <Grid Background="Transparent">

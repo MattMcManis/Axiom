@@ -438,13 +438,16 @@ namespace Axiom
                         inputDir = VM.MainView.Input_Text.TrimEnd('\\') + @"\";  // Note: Do not use Path.GetDirectoryName() with Batch Path only
                                                                                  //       It will remove the last dir as a file extension
                         inputExt = Path.GetExtension(VM.MainView.BatchExtension_Text);
+
+                        bool preserveFolders = VM.MainView.BatchPreserveFolderStructure_IsChecked;
+
                         // -------------------------
                         // CMD
                         // -------------------------
                         if (VM.ConfigureView.Shell_SelectedItem == "CMD")
                         {
                             // Note: %f is filename, %~f is full path
-                            //inputFileName = "%~f";
+                            // for /r assigns the full path to %f
                             inputFileName = "%f";
                         }
                         // -------------------------
@@ -452,12 +455,13 @@ namespace Axiom
                         // -------------------------
                         else if (VM.ConfigureView.Shell_SelectedItem == "PowerShell")
                         {
-                            //inputFileName = "$name"/*+ inputExt*/;
-                            inputFileName = "$inputName"/*+ inputExt*/;
+                            inputFileName = preserveFolders ? "$fullName" : "$inputName";
                         }
 
                         // Combine Input
-                        input = inputDir + inputFileName; // eg. C:\Input\Path\%~f
+                        // Preserve Folder Structure uses a recursive loop variable that already
+                        // contains the full path (%f from for /r, $fullName from Get-ChildItem -Recurse).
+                        input = preserveFolders ? inputFileName : inputDir + inputFileName;
                         //Path.Combine(inputDir, inputFileName); // Path.Combine does not work with %~f
                     }
                 }

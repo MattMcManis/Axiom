@@ -72,11 +72,18 @@ namespace ViewModel
             Subtitle_Metadata_Title_IsEnabled = false;
             Subtitle_Metadata_Title_Text = string.Empty;
 
+            Subtitle_Metadata_Embedded_Titles_IsEnabled = false;
+            Subtitle_Metadata_Embedded_Titles_Text = string.Empty;
+
             Subtitle_Metadata_Language_IsEnabled = false;
             Subtitle_Metadata_Language_SelectedItem = "none";
 
             Subtitle_Delay_IsEnabled = false;
             Subtitle_Delay_Text = string.Empty;
+
+            Subtitle_BatchMatch_IsChecked = false;
+            Subtitle_BatchSuffix_Text = string.Empty;
+            Subtitle_BatchFolder_Text = string.Empty;
         }
 
 
@@ -269,6 +276,61 @@ namespace ViewModel
         }
 
 
+        // --------------------------------------------------
+        // Batch Subtitle Matching
+        // --------------------------------------------------
+        // CheckBox
+        private bool _Subtitle_BatchMatch_IsChecked;
+        public bool Subtitle_BatchMatch_IsChecked
+        {
+            get { return _Subtitle_BatchMatch_IsChecked; }
+            set
+            {
+                if (_Subtitle_BatchMatch_IsChecked == value)
+                {
+                    return;
+                }
+
+                _Subtitle_BatchMatch_IsChecked = value;
+                OnPropertyChanged("Subtitle_BatchMatch_IsChecked");
+            }
+        }
+
+        // Language Suffix
+        private string _Subtitle_BatchSuffix_Text = string.Empty;
+        public string Subtitle_BatchSuffix_Text
+        {
+            get { return _Subtitle_BatchSuffix_Text; }
+            set
+            {
+                if (_Subtitle_BatchSuffix_Text == value)
+                {
+                    return;
+                }
+
+                _Subtitle_BatchSuffix_Text = value;
+                OnPropertyChanged("Subtitle_BatchSuffix_Text");
+            }
+        }
+
+        // Subtitle Folder
+        private string _Subtitle_BatchFolder_Text = string.Empty;
+        public string Subtitle_BatchFolder_Text
+        {
+            get { return _Subtitle_BatchFolder_Text; }
+            set
+            {
+                if (_Subtitle_BatchFolder_Text == value)
+                {
+                    return;
+                }
+
+                _Subtitle_BatchFolder_Text = value;
+                OnPropertyChanged("Subtitle_BatchFolder_Text");
+            }
+        }
+
+
 
         // --------------------------------------------------
         // Subtitle ListView
@@ -380,6 +442,43 @@ namespace ViewModel
         }
 
 
+        // -------------------------
+        // Embedded Subtitle Titles
+        // -------------------------
+        // Text
+        private string _Subtitle_Metadata_Embedded_Titles_Text;
+        public string Subtitle_Metadata_Embedded_Titles_Text
+        {
+            get { return _Subtitle_Metadata_Embedded_Titles_Text; }
+            set
+            {
+                if (_Subtitle_Metadata_Embedded_Titles_Text == value)
+                {
+                    return;
+                }
+
+                _Subtitle_Metadata_Embedded_Titles_Text = value;
+                OnPropertyChanged("Subtitle_Metadata_Embedded_Titles_Text");
+            }
+        }
+        // Enabled
+        private bool _Subtitle_Metadata_Embedded_Titles_IsEnabled;
+        public bool Subtitle_Metadata_Embedded_Titles_IsEnabled
+        {
+            get { return _Subtitle_Metadata_Embedded_Titles_IsEnabled; }
+            set
+            {
+                if (_Subtitle_Metadata_Embedded_Titles_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _Subtitle_Metadata_Embedded_Titles_IsEnabled = value;
+                OnPropertyChanged("Subtitle_Metadata_Embedded_Titles_IsEnabled");
+            }
+        }
+
+
         // --------------------------------------------------
         // Language Metadata
         // --------------------------------------------------
@@ -391,23 +490,23 @@ namespace ViewModel
         private ObservableCollection<Subtitle_Metadata_Language> _Subtitle_Metadata_Language_Items = new ObservableCollection<Subtitle_Metadata_Language>()
         {
             new Subtitle_Metadata_Language() { Name = "none",       Param = string.Empty  },
-            new Subtitle_Metadata_Language() { Name = "Arabic",     Param = "ar" },
-            new Subtitle_Metadata_Language() { Name = "Bengali",    Param = "bn" },
+            new Subtitle_Metadata_Language() { Name = "Arabic",     Param = "ara" },
+            new Subtitle_Metadata_Language() { Name = "Bengali",    Param = "ben" },
             new Subtitle_Metadata_Language() { Name = "Chinese",    Param = "chi" },
-            new Subtitle_Metadata_Language() { Name = "Dutch",      Param = "nl" },
-            new Subtitle_Metadata_Language() { Name = "English",    Param = "en" },
-            new Subtitle_Metadata_Language() { Name = "Finnish",    Param = "fi" },
-            new Subtitle_Metadata_Language() { Name = "French",     Param = "fr" },
-            new Subtitle_Metadata_Language() { Name = "German",     Param = "de" },
-            new Subtitle_Metadata_Language() { Name = "Hindi",      Param = "hi" },
-            new Subtitle_Metadata_Language() { Name = "Italian",    Param = "it" },
-            new Subtitle_Metadata_Language() { Name = "Japanese",   Param = "jp" },
+            new Subtitle_Metadata_Language() { Name = "Dutch",      Param = "nld" },
+            new Subtitle_Metadata_Language() { Name = "English",    Param = "eng" },
+            new Subtitle_Metadata_Language() { Name = "Finnish",    Param = "fin" },
+            new Subtitle_Metadata_Language() { Name = "French",     Param = "fra" },
+            new Subtitle_Metadata_Language() { Name = "German",     Param = "deu" },
+            new Subtitle_Metadata_Language() { Name = "Hindi",      Param = "hin" },
+            new Subtitle_Metadata_Language() { Name = "Italian",    Param = "ita" },
+            new Subtitle_Metadata_Language() { Name = "Japanese",   Param = "jpn" },
             new Subtitle_Metadata_Language() { Name = "Korean",     Param = "kor" },
-            new Subtitle_Metadata_Language() { Name = "Portuguese", Param = "pt" },
-            new Subtitle_Metadata_Language() { Name = "Russian",    Param = "ru" },
-            new Subtitle_Metadata_Language() { Name = "Spanish",    Param = "es" },
-            new Subtitle_Metadata_Language() { Name = "Swedish",    Param = "sv" },
-            new Subtitle_Metadata_Language() { Name = "Vietnamese", Param = "vi" },
+            new Subtitle_Metadata_Language() { Name = "Portuguese", Param = "por" },
+            new Subtitle_Metadata_Language() { Name = "Russian",    Param = "rus" },
+            new Subtitle_Metadata_Language() { Name = "Spanish",    Param = "spa" },
+            new Subtitle_Metadata_Language() { Name = "Swedish",    Param = "swe" },
+            new Subtitle_Metadata_Language() { Name = "Vietnamese", Param = "vie" },
         };
         public ObservableCollection<Subtitle_Metadata_Language> Subtitle_Metadata_Language_Items
         {

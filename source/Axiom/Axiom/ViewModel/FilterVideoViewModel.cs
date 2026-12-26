@@ -73,6 +73,8 @@ namespace ViewModel
             // Display
             FilterVideo_DropFrames_IsEnabled = true;
             FilterVideo_DropFrames_SelectedItem = "disabled";
+            FilterVideo_Interpolate_IsEnabled = true;
+            FilterVideo_Interpolate_SelectedItem = "disabled";
 
             // Fix
             FilterVideo_Deinterlace_IsEnabled = true;
@@ -89,6 +91,8 @@ namespace ViewModel
             FilterVideo_Deshake_SelectedItem = "disabled";
             FilterVideo_Dejudder_IsEnabled = true;
             FilterVideo_Dejudder_SelectedItem = "disabled";
+            FilterVideo_Stereo3D_IsEnabled = true;
+            FilterVideo_Stereo3D_SelectedItem = "disabled";
 
             // Transpose
             FilterVideo_Flip_IsEnabled = true;
@@ -234,6 +238,55 @@ namespace ViewModel
 
                 _FilterVideo_DropFrames_IsEnabled = value;
                 OnPropertyChanged("FilterVideo_DropFrames_IsEnabled");
+            }
+        }
+
+        // -------------------------
+        // Interpolate
+        // -------------------------
+        // Items
+        public ObservableCollection<string> _FilterVideo_Interpolate_Items = new ObservableCollection<string>()
+        {
+            "disabled",
+            "30 fps",
+            "60 fps",
+            "120 fps"
+        };
+        public ObservableCollection<string> FilterVideo_Interpolate_Items
+        {
+            get { return _FilterVideo_Interpolate_Items; }
+            set { _FilterVideo_Interpolate_Items = value; }
+        }
+        // Selected Item
+        private string _FilterVideo_Interpolate_SelectedItem;
+        public string FilterVideo_Interpolate_SelectedItem
+        {
+            get { return _FilterVideo_Interpolate_SelectedItem; }
+            set
+            {
+                if (_FilterVideo_Interpolate_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Interpolate_SelectedItem = value;
+                OnPropertyChanged("FilterVideo_Interpolate_SelectedItem");
+            }
+        }
+        // Controls Enable
+        private bool _FilterVideo_Interpolate_IsEnabled = true;
+        public bool FilterVideo_Interpolate_IsEnabled
+        {
+            get { return _FilterVideo_Interpolate_IsEnabled; }
+            set
+            {
+                if (_FilterVideo_Interpolate_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Interpolate_IsEnabled = value;
+                OnPropertyChanged("FilterVideo_Interpolate_IsEnabled");
             }
         }
 
@@ -429,6 +482,58 @@ namespace ViewModel
         }
 
         // -------------------------
+        // Stereo3D
+        // -------------------------
+        // Items
+        public ObservableCollection<string> _FilterVideo_Stereo3D_Items = new ObservableCollection<string>()
+        {
+            "disabled",
+            "SBS half RC",
+            "SBS full RC",
+            "TAB half RC",
+            "TAB full RC",
+            "SBS half left",
+            "SBS half right"
+        };
+        public ObservableCollection<string> FilterVideo_Stereo3D_Items
+        {
+            get { return _FilterVideo_Stereo3D_Items; }
+            set { _FilterVideo_Stereo3D_Items = value; }
+        }
+        // Selected Item
+        private string _FilterVideo_Stereo3D_SelectedItem;
+        public string FilterVideo_Stereo3D_SelectedItem
+        {
+            get { return _FilterVideo_Stereo3D_SelectedItem; }
+            set
+            {
+                if (_FilterVideo_Stereo3D_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Stereo3D_SelectedItem = value;
+                OnPropertyChanged("FilterVideo_Stereo3D_SelectedItem");
+            }
+        }
+        // Controls Enable
+        private bool _FilterVideo_Stereo3D_IsEnabled = true;
+        public bool FilterVideo_Stereo3D_IsEnabled
+        {
+            get { return _FilterVideo_Stereo3D_IsEnabled; }
+            set
+            {
+                if (_FilterVideo_Stereo3D_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _FilterVideo_Stereo3D_IsEnabled = value;
+                OnPropertyChanged("FilterVideo_Stereo3D_IsEnabled");
+            }
+        }
+
+        // -------------------------
         // Denoise
         // -------------------------
         // Items
@@ -456,6 +561,11 @@ namespace ViewModel
             "removegrain light",
             "removegrain medium",
             "removegrain strong",
+
+            // atadenoise
+            "atadenoise light",
+            "atadenoise medium",
+            "atadenoise strong",
 
             //"light",
             //"medium",

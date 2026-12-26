@@ -36,6 +36,7 @@ namespace Axiom
         public FailedImportWindow()
         {
             InitializeComponent();
+            Localization.Apply(this);
         }
 
         /// <summary>

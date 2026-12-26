@@ -187,10 +187,13 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "None",      Tune = "none",      Profile = "none",    Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Custom",    Tune = "none",      Profile = "none",    Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",       Tune = "none",      Profile = "main",    Level = "3.0",  Command = "-movflags +faststart" },
-            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "animation", Profile = "main",    Level = "4.1",  Command = "" },
+            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "none", Profile = "main",    Level = "4.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC HD",     Tune = "none",      Profile = "high",    Level = "4.2",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC SD",     Tune = "none",      Profile = "main",    Level = "3.1",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "Blu-ray",   Tune = "none",      Profile = "none",    Level = "none", Command = "-deblock 0:0 -H264_AMF-params " + MainWindow.WrapWithQuotes("bluray-compat=1:level=4.1:open-gop=1:slices=4:colorprim=bt709:colormatrix=bt709:vbv-maxrate=40000:vbv-bufsize=30000:me=umh:ref=4:nal-hrd=vbr:aud=1:b-pyramid=strict") },
+            // Blu-ray: AMF has no libx264-style private params. Use only options
+            // h264_amf supports: high profile, level 4.1 (AMF enum name), AUD,
+            // VBV via -maxrate/-bufsize and BT.709 colour tags via generic options.
+            new ViewModel.Video.VideoOptimize() { Name = "Blu-ray",   Tune = "none",      Profile = "none",    Level = "none", Command = "-profile:v high -level 4.1 -aud 1 -maxrate 40000K -bufsize 30000K -color_primaries bt709 -colorspace bt709" },
             new ViewModel.Video.VideoOptimize() { Name = "Windows",   Tune = "none",      Profile = "main",    Level = "3.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Apple",     Tune = "none",      Profile = "main",    Level = "3.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Android",   Tune = "none",      Profile = "main",    Level = "3.0",  Command = "" },
@@ -205,13 +208,9 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
-            "none",
-            "film",
-            "animation",
-            "grain",
-            "stillimage",
-            "fastdecode",
-            "zerolatency"
+            // h264_amf exposes no private -tune option (`ffmpeg -h encoder=h264_amf`);
+            // -tune is never emitted for this encoder.
+            "none"
         };
 
         // -------------------------

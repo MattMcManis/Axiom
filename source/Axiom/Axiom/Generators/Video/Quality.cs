@@ -377,8 +377,9 @@ namespace Generate.Video
             // -------------------------
             if (codec_SelectedItem == "x265")
             {
-                // e.g. -x265-params "lossless"
-                Params.vParamsList.Add("lossless");
+                // e.g. -x265-params "lossless=1"
+                // libx265 rejects the bare "lossless" token, lossless=1 is required
+                Params.vParamsList.Add("lossless=1");
             }
             // -------------------------
             // All Other Codecs
@@ -387,6 +388,50 @@ namespace Generate.Video
             {
                 vLossless = qualityItems.FirstOrDefault(item => item.Name == "Lossless")?.Lossless;
             }
+        }
+
+
+        /// <summary>
+        /// NVENC CQ args without a trailing empty -b:v
+        /// </summary>
+        private static string NvencCqArgs(string cqValue, string bitrateValue)
+        {
+            string cq = (cqValue ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(cq))
+            {
+                return string.Empty;
+            }
+
+            string args = "-rc:v vbr -qmin 0 -cq:v " + cq;
+            string bitrate = (bitrateValue ?? string.Empty).Trim();
+            if (!string.IsNullOrEmpty(bitrate))
+            {
+                args += " -b:v " + bitrate;
+            }
+
+            return args;
+        }
+
+
+        /// <summary>
+        /// QSV global_quality args
+        /// </summary>
+        private static string QsvQualityArgs(string codec_SelectedItem, string qualityValue)
+        {
+            string quality = (qualityValue ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(quality))
+            {
+                return string.Empty;
+            }
+
+            string args = "-global_quality " + quality;
+            // hevc_qsv has no -look_ahead option, only h264_qsv supports it
+            if (codec_SelectedItem == "H264 QSV")
+            {
+                args += " -look_ahead 1";
+            }
+
+            return args;
         }
 
 
@@ -435,34 +480,40 @@ namespace Generate.Video
                         //    break;
 
                         case "NVIDIA NVENC":
-                            switch (codec_SelectedItem)
-                            {
-                                case "H264 NVENC":
-                                    // use normal CRF instead of -cq:v
-                                    vCRF = "-rc:v vbr_hq -crf " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF;
-                                    break;
-
-                                case "HEVC NVENC":
-                                    vCRF = "-rc:v vbr_hq -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                    "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                    break;
-                            }
+                            // Custom uses the user's CRF and optional bitrate values,
+                            // not the empty preset columns of the "Custom" quality row
+                            vCRF = NvencCqArgs(crf_Text, bitrate_Text);
                             break;
 
                         case "Intel QSV":
-                            vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV + " -look_ahead 1";
+                            vCRF = QsvQualityArgs(codec_SelectedItem, crf_Text);
                             break;
                     }
-                }
 
-                // Halt from going any further
-                return;
+                    // Halt from going any further
+                    return;
+                }
             }
 
             // -------------------------
             // Normal Codecs
             // -------------------------
-            if (!string.IsNullOrWhiteSpace(crf_Text))
+            // ProRes uses -profile:v for quality; there is no custom CRF mode.
+            if (codec_SelectedItem == "ProRes")
+            {
+                vCRF = string.Empty;
+                return;
+            }
+
+            if (codec_SelectedItem == "VVC")
+            {
+                // libvvenc uses -qp for both preset and custom quality values.
+                if (!string.IsNullOrWhiteSpace(crf_Text))
+                {
+                    vCRF = "-qp " + crf_Text;
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(crf_Text))
             {
                 vCRF = "-crf " + crf_Text;
             }
@@ -590,24 +641,15 @@ namespace Generate.Video
                                 //    break;
 
                                 case "NVIDIA NVENC":
-                                    //vCRF = "-rc:v vbr_hq -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                    //        "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                    switch (codec_SelectedItem)
-                                    {
-                                        case "H264 NVENC":
-                                            // use normal CRF instead of -cq:v
-                                            vCRF = "-rc:v vbr_hq -crf " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF;
-                                            break;
-
-                                        case "HEVC NVENC":
-                                            vCRF = "-rc:v vbr_hq -qmin 0 -cq:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC + " " +
-                                            "-b:v " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR;
-                                            break;
-                                    }
+                                    vCRF = NvencCqArgs(
+                                        quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_NVIDIA_NVENC,
+                                        quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CBR);
                                     break;
 
                                 case "Intel QSV":
-                                    vCRF = "-global_quality " + quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV + " -look_ahead 1";
+                                    vCRF = QsvQualityArgs(
+                                        codec_SelectedItem,
+                                        quality_Items.FirstOrDefault(item => item.Name == quality_SelectedItem)?.CRF_HWAccel_Intel_QSV);
                                     break;
                             }
                         }
@@ -620,9 +662,52 @@ namespace Generate.Video
                     // Normal Codecs
                     // --------------------------------------------------
                     // -------------------------
+                    // ProRes Params
+                    // -------------------------
+                    if (codec_SelectedItem == "ProRes")
+                    {
+                        // ProRes has no -crf option; quality is the profile variant.
+                        vBitRate = string.Empty;
+                        switch (quality_SelectedItem)
+                        {
+                            case "Proxy":
+                                vCRF = "-profile:v proxy";
+                                break;
+                            case "LT":
+                                vCRF = "-profile:v lt";
+                                break;
+                            case "Standard":
+                                vCRF = "-profile:v standard";
+                                break;
+                            case "HQ":
+                                vCRF = "-profile:v hq";
+                                break;
+                            case "4444":
+                                vCRF = "-profile:v 4444";
+                                break;
+                            case "4444xq":
+                                vCRF = "-profile:v 4444xq";
+                                break;
+                            default:
+                                vCRF = string.Empty;
+                                break;
+                        }
+                    }
+                    // -------------------------
+                    // VVC Params
+                    // -------------------------
+                    else if (codec_SelectedItem == "VVC")
+                    {
+                        // libvvenc uses -qp (quantization parameter), not -crf
+                        if (!string.IsNullOrWhiteSpace(crf_Text))
+                        {
+                            vCRF = "-qp " + crf_Text;
+                        }
+                    }
+                    // -------------------------
                     // x265 Params
                     // -------------------------
-                    if (codec_SelectedItem == "x265")
+                    else if (codec_SelectedItem == "x265")
                     {
                         // https://trac.ffmpeg.org/wiki/Encode/H.265
                         //vCRF = string.Empty;
@@ -909,8 +994,8 @@ namespace Generate.Video
                                     // set %V to %vBitRate%
                                     "\r\n\r\n" + "& for /F %V in ('echo %vBitRate%') do (echo)",
                                     // auto bitrate calcuate
-                                    "\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=%S*8/1000/%D*1000) ELSE (echo Video Bit Rate Detected))",
-                                    //"\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=(((%S * 8) / 1000) / %D) * 1000) ELSE (echo Video Bit Rate Detected))",
+                                    "\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=%S/1000*8/%D*1000) ELSE (echo Video Bit Rate Detected))",
+                                    //"\r\n\r\n" + "& (if %V EQU N/A (SET /a vBitRate=(((%S / 1000) * 8) / %D) * 1000) ELSE (echo Video Bit Rate Detected))",
                                     // set %V to %vBitRate%
                                     "\r\n\r\n" + "& for /F %V in ('echo %vBitRate%') do (echo)",
                                 };
@@ -1043,11 +1128,11 @@ namespace Generate.Video
                 {
                     // Input Size
                     double inputSize_Double = 0; // Fallback
-                    double.TryParse(Analyze.FFprobe.inputSize.Trim(), out inputSize_Double);
+                    double.TryParse(Analyze.FFprobe.inputSize.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out inputSize_Double);
 
                     // Input Duration
                     double inputDuration_Double = 0; // Fallback
-                    double.TryParse(Analyze.FFprobe.inputDuration.Trim(), out inputDuration_Double);
+                    double.TryParse(Analyze.FFprobe.inputDuration.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out inputDuration_Double);
 
                     // Convert to int to remove decimals
                     if (inputSize_Double == 0 ||
@@ -1057,7 +1142,7 @@ namespace Generate.Video
                     }
                     else
                     {
-                        inputVideoBitRate = Convert.ToInt64((double.Parse(Analyze.FFprobe.inputSize.Trim()) * 8) / 1000 / double.Parse(Analyze.FFprobe.inputDuration.Trim())).ToString();
+                        inputVideoBitRate = Convert.ToInt64((double.Parse(Analyze.FFprobe.inputSize.Trim(), CultureInfo.InvariantCulture) * 8) / 1000 / double.Parse(Analyze.FFprobe.inputDuration.Trim(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     }
 
                     // Log Console Message /////////
@@ -1091,7 +1176,7 @@ namespace Generate.Video
             {
                 // Convert Input Video Bit Rate to Double
                 double inputVideoBitRate_Double = 6000000; // Fallback
-                double.TryParse(inputVideoBitRate.Trim(), out inputVideoBitRate_Double);
+                double.TryParse(inputVideoBitRate.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out inputVideoBitRate_Double);
 
                 // -------------------------
                 // Calculate
@@ -1099,7 +1184,7 @@ namespace Generate.Video
                 //      -b:v 10000K
                 // Round Bit Rate, Remove Decimals
                 // -------------------------
-                inputVideoBitRate = Convert.ToString(Math.Round(inputVideoBitRate_Double * 0.001));
+                inputVideoBitRate = Convert.ToString(Math.Round(inputVideoBitRate_Double * 0.001), CultureInfo.InvariantCulture);
 
                 // -------------------------
                 // WebM Video Auto Quality BitRate Limiter 
@@ -1107,7 +1192,7 @@ namespace Generate.Video
                 // -------------------------
                 if (container_SelectedItem == "webm")
                 {
-                    if (Convert.ToDouble(inputVideoBitRate) >= 1500)
+                    if (Convert.ToDouble(inputVideoBitRate, CultureInfo.InvariantCulture) >= 1500)
                     {
                         inputVideoBitRate = "1500";
                     }
@@ -1253,6 +1338,95 @@ namespace Generate.Video
 
 
         /// <summary>
+        /// Encoder-specific -level option.
+        /// QSV encoders expose no private -level option, so -level lands on the
+        /// generic AVCodecContext level (a plain int). FFmpeg's integer parser
+        /// truncates "5.1" to 5, which the QSV encoder rejects as an unsupported
+        /// level; convert the M.m string to the QSV integer level code
+        /// (major*10 + minor, e.g. 5.1 -> 51, 4.1 -> 41).
+        /// Other encoders keep the string: libx264/x265 take "M.m" strings,
+        /// NVENC parses "M.m" itself, and AMF exposes a level enum whose
+        /// constants are named "1.0" ... "6.2".
+        /// </summary>
+        public static string LevelArgument(string codec_SelectedItem, string level)
+        {
+            if (codec_SelectedItem == "H264 QSV" || codec_SelectedItem == "HEVC QSV")
+            {
+                int major = 0, minor = 0;
+                int dot = level.IndexOf('.');
+                if (dot >= 0)
+                {
+                    int.TryParse(level.Substring(0, dot), out major);
+                    int.TryParse(level.Substring(dot + 1), out minor);
+                }
+                else
+                {
+                    int.TryParse(level, out major);
+                }
+                return "-level " + (major * 10 + minor);
+            }
+
+            return "-level " + level;
+        }
+
+
+        /// <summary>
+        /// Encoder-specific -tune option.
+        /// libx264/libx265 keep the original libx264/x265 tune names. The NVENC
+        /// private -tune option is a small enum per `ffmpeg -h encoder=...`:
+        ///   h264_nvenc: hq, ll, ull, lossless (1..4);
+        ///   hevc_nvenc: hq, uhq, ll, ull, lossless (1..5).
+        /// QSV/AMF expose no private -tune option, and NVENC rejects the libx264-style
+        /// tune values, so -tune is dropped for them and for any unknown value.
+        /// </summary>
+        public static string TuneArgument(string codec_SelectedItem, string tune_SelectedItem)
+        {
+            if (string.IsNullOrWhiteSpace(tune_SelectedItem))
+            {
+                return string.Empty;
+            }
+
+            string tune = tune_SelectedItem.Trim();
+            if (string.Equals(tune, "none", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+
+            // libx264 / libx265: original behaviour, pass the tune name through.
+            if (codec_SelectedItem == "x264" || codec_SelectedItem == "x265")
+            {
+                return "-tune " + tune;
+            }
+
+            // NVENC private tune enums (compared case-insensitively, emitted lowercase).
+            string[] nvencAllowed;
+            if (codec_SelectedItem == "H264 NVENC")
+            {
+                nvencAllowed = new[] { "hq", "ll", "ull", "lossless" };
+            }
+            else if (codec_SelectedItem == "HEVC NVENC")
+            {
+                nvencAllowed = new[] { "hq", "uhq", "ll", "ull", "lossless" };
+            }
+            else
+            {
+                // QSV / AMF and any other encoder: no private -tune option.
+                return string.Empty;
+            }
+
+            string tuneLower = tune.ToLowerInvariant();
+            foreach (string allowed in nvencAllowed)
+            {
+                if (string.Equals(allowed, tuneLower, StringComparison.Ordinal))
+                {
+                    return "-tune " + tuneLower;
+                }
+            }
+            return string.Empty;
+        }
+
+
+        /// <summary>
         /// Pixel Format
         /// <summary>
         public static String PixFmt(string codec_SelectedItem,
@@ -1290,6 +1464,12 @@ namespace Generate.Video
                                       string level_SelectedItem
                                      )
         {
+            // Reset the static optimize cache before each generation. The 2-Pass
+            // pass 2 reads the static `optimize` field; without clearing it here a
+            // tune/profile/level/flag left over from the previous generation would
+            // leak into the new command.
+            optTune = optProfile = optLevel = optFlags = optimize = string.Empty;
+
             // Check:
             // Video Codec Not Copy
             if (codec_SelectedItem != "Copy")
@@ -1301,11 +1481,7 @@ namespace Generate.Video
                 // -------------------------
                 // Tune
                 // -------------------------
-                if (!string.IsNullOrWhiteSpace(tune_SelectedItem) &&
-                    tune_SelectedItem != "none")
-                {
-                    optTune = "-tune " + tune_SelectedItem;
-                }
+                optTune = TuneArgument(codec_SelectedItem, tune_SelectedItem);
 
                 // -------------------------
                 // Profile
@@ -1316,19 +1492,112 @@ namespace Generate.Video
                     optProfile = "-profile:v " + profile_SelectedItem;
                 }
 
+                // x265 Lossless encodes 4:4:4 (yuv444p). The UHD preset forces
+                // main10, which x265 rejects: "main10 profile not compatible with
+                // i444 input chroma subsampling" (exit -22). Lossless wins: drop
+                // the preset profile so x265 selects the compatible Rext profile
+                // itself; the lossless=1 x265-params and the merged params logic
+                // are unchanged. Other x265 / non-Lossless combinations are untouched.
+                if (codec_SelectedItem == "x265" &&
+                    VM.VideoView.Video_Quality_SelectedItem == "Lossless" &&
+                    profile_SelectedItem == "main10")
+                {
+                    optProfile = string.Empty;
+                }
+
                 // -------------------------
                 // Level
                 // -------------------------
                 if (!string.IsNullOrWhiteSpace(level_SelectedItem) &&
                     level_SelectedItem != "none")
                 {
-                    optLevel = "-level " + level_SelectedItem;
+                    optLevel = LevelArgument(codec_SelectedItem, level_SelectedItem);
                 }
 
                 // -------------------------
                 // Additional Options
                 // -------------------------
                 optFlags = optimize_Items.FirstOrDefault(item => item.Name == optimize_SelectedItem)?.Command;
+
+                // x264 / x265: any -x264-params / -x265-params inside an Optimize preset
+                // (x264 Blu-ray, x265 UHD) is merged into the single params option built
+                // by Params.QualityParams. Emitting it here as a second option would
+                // replace the earlier one in FFmpeg (last option wins) and drop the UI
+                // colormatrix= (x264) or crf= / pass= / lossless (x265).
+                if (codec_SelectedItem == "x264" ||
+                    codec_SelectedItem == "x265")
+                {
+                    string paramsOption = codec_SelectedItem == "x264" ? "-x264-params" : "-x265-params";
+                    string remaining;
+                    Params.ExtractOption(optFlags, paramsOption, out remaining);
+                    optFlags = remaining;
+                }
+
+                // Hardware encoders: Optimize presets (H264 Blu-ray, HEVC QSV/AMF UHD)
+                // supply color tags as FFmpeg generic output options. Explicit UI color
+                // selections win over the preset defaults (same rule as the x264/x265
+                // params above).
+                if (Params.IsHardwareEncoder(codec_SelectedItem) &&
+                    !string.IsNullOrWhiteSpace(optFlags))
+                {
+                    string remaining;
+
+                    if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Primaries_SelectedItem) &&
+                        VM.VideoView.Video_Color_Primaries_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-color_primaries", out remaining);
+                        optFlags = remaining;
+                    }
+
+                    if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem) &&
+                        VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-color_trc", out remaining);
+                        optFlags = remaining;
+                    }
+
+                    if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Space_SelectedItem) &&
+                        VM.VideoView.Video_Color_Space_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-colorspace", out remaining);
+                        optFlags = remaining;
+                    }
+                    // Color Matrix is mapped to the generic -colorspace option for
+                    // hardware encoders (Params.HardwareColorMatrixOption), so an
+                    // explicit UI Color Matrix also overrides the preset default.
+                    else if (!string.IsNullOrEmpty(VM.VideoView.Video_Color_Matrix_SelectedItem) &&
+                             VM.VideoView.Video_Color_Matrix_SelectedItem != "auto")
+                    {
+                        Params.ExtractOption(optFlags, "-colorspace", out remaining);
+                        optFlags = remaining;
+                    }
+                }
+
+                // HEVC main10 needs a 10-bit pixel path:
+                //  - hevc_qsv accepts p010le; with an 8-bit pix_fmt the encoder
+                //    rejects main10 ("Current profile is unsupported"). Emit
+                //    -pix_fmt p010le when the selected pixel format is not
+                //    already 10-bit (the later -pix_fmt wins).
+                //  - hevc_amf selects 10-bit through the private -bitdepth 10
+                //    option; its pixel format list has no 10-bit format.
+                if (profile_SelectedItem == "main10")
+                {
+                    if (codec_SelectedItem == "HEVC QSV")
+                    {
+                        string selectedPix = VM.VideoView.Video_PixelFormat_SelectedItem;
+                        bool tenBit = selectedPix == "p010le" ||
+                                      selectedPix == "yuv420p10le" ||
+                                      selectedPix == "p010be";
+                        if (!tenBit)
+                        {
+                            optFlags = (optFlags + " -pix_fmt p010le").Trim();
+                        }
+                    }
+                    else if (codec_SelectedItem == "HEVC AMF")
+                    {
+                        optFlags = (optFlags + " -bitdepth 10").Trim();
+                    }
+                }
 
                 // -------------------------
                 // Combine Optimize = Tune + Profile + Level

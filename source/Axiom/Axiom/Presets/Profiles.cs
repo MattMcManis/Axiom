@@ -207,14 +207,6 @@ namespace Profiles
                 // --------------------------------------------------
                 // Video
                 // --------------------------------------------------
-                // Codec
-                string videoCodec = inif.Read("Video", "Codec_SelectedItem");
-
-                if (VM.VideoView.Video_Codec_Items.Contains(videoCodec))
-                    VM.VideoView.Video_Codec_SelectedItem = videoCodec;
-                else
-                    listFailedImports.Add("Video: Codec");
-
                 // Encode Speed
                 string videoEncodeSpeed = inif.Read("Video", "EncodeSpeed_SelectedItem");
                 List<string> videoEncodeSpeedNames = VM.VideoView.Video_EncodeSpeed_Items.Select(item => item.Name).ToList();
@@ -244,6 +236,24 @@ namespace Profiles
                     VM.VideoView.Video_HWAccel_Transcode_SelectedItem = hwAccelTranscode;
                 else
                     listFailedImports.Add("Video: HW Accel Transcode");
+
+                // Codec
+                // Import after HW Accel: the available codec list depends on HW Accel.
+                string videoCodec = inif.Read("Video", "Codec_SelectedItem");
+
+                if (VM.VideoView.Video_Codec_Items.Contains(videoCodec))
+                {
+                    VM.VideoView.Video_Codec_SelectedItem = videoCodec;
+                }
+                else
+                {
+                    listFailedImports.Add("Video: Codec");
+
+                    // Fall back to a valid codec so an unknown preset value cannot
+                    // leave the UI with a null or invalid selection.
+                    if (VM.VideoView.Video_Codec_Items.Count > 0)
+                        VM.VideoView.Video_Codec_SelectedItem = VM.VideoView.Video_Codec_Items.FirstOrDefault();
+                }
 
                 // Quality
                 string videoQuality = inif.Read("Video", "Quality_SelectedItem");
@@ -301,7 +311,13 @@ namespace Profiles
                 if (VM.VideoView.Video_Color_Space_Items.Contains(videoColorSpace))
                     VM.VideoView.Video_Color_Space_SelectedItem = videoColorSpace;
                 else
+                {
                     listFailedImports.Add("Video: Color Space");
+                    // Older profiles may still store the removed YCgCo value
+                    // (or another stale selection). Fall back to auto so an
+                    // imported profile can never emit an invalid -colorspace.
+                    VM.VideoView.Video_Color_Space_SelectedItem = "auto";
+                }
 
                 // Color Primaries
                 string videoColorPrimaries = inif.Read("Video", "Color_Primaries_SelectedItem");
@@ -370,6 +386,10 @@ namespace Profiles
                 else if (videoSpeed_IsEditable == true) // Custom
                 {
                     VM.VideoView.Video_Speed_IsEditable = true;
+                    // Clear any previous selection so the editable speed does not keep
+                    // a stale "auto" item which makes command generation skip Speed.
+                    VM.VideoView.Video_Speed_SelectedItem = "Custom";
+                    VM.VideoView.Video_Speed_SelectedIndex = -1;
                     VM.VideoView.Video_Speed_Text = inif.Read("Video", "Speed_Text");
                 }
 
@@ -571,6 +591,13 @@ namespace Profiles
                 else
                     listFailedImports.Add("Subtitle: Stream");
 
+                // Batch subtitle matching
+                bool subtitleBatchMatch;
+                bool.TryParse(inif.Read("Subtitle", "BatchMatch_IsChecked"), out subtitleBatchMatch);
+                VM.SubtitleView.Subtitle_BatchMatch_IsChecked = subtitleBatchMatch;
+                VM.SubtitleView.Subtitle_BatchSuffix_Text = inif.Read("Subtitle", "BatchSuffix_Text");
+                VM.SubtitleView.Subtitle_BatchFolder_Text = inif.Read("Subtitle", "BatchFolder_Text");
+
 
                 // --------------------------------------------------
                 // Filter Video
@@ -583,6 +610,18 @@ namespace Profiles
                     VM.FilterVideoView.FilterVideo_DropFrames_SelectedItem = filterVideoDropFrames;
                 else
                     listFailedImports.Add("Filter Video: DropFrames");
+
+                // Interpolate
+                string filterVideoInterpolate = inif.Read("Filter Video", "Interpolate_SelectedItem");
+
+                // Presets saved before Interpolate existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterVideoInterpolate))
+                    filterVideoInterpolate = "disabled";
+
+                if (VM.FilterVideoView.FilterVideo_Interpolate_Items.Contains(filterVideoInterpolate))
+                    VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem = filterVideoInterpolate;
+                else
+                    listFailedImports.Add("Filter Video: Interpolate");
 
                 // Fix
                 // Deinterlace
@@ -640,6 +679,18 @@ namespace Profiles
                     VM.FilterVideoView.FilterVideo_Dejudder_SelectedItem = filterVideoDejudder;
                 else
                     listFailedImports.Add("Filter Video: Dejudder");
+
+                // Stereo3D
+                string filterVideoStereo3D = inif.Read("Filter Video", "Stereo3D_SelectedItem");
+
+                // Presets saved before Stereo3D existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterVideoStereo3D))
+                    filterVideoStereo3D = "disabled";
+
+                if (VM.FilterVideoView.FilterVideo_Stereo3D_Items.Contains(filterVideoStereo3D))
+                    VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem = filterVideoStereo3D;
+                else
+                    listFailedImports.Add("Filter Video: Stereo3D");
 
                 // Transpose
                 // Flip
@@ -864,6 +915,30 @@ namespace Profiles
                 else
                     listFailedImports.Add("Filter Audio: Headphones");
 
+                // Downmix 7.1 to 5.1
+                string filterAudioDownmix71 = inif.Read("Filter Audio", "Downmix71_SelectedItem");
+
+                // Presets saved before Downmix existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterAudioDownmix71))
+                    filterAudioDownmix71 = "disabled";
+
+                if (VM.FilterAudioView.FilterAudio_Downmix71_Items.Contains(filterAudioDownmix71))
+                    VM.FilterAudioView.FilterAudio_Downmix71_SelectedItem = filterAudioDownmix71;
+                else
+                    listFailedImports.Add("Filter Audio: Downmix 7.1 to 5.1");
+
+                // Stereo Mix
+                string filterAudioStereoMix = inif.Read("Filter Audio", "StereoMix_SelectedItem");
+
+                // Presets saved before Stereo Mix existed do not have this key.
+                if (string.IsNullOrWhiteSpace(filterAudioStereoMix))
+                    filterAudioStereoMix = "disabled";
+
+                if (VM.FilterAudioView.FilterAudio_StereoMix_Items.Contains(filterAudioStereoMix))
+                    VM.FilterAudioView.FilterAudio_StereoMix_SelectedItem = filterAudioStereoMix;
+                else
+                    listFailedImports.Add("Filter Audio: Stereo Mix");
+
                 // Tempo
                 double filterAudio_Tempo_Value;
                 double.TryParse(inif.Read("Filter Audio", "Tempo_Value"), out filterAudio_Tempo_Value);
@@ -1070,12 +1145,18 @@ namespace Profiles
                 // Stream
                 inif.Write("Subtitle", "Stream_SelectedItem", VM.SubtitleView.Subtitle_Stream_SelectedItem);
 
+                // Batch subtitle matching
+                inif.Write("Subtitle", "BatchMatch_IsChecked", VM.SubtitleView.Subtitle_BatchMatch_IsChecked.ToString().ToLower());
+                inif.Write("Subtitle", "BatchSuffix_Text", VM.SubtitleView.Subtitle_BatchSuffix_Text);
+                inif.Write("Subtitle", "BatchFolder_Text", VM.SubtitleView.Subtitle_BatchFolder_Text);
+
 
                 // --------------------------------------------------
                 // Filter Video
                 // --------------------------------------------------
                 // Display
                 inif.Write("Filter Video", "DropFrames_SelectedItem", VM.FilterVideoView.FilterVideo_DropFrames_SelectedItem);
+                inif.Write("Filter Video", "Interpolate_SelectedItem", VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem);
 
                 // Fix
                 inif.Write("Filter Video", "Deinterlace_SelectedItem", VM.FilterVideoView.FilterVideo_Deinterlace_SelectedItem);
@@ -1085,6 +1166,7 @@ namespace Profiles
                 inif.Write("Filter Video", "Deband_SelectedItem", VM.FilterVideoView.FilterVideo_Deband_SelectedItem);
                 inif.Write("Filter Video", "Deshake_SelectedItem", VM.FilterVideoView.FilterVideo_Deshake_SelectedItem);
                 inif.Write("Filter Video", "Dejudder_SelectedItem", VM.FilterVideoView.FilterVideo_Dejudder_SelectedItem);
+                inif.Write("Filter Video", "Stereo3D_SelectedItem", VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem);
 
                 // Transpose
                 inif.Write("Filter Video", "Flip_SelectedItem", VM.FilterVideoView.FilterVideo_Flip_SelectedItem);
@@ -1164,6 +1246,12 @@ namespace Profiles
 
                 // Headphones
                 inif.Write("Filter Audio", "Headphones_SelectedItem", VM.FilterAudioView.FilterAudio_Headphones_SelectedItem);
+
+                // Downmix 7.1 to 5.1
+                inif.Write("Filter Audio", "Downmix71_SelectedItem", VM.FilterAudioView.FilterAudio_Downmix71_SelectedItem);
+
+                // Stereo Mix
+                inif.Write("Filter Audio", "StereoMix_SelectedItem", VM.FilterAudioView.FilterAudio_StereoMix_SelectedItem);
 
                 // Tempo
                 inif.Write("Filter Audio", "Tempo_Value", VM.FilterAudioView.FilterAudio_Tempo_Value.ToString());

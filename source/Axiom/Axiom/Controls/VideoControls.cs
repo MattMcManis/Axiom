@@ -72,6 +72,8 @@ namespace Controls.Video
             { "HEVC NVENC", new Codec.HEVC_NVENC() },
             { "HEVC QSV",   new Codec.HEVC_QSV() },
             { "AV1",        new Codec.AV1() },
+            { "VVC",        new Codec.VVC() },
+            { "ProRes",     new Codec.ProRes() },
             { "FFV1",       new Codec.FFV1() },
             { "MagicYUV",   new Codec.MagicYUV() },
             { "HuffYUV",    new Codec.HuffYUV() },
@@ -1026,6 +1028,8 @@ namespace Controls.Video
                         //VM.VideoView.Video_Codec_SelectedItem != "PNG" || // n/a
                         //VM.VideoView.Video_Codec_SelectedItem != "WebP" || // n/a
                         VM.VideoView.Video_Codec_SelectedItem == "AV1" ||
+                        VM.VideoView.Video_Codec_SelectedItem == "VVC" ||
+                        VM.VideoView.Video_Codec_SelectedItem == "ProRes" ||
                         VM.VideoView.Video_Codec_SelectedItem == "FFV1" ||
                         VM.VideoView.Video_Codec_SelectedItem == "MagicYUV" ||
                         VM.VideoView.Video_Codec_SelectedItem == "HuffYUV" ||

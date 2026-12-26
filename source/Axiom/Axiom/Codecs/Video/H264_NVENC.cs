@@ -51,18 +51,20 @@ namespace Controls.Video.Codec
         public ObservableCollection<ViewModel.Video.VideoEncodeSpeed> encodeSpeed { get; set; } = new ObservableCollection<ViewModel.Video.VideoEncodeSpeed>()
         {
             new ViewModel.Video.VideoEncodeSpeed() { Name = "none",            Command = ""},
+            // FFmpeg 8.x removed the legacy NVENC preset names (hp, hq, bd, ll, llhq, llhp, lossless, losslesshp);
+            // only default, slow, medium, fast and p1-p7 remain, so map to the equivalent p1-p7 + tune values.
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Default",         Command = "-preset default" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless",        Command = "-preset lossless" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless HP",     Command = "-preset losslesshp" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless",        Command = "-preset p7 -tune lossless" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Lossless HP",     Command = "-preset p1 -tune lossless" },
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Slow",            Command = "-preset slow" },
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Medium",          Command = "-preset medium" },
             new ViewModel.Video.VideoEncodeSpeed() { Name = "Fast",            Command = "-preset fast" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "HP",              Command = "-preset hp" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "HQ",              Command = "-preset hq" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "BD",              Command = "-preset hq" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency",     Command = "-preset ll" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HP",  Command = "-preset llhp" },
-            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HQ",  Command = "-preset llhq" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "HP",              Command = "-preset p1" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "HQ",              Command = "-preset p7" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "BD",              Command = "-preset p7" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency",     Command = "-preset p3 -tune ll" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HP",  Command = "-preset p1 -tune ll" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Low Latency HQ",  Command = "-preset p7 -tune ll" },
         };
 
         // -------------------------
@@ -201,10 +203,13 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "None",      Tune = "none",      Profile = "none",     Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Custom",    Tune = "none",      Profile = "none",     Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",       Tune = "none",      Profile = "baseline", Level = "3.0",  Command = "-movflags +faststart" },
-            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "animation", Profile = "main",     Level = "4.1",  Command = "" },
+            new ViewModel.Video.VideoOptimize() { Name = "Animation", Tune = "none", Profile = "main",     Level = "4.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC HD",     Tune = "none",      Profile = "high",     Level = "4.2",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "PC SD",     Tune = "none",      Profile = "baseline", Level = "3.1",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "Blu-ray",   Tune = "none",      Profile = "none",     Level = "none", Command = "-deblock 0:0 -H264_NVENC-params " + MainWindow.WrapWithQuotes("bluray-compat=1:level=4.1:open-gop=1:slices=4:colorprim=bt709:colormatrix=bt709:vbv-maxrate=40000:vbv-bufsize=30000:me=umh:ref=4:nal-hrd=vbr:aud=1:b-pyramid=strict") },
+            // Blu-ray: NVENC has no libx264-style private params. Use only options
+            // h264_nvenc supports: high profile, level 4.1, bluray-compat, AUD,
+            // VBV via -maxrate/-bufsize and BT.709 colour tags via generic options.
+            new ViewModel.Video.VideoOptimize() { Name = "Blu-ray",   Tune = "none",      Profile = "none",     Level = "none", Command = "-profile:v high -level 4.1 -bluray-compat 1 -aud 1 -maxrate 40000K -bufsize 30000K -color_primaries bt709 -colorspace bt709" },
             new ViewModel.Video.VideoOptimize() { Name = "Windows",   Tune = "none",      Profile = "baseline", Level = "3.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Apple",     Tune = "none",      Profile = "baseline", Level = "3.1",  Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Android",   Tune = "none",      Profile = "baseline", Level = "3.0",  Command = "" },
@@ -219,13 +224,13 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
+            // h264_nvenc private -tune options per `ffmpeg -h encoder=h264_nvenc`:
+            // hq, ll, ull, lossless (1..4); libx264 film/animation/... are rejected.
             "none",
-            "film",
-            "animation",
-            "grain",
-            "stillimage",
-            "fastdecode",
-            "zerolatency"
+            "hq",
+            "ll",
+            "ull",
+            "lossless"
         };
 
         // -------------------------
@@ -237,6 +242,8 @@ namespace Controls.Video.Codec
             "baseline",
             "main",
             "high",
+            "high10",
+            "high422",
             "high444p"
         };
 

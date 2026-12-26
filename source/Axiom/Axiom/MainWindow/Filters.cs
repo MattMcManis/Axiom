@@ -54,6 +54,14 @@ namespace Axiom
         }
 
         /// <summary>
+        /// Filter Video - Interpolate
+        /// </summary>
+        private void cboFilterVideo_Interpolate_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+
+        /// <summary>
         /// Filter Video - Selective SelectiveColorPreview - ComboBox
         /// </summary>
         //public static List<Filters.Video.FilterVideoSelectiveColor> cboSelectiveColor_Items = new List<Filters.Video.FilterVideoSelectiveColor>()
@@ -727,6 +735,14 @@ namespace Axiom
         /// Filter Video - Dejudder
         /// </summary>
         private void cboFilterVideo_Dejudder_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            //VideoControls.AutoCopyVideoCodec("control");
+        }
+
+        /// <summary>
+        /// Filter Video - Stereo3D
+        /// </summary>
+        private void cboFilterVideo_Stereo3D_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             //VideoControls.AutoCopyVideoCodec("control");
         }

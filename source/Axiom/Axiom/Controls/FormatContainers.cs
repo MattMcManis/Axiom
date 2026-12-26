@@ -50,6 +50,7 @@ namespace Controls
             {
                 "VP8",
                 "VP9",
+                "AV1",
                 "Copy"
             };
 
@@ -86,6 +87,8 @@ namespace Controls
             {
                 "x264",
                 "x265",
+                "AV1",
+                "VVC",
                 "Copy"
             };
 
@@ -99,6 +102,62 @@ namespace Controls
                 "HEVC AMF",
                 "HEVC NVENC",
                 "HEVC QSV",
+                "AV1",
+                "VVC",
+                "Copy"
+            };
+
+            public readonly static ObservableCollection<string> audio = new ObservableCollection<string>()
+            {
+                "AC3",
+                "AAC",
+                "DTS",
+                "Copy",
+                "None"
+            };
+
+            public readonly static ObservableCollection<string> subtitle = new ObservableCollection<string>()
+            {
+                "MOV Text",
+                "Burn",
+                "Copy",
+                "None"
+            };
+        }
+
+
+
+        // -------------------------
+        // mov
+        // -------------------------
+        public class MOV
+        {
+            // Media Type
+            public readonly static ObservableCollection<string> media = new ObservableCollection<string>()
+            {
+                "Video"
+            };
+
+            // Codecs
+            public readonly static ObservableCollection<string> video = new ObservableCollection<string>()
+            {
+                "x264",
+                "x265",
+                "ProRes",
+                "Copy"
+            };
+
+            public readonly static ObservableCollection<string> video_HWAccel = new ObservableCollection<string>()
+            {
+                "x264",
+                "H264 AMF",
+                "H264 NVENC",
+                "H264 QSV",
+                "x265",
+                "HEVC AMF",
+                "HEVC NVENC",
+                "HEVC QSV",
+                "ProRes",
                 "Copy"
             };
 
@@ -141,6 +200,7 @@ namespace Controls
                 "VP8",
                 "VP9",
                 "AV1",
+                "VVC",
                 "FFV1",
                 "MagicYUV",
                 "HuffYUV",
@@ -161,6 +221,7 @@ namespace Controls
                 "VP8",
                 "VP9",
                 "AV1",
+                "VVC",
                 "FFV1",
                 "MagicYUV",
                 "HuffYUV",
@@ -364,6 +425,37 @@ namespace Controls
             public readonly static ObservableCollection<string> audio = new ObservableCollection<string>()
             {
                 "LAME",
+                "Copy"
+            };
+
+            public readonly static ObservableCollection<string> subtitle = new ObservableCollection<string>()
+            {
+                "None"
+            };
+        }
+
+
+
+        // -------------------------
+        // mp2
+        // -------------------------
+        public class MP2
+        {
+            // Media Type
+            public readonly static ObservableCollection<string> media = new ObservableCollection<string>()
+            {
+                "Audio"
+            };
+
+            // Codecs
+            public readonly static ObservableCollection<string> video = new ObservableCollection<string>()
+            {
+                "None"
+            };
+
+            public readonly static ObservableCollection<string> audio = new ObservableCollection<string>()
+            {
+                "MP2",
                 "Copy"
             };
 

@@ -26,6 +26,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
  * DisableAll
  * ControlsSelectDefaults
  * Drop Frames
+ * Interpolate
  * PNG to JPG
  * Subtitles Burn
  * Deinterlace
@@ -35,6 +36,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
  * Deband
  * Deshake
  * Dejudder
+ * Stereo3D
  * Selective Color Normalize
  * Selective Color
  * EQ
@@ -47,6 +49,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -78,6 +81,8 @@ namespace Filters
             // Display
             // Drop Frames
             VM.FilterVideoView.FilterVideo_DropFrames_IsEnabled = true;
+            // Interpolate
+            VM.FilterVideoView.FilterVideo_Interpolate_IsEnabled = true;
 
             // Fix
             // Deinterlace
@@ -94,6 +99,8 @@ namespace Filters
             VM.FilterVideoView.FilterVideo_Deshake_IsEnabled = true;
             // Dejudder
             VM.FilterVideoView.FilterVideo_Dejudder_IsEnabled = true;
+            // Stereo3D
+            VM.FilterVideoView.FilterVideo_Stereo3D_IsEnabled = true;
 
             // Transpose
             // Flip
@@ -189,6 +196,8 @@ namespace Filters
             // Display
             // Drop Frames
             VM.FilterVideoView.FilterVideo_DropFrames_IsEnabled = false;
+            // Interpolate
+            VM.FilterVideoView.FilterVideo_Interpolate_IsEnabled = false;
 
             // Fix
             // Deinterlace
@@ -205,6 +214,8 @@ namespace Filters
             VM.FilterVideoView.FilterVideo_Deshake_IsEnabled = false;
             // Dejudder
             VM.FilterVideoView.FilterVideo_Dejudder_IsEnabled = false;
+            // Stereo3D
+            VM.FilterVideoView.FilterVideo_Stereo3D_IsEnabled = false;
             
             // Transpose
             // Flip
@@ -302,6 +313,8 @@ namespace Filters
             // Display
             // Drop Frames
             VM.FilterVideoView.FilterVideo_DropFrames_SelectedItem = "disabled";
+            // Interpolate
+            VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem = "disabled";
 
             // Fix
             // Deinterlace
@@ -318,6 +331,8 @@ namespace Filters
             VM.FilterVideoView.FilterVideo_Deshake_SelectedItem = "disabled";
             // Dejudder
             VM.FilterVideoView.FilterVideo_Dejudder_SelectedItem = "disabled";
+            // Stereo3D
+            VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem = "disabled";
             
             // Transpose
             // Flip
@@ -389,6 +404,45 @@ namespace Filters
                 }
 
                 vFiltersList.Add(dropframes);
+            }
+        }
+
+
+        /// <summary>
+        /// Interpolate (Method)
+        /// </summary>
+        public static void Interpolate_Filter()
+        {
+            string selected = VM.FilterVideoView.FilterVideo_Interpolate_SelectedItem;
+
+            if (string.IsNullOrEmpty(selected) || selected == "disabled")
+            {
+                return;
+            }
+
+            string interpolate = string.Empty;
+
+            switch (selected)
+            {
+                case "30 fps":
+                    interpolate = "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1";
+                    break;
+
+                case "60 fps":
+                    interpolate = "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1";
+                    break;
+
+                case "120 fps":
+                    interpolate = "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1";
+                    break;
+            }
+
+            if (!string.IsNullOrEmpty(interpolate))
+            {
+                // -------------------------
+                // Add Filter to List
+                // -------------------------
+                vFiltersList.Add(interpolate);
             }
         }
 
@@ -511,8 +565,57 @@ namespace Filters
         {
             string burn = string.Empty;
 
-            if (VM.SubtitleView.Subtitle_Codec_SelectedItem == "Burn" &&
-                Generate.Subtitle.Subtitle.subtitleFileNamesList.Count > 0)
+            if (VM.SubtitleView.Subtitle_Codec_SelectedItem != "Burn")
+            {
+                return;
+            }
+
+            // -------------------------
+            // Embedded Subtitle Stream (single file)
+            // e.g. subtitles='C\:\\Videos\\input.mkv':si=1
+            // Stream index is relative to subtitle streams (0 = first subtitle track)
+            // -------------------------
+            string subtitleStream = VM.SubtitleView.Subtitle_Stream_SelectedItem;
+
+            if (!string.IsNullOrEmpty(subtitleStream) &&
+                subtitleStream.StartsWith("embedded ", StringComparison.Ordinal) &&
+                VM.MainView.Batch_IsChecked == false)
+            {
+                int embeddedIndex;
+
+                if (int.TryParse(subtitleStream.Substring("embedded ".Length), out embeddedIndex) &&
+                    embeddedIndex >= 0 &&
+                    !string.IsNullOrWhiteSpace(VM.MainView.Input_Text))
+                {
+                    string input = EscapeSubtitleFilterPath(MainWindow.WrapWithQuotes(VM.MainView.Input_Text));
+                    burn = "subtitles=" + input + ":si=" + embeddedIndex;
+                    vFiltersList.Add(burn);
+                }
+
+                return;
+            }
+
+            // -------------------------
+            // Batch subtitle matching
+            // Per-file subtitle path is resolved by the generated batch script;
+            // its variable is either "null" or "subtitles='...'".
+            // -------------------------
+            if (VM.MainView.Batch_IsChecked &&
+                VM.SubtitleView.Subtitle_BatchMatch_IsChecked)
+            {
+                if (VM.ConfigureView.Shell_SelectedItem == "PowerShell")
+                {
+                    vFiltersList.Add("$batchSubtitleFilter");
+                }
+                else
+                {
+                    vFiltersList.Add("!batchSubtitleFilter!");
+                }
+
+                return;
+            }
+
+            if (Generate.Subtitle.Subtitle.subtitleFileNamesList.Count > 0)
             {
                 // Join File Names List
                 //string files = string.Join(",", subtitleFileNamesList.Where(s => !string.IsNullOrEmpty(s)));
@@ -523,11 +626,7 @@ namespace Filters
                 // -------------------------
                 // Get First Subtitle File
                 // -------------------------
-                string file = Generate.Subtitle.Subtitle.subtitleFilePathsList.First() //"C:\Users\Axiom\Videos\subtitles.srt"
-                                               .Replace("`\"", @"'")    //`"C:\Users\Axiom\Videos\subtitles.srt`" (escaped)
-                                               .Replace("\"", @"'")    //'C:\Users\Axiom\Videos\subtitles.srt'
-                                               .Replace(@"\", @"\\")   //'C:\\Users\\Axiom\\Videos\\subtitles.srt'
-                                               .Replace(@":", @"\:");  //'C\:\Users\Axiom\Videos\subtitles.srt'
+                string file = EscapeSubtitleFilterPath(Generate.Subtitle.Subtitle.subtitleFilePathsList.First()); //"C:\Users\Axiom\Videos\subtitles.srt"
 
                 // -------------------------
                 // Create Subtitles Filter
@@ -539,6 +638,18 @@ namespace Filters
                 // -------------------------
                 vFiltersList.Add(burn);
             }
+        }
+
+
+        /// <summary>
+        /// Escape a file path for the subtitles filter
+        /// </summary>
+        private static string EscapeSubtitleFilterPath(string path)
+        {
+            return path.Replace("`\"", @"'")    //`"C:\Users\Axiom\Videos\subtitles.srt`" (escaped)
+                       .Replace("\"", @"'")     //'C:\Users\Axiom\Videos\subtitles.srt'
+                       .Replace(@"\", @"\\")    //'C:\\Users\\Axiom\\Videos\\subtitles.srt'
+                       .Replace(@":", @"\:");   //'C\:\\Users\\Axiom\\Videos\\subtitles.srt'
         }
 
 
@@ -600,6 +711,63 @@ namespace Filters
                 // Add Filter to List
                 // -------------------------
                 vFiltersList.Add("dejudder");
+            }
+        }
+
+
+        /// <summary>
+        /// Stereo3D
+        /// <summary>
+        public static void Stereo3D_Filter()
+        {
+            string selected = VM.FilterVideoView.FilterVideo_Stereo3D_SelectedItem;
+
+            if (string.IsNullOrEmpty(selected) || selected == "disabled")
+            {
+                return;
+            }
+
+            string stereo3d = string.Empty;
+
+            switch (selected)
+            {
+                // -------------------------
+                // Red/Cyan anaglyph (Dubois)
+                // -------------------------
+                case "SBS half RC":
+                    stereo3d = "stereo3d=in=sbs2l:out=arcd";
+                    break;
+
+                case "SBS full RC":
+                    stereo3d = "stereo3d=in=sbsl:out=arcd";
+                    break;
+
+                case "TAB half RC":
+                    stereo3d = "stereo3d=in=ab2l:out=arcd";
+                    break;
+
+                case "TAB full RC":
+                    stereo3d = "stereo3d=in=abl:out=arcd";
+                    break;
+
+                // -------------------------
+                // Mono left/right eye
+                // -------------------------
+                case "SBS half left":
+                    stereo3d = "stereo3d=in=sbs2l:out=ml";
+                    break;
+
+                case "SBS half right":
+                    stereo3d = "stereo3d=in=sbs2l:out=mr";
+                    break;
+            }
+
+            if (!string.IsNullOrEmpty(stereo3d))
+            {
+                // -------------------------
+                // Add Filter to List
+                // -------------------------
+                vFiltersList.Add(stereo3d);
             }
         }
 
@@ -692,6 +860,24 @@ namespace Filters
                     // Strong
                     case "removegrain strong":
                         denoise = "removegrain=24";
+                        break;
+
+                    // -------------------------
+                    // atadenoise
+                    // -------------------------
+                    // Light
+                    case "atadenoise light":
+                        denoise = "atadenoise=0a=0.01:0b=0.02:1a=0.01:1b=0.02:2a=0.01:2b=0.02:s=5";
+                        break;
+
+                    // Medium
+                    case "atadenoise medium":
+                        denoise = "atadenoise=0a=0.02:0b=0.04:1a=0.02:1b=0.04:2a=0.02:2b=0.04:s=9";
+                        break;
+
+                    // Strong
+                    case "atadenoise strong":
+                        denoise = "atadenoise=0a=0.04:0b=0.08:1a=0.04:1b=0.08:2a=0.04:2b=0.08:s=15";
                         break;
                 }
 
@@ -1061,7 +1247,7 @@ namespace Filters
                                                         )
                                                     , 2
                                                 )
-                                            );
+                                            , CultureInfo.InvariantCulture);
 
             return decimalValue;
 
@@ -1310,7 +1496,7 @@ namespace Filters
                                                             )
                                                         , 2
                                                     )
-                                                );
+                                                , CultureInfo.InvariantCulture);
                 }
                 catch
                 {
@@ -1362,7 +1548,7 @@ namespace Filters
 
                                                     , 2 // max decimal places
                                                 )
-                                            );
+                                            , CultureInfo.InvariantCulture);
                 }
                 catch
                 {
@@ -1415,7 +1601,7 @@ namespace Filters
 
                                                         , 2 // max decimal places
                                                     )
-                                                );
+                                                , CultureInfo.InvariantCulture);
                 }
                 catch
                 {
@@ -1467,7 +1653,7 @@ namespace Filters
 
                                                         , 2 // max decimal places
                                                     )
-                                                );
+                                                , CultureInfo.InvariantCulture);
                 }
                 catch
                 {
@@ -1590,6 +1776,11 @@ namespace Filters
                 // -------------------------
                 DropFrames_Filter();
 
+                // -------------------------
+                //  Interpolate
+                // -------------------------
+                Interpolate_Filter();
+
                 // --------------------------------------------------
                 //  Fix
                 // --------------------------------------------------
@@ -1613,6 +1804,13 @@ namespace Filters
 
                 //  Dejudder
                 Dejudder_Filter();
+
+                // --------------------------------------------------
+                //  Fix
+                // --------------------------------------------------
+                //  Stereo3D
+                // -------------------------
+                Stereo3D_Filter();
 
                 // --------------------------------------------------
                 //  Transpose

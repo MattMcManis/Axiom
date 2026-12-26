@@ -98,6 +98,7 @@ namespace ViewModel
             new FormatContainer() { Name = "Video", Category = true  },
             new FormatContainer() { Name = "webm",  Category = false },
             new FormatContainer() { Name = "mp4",   Category = false },
+            new FormatContainer() { Name = "mov",   Category = false },
             new FormatContainer() { Name = "mkv",   Category = false },
             new FormatContainer() { Name = "mpg",   Category = false },
             new FormatContainer() { Name = "avi",   Category = false },
@@ -106,6 +107,7 @@ namespace ViewModel
 
             new FormatContainer() { Name = "Audio", Category = true  },
             new FormatContainer() { Name = "mp3",   Category = false },
+            new FormatContainer() { Name = "mp2",   Category = false },
             new FormatContainer() { Name = "m4a",   Category = false },
             new FormatContainer() { Name = "ogg",   Category = false },
             new FormatContainer() { Name = "flac",  Category = false },

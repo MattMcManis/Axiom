@@ -91,6 +91,7 @@ namespace ViewModel
             OutputFileNameSpacing_SelectedItem = "Original";
             OutputOverwrite_SelectedItem = "Always";
             Theme_SelectedItem = "Axiom";
+            Language_SelectedItem = "English";
             UpdateAutoCheck_IsChecked = true;
         }
 
@@ -1190,6 +1191,76 @@ namespace ViewModel
             }
         }
 
+
+        // --------------------------------------------------
+        // Language
+        // --------------------------------------------------
+        // Items Source
+        private ObservableCollection<string> _Language_Items = new ObservableCollection<string>()
+        {
+            "English",
+            "简体中文"
+        };
+        public ObservableCollection<string> Language_Items
+        {
+            get { return _Language_Items; }
+            set
+            {
+                _Language_Items = value;
+                OnPropertyChanged("Language_Items");
+            }
+        }
+
+        // Selected Index
+        private int _Language_SelectedIndex;
+        public int Language_SelectedIndex
+        {
+            get { return _Language_SelectedIndex; }
+            set
+            {
+                if (_Language_SelectedIndex == value)
+                {
+                    return;
+                }
+
+                _Language_SelectedIndex = value;
+                OnPropertyChanged("Language_SelectedIndex");
+            }
+        }
+
+        // Selected Item
+        private string _Language_SelectedItem;
+        public string Language_SelectedItem
+        {
+            get { return _Language_SelectedItem; }
+            set
+            {
+                if (_Language_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _Language_SelectedItem = value;
+                OnPropertyChanged("Language_SelectedItem");
+            }
+        }
+
+        // Controls Enable
+        private bool _Language_IsEnabled = true;
+        public bool Language_IsEnabled
+        {
+            get { return _Language_IsEnabled; }
+            set
+            {
+                if (_Language_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _Language_IsEnabled = value;
+                OnPropertyChanged("Language_IsEnabled");
+            }
+        }
 
         // -------------------------
         // Update Auto Check - Toggle

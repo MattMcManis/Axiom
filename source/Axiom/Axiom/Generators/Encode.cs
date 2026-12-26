@@ -74,8 +74,18 @@ namespace Encode
                 // CMD
                 // -------------------------
                 case "CMD":
+                    // Batch "Preserve Folder Structure" and batch subtitle matching use delayed
+                    // expansion for their loop variables; enable it before cmd parses the command.
+                    bool batchSubtitleMatch = VM.MainView.Batch_IsChecked == true &&
+                                              VM.SubtitleView.Subtitle_BatchMatch_IsChecked &&
+                                              VM.SubtitleView.Subtitle_Codec_SelectedItem == "Burn";
+                    string delayedExpansion = (VM.MainView.Batch_IsChecked == true &&
+                                               (VM.MainView.BatchPreserveFolderStructure_IsChecked || batchSubtitleMatch))
+                                              ? "/v:on "
+                                              : string.Empty;
                     System.Diagnostics.Process.Start(
                         "cmd.exe",
+                        delayedExpansion +
                         Sys.Shell.KeepWindow() +
                         // Do not use WrapWithQuotes() Method on outputDir
                         "cd " + "\"" + MainWindow.outputDir + "\"" +

@@ -62,6 +62,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_Primaries(string primaries_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorPrimaries = string.Empty;
+
             // Auto
             if (primaries_SelectedItem == "auto")
             {
@@ -142,6 +147,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_TransferCharacteristics(string transferChar_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorTransferCharacteristics = string.Empty;
+
             // Auto
             if (transferChar_SelectedItem == "auto")
             {
@@ -190,7 +200,8 @@ namespace Generate.Video
                     break;
 
                 case "SRGB":
-                    colorTransferCharacteristics += "srgb";
+                    // sRGB is named iec61966-2-1 in FFmpeg
+                    colorTransferCharacteristics += "iec61966-2-1";
                     break;
 
                 case "iec61966-2-1":
@@ -202,7 +213,8 @@ namespace Generate.Video
                     break;
 
                 case "xvycc":
-                    colorTransferCharacteristics += "xvycc";
+                    // xvYCC is named iec61966-2-4 in FFmpeg
+                    colorTransferCharacteristics += "iec61966-2-4";
                     break;
 
                 case "BT.2020 10-bit":
@@ -234,6 +246,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_Space(string colorspace_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorSpace = string.Empty;
+
             // Auto
             if (colorspace_SelectedItem == "auto")
             {
@@ -241,46 +258,53 @@ namespace Generate.Video
             }
 
             // Options
-            colorSpace = "-colorspace ";
+            // YCgCo was removed: FFmpeg's swscale has no YCgCo output path,
+            // so "-colorspace ycgco" always fails on a real encode. Only map
+            // values from the supported list; unknown or legacy values (such
+            // as an old profile's "YCgCo") return empty instead of emitting a
+            // dangling or invalid -colorspace option.
+            string mappedColorSpace;
 
             switch (colorspace_SelectedItem)
             {
                 case "BT.709":
-                    colorSpace += "bt709";
+                    mappedColorSpace = "bt709";
                     break;
 
                 case "FCC":
-                    colorSpace += "fcc";
+                    mappedColorSpace = "fcc";
                     break;
 
                 case "BT.470BG":
-                    colorSpace += "bt470bg";
+                    mappedColorSpace = "bt470bg";
                     break;
 
                 case "BT.601-6 525":
-                    colorSpace += "smpte170m";
+                    mappedColorSpace = "smpte170m";
                     break;
 
                 case "BT.601-6 625":
-                    colorSpace += "bt470bg";
+                    mappedColorSpace = "bt470bg";
                     break;
 
                 case "SMPTE-170M":
-                    colorSpace += "smpte170m";
+                    mappedColorSpace = "smpte170m";
                     break;
 
                 case "SMPTE-240M":
-                    colorSpace += "smpte240m";
-                    break;
-
-                case "YCgCo":
-                    colorSpace += "ycgco";
+                    mappedColorSpace = "smpte240m";
                     break;
 
                 case "BT.2020 NCL":
-                    colorSpace += "bt2020ncl";
+                    // FFmpeg name for BT.2020 non-constant luminance
+                    mappedColorSpace = "bt2020nc";
                     break;
+
+                default:
+                    return string.Empty;
             }
+
+            colorSpace = "-colorspace " + mappedColorSpace;
 
             // Log Console Message /////////
             Log.WriteAction = () =>
@@ -302,6 +326,11 @@ namespace Generate.Video
         /// </remarks>
         public static String Color_Range(string colorRange_SelectedItem)
         {
+            // Reset the cached option so an 'auto' selection cannot reuse a
+            // value from an earlier run in the same process (2 Pass reads the
+            // cached fields for pass 2).
+            colorRange = string.Empty;
+
             // Auto
             if (colorRange_SelectedItem == "auto")
             {

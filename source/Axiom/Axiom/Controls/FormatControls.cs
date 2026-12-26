@@ -114,6 +114,29 @@ namespace Controls.Format
                     break;
 
                 // -------------------------
+                // mov
+                // -------------------------
+                case "mov":
+
+                    // Media Type
+                    VM.FormatView.Format_MediaType_Items = Containers.MOV.media;
+                    VM.FormatView.Format_MediaType_SelectedItem = "Video";
+                    VM.FormatView.Format_MediaType_IsEnabled = false;
+
+                    // Video Codec
+                    VM.VideoView.Video_Codec_Items = Containers.MOV.video;
+                    VM.VideoView.Video_Codec_SelectedItem = "x264";
+
+                    // Audio Codec
+                    VM.AudioView.Audio_Codec_Items = Containers.MOV.audio;
+                    VM.AudioView.Audio_Codec_SelectedItem = "AAC";
+
+                    // Subtitle Codec
+                    VM.SubtitleView.Subtitle_Codec_Items = Containers.MOV.subtitle;
+                    VM.SubtitleView.Subtitle_Codec_SelectedItem = "MOV Text";
+                    break;
+
+                // -------------------------
                 // mkv
                 // -------------------------
                 case "mkv":
@@ -252,6 +275,29 @@ namespace Controls.Format
 
                     // Subtitle Codec
                     VM.SubtitleView.Subtitle_Codec_Items = Containers.LAME.subtitle;
+                    VM.SubtitleView.Subtitle_Codec_SelectedItem = "None";
+                    break;
+
+                // -------------------------
+                // mp2
+                // -------------------------
+                case "mp2":
+
+                    // Media Type
+                    VM.FormatView.Format_MediaType_Items = Containers.MP2.media;
+                    VM.FormatView.Format_MediaType_SelectedItem = "Audio";
+                    VM.FormatView.Format_MediaType_IsEnabled = false;
+
+                    // Video Codec
+                    VM.VideoView.Video_Codec_Items = Containers.MP2.video;
+                    VM.VideoView.Video_Codec_SelectedItem = "None";
+
+                    // Audio Codec
+                    VM.AudioView.Audio_Codec_Items = Containers.MP2.audio;
+                    VM.AudioView.Audio_Codec_SelectedItem = "MP2";
+
+                    // Subtitle Codec
+                    VM.SubtitleView.Subtitle_Codec_Items = Containers.MP2.subtitle;
                     VM.SubtitleView.Subtitle_Codec_SelectedItem = "None";
                     break;
 
@@ -1283,6 +1329,7 @@ namespace Controls.Format
             // ogv
             // -------------------------
             else if (VM.FormatView.Format_Container_SelectedItem == "mp4" ||
+                     VM.FormatView.Format_Container_SelectedItem == "mov" ||
                      VM.FormatView.Format_Container_SelectedItem == "mkv" ||
                      VM.FormatView.Format_Container_SelectedItem == "mpg" ||
                      VM.FormatView.Format_Container_SelectedItem == "avi" ||
@@ -1305,6 +1352,7 @@ namespace Controls.Format
                     //MessageBox.Show(MainWindow.Format_Container_PreviousItem); //debug
                     if (MainWindow.Format_Container_PreviousItem == "webm" ||
                         MainWindow.Format_Container_PreviousItem == "mp3" ||
+                        MainWindow.Format_Container_PreviousItem == "mp2" ||
                         MainWindow.Format_Container_PreviousItem == "m4a" ||
                         MainWindow.Format_Container_PreviousItem == "ogg" ||
                         MainWindow.Format_Container_PreviousItem == "flac" ||
@@ -1350,6 +1398,7 @@ namespace Controls.Format
             // None
             // -------------------------
             else if (VM.FormatView.Format_Container_SelectedItem == "mp3" ||
+                     VM.FormatView.Format_Container_SelectedItem == "mp2" ||
                      VM.FormatView.Format_Container_SelectedItem == "m4a" ||
                      VM.FormatView.Format_Container_SelectedItem == "ogg" ||
                      VM.FormatView.Format_Container_SelectedItem == "flac" ||
@@ -1371,6 +1420,7 @@ namespace Controls.Format
                 {
                     if (MainWindow.Format_Container_PreviousItem == "webm" ||
                         MainWindow.Format_Container_PreviousItem == "mp4" ||
+                        MainWindow.Format_Container_PreviousItem == "mov" ||
                         MainWindow.Format_Container_PreviousItem == "mkv" ||
                         MainWindow.Format_Container_PreviousItem == "mpg" ||
                         MainWindow.Format_Container_PreviousItem == "avi" ||

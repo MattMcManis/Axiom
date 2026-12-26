@@ -1361,6 +1361,18 @@ namespace Axiom
 
 
         /// <summary>
+        /// Language Select - ComboBox
+        /// </summary>
+        private void languageSelect_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            Localization.SetLanguage(VM.ConfigureView.Language_SelectedItem);
+            VM.MainView.RefreshLocalizedText();
+            Localization.Apply(this);
+            Localization.ApplyAll();
+        }
+
+
+        /// <summary>
         /// Updates Auto Check - Checked
         /// </summary>
         private void tglUpdateAutoCheck_Checked(object sender, RoutedEventArgs e)
@@ -1394,6 +1406,9 @@ namespace Axiom
             VM.ConfigureView.youtubedlPath_Text = "<auto>";
             VM.ConfigureView.LogCheckBox_IsChecked = false;
             VM.ConfigureView.LogPath_Text = Log.axiomLogDir;
+
+            // Batch
+            VM.MainView.BatchPreserveFolderStructure_IsChecked = false;
 
             // Process
             VM.ConfigureView.Shell_SelectedItem = "CMD";

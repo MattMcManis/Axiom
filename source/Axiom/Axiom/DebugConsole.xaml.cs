@@ -56,6 +56,7 @@ namespace Axiom
         public DebugConsole(MainWindow mainwindow)
         {
             InitializeComponent();
+            Localization.Apply(this);
 
             //this.mainwindow = mainwindow;
             //vm = mainwindow.DataContext as ViewModel;

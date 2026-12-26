@@ -23,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -281,6 +282,13 @@ namespace Axiom
                     case "HEVC QSV":
                         VM.VideoView.Video_HWAccel_Transcode_SelectedItem = "Intel QSV";
                         break;
+
+                    // Software codecs (x264, x265, VP9, Copy, etc.) are not
+                    // hardware encoders, clear the Transcode selection so the
+                    // generated command stays consistent with the UI
+                    default:
+                        VM.VideoView.Video_HWAccel_Transcode_SelectedItem = "auto";
+                        break;
                 }
             }
         }
@@ -343,6 +351,10 @@ namespace Axiom
                         VM.VideoView.Video_Codec_Items = Controls.Containers.MP4.video_HWAccel;
                         break;
 
+                    case "mov":
+                        VM.VideoView.Video_Codec_Items = Controls.Containers.MOV.video_HWAccel;
+                        break;
+
                     case "mkv":
                         VM.VideoView.Video_Codec_Items = Controls.Containers.MKV.video_HWAccel;
                         break;
@@ -358,6 +370,10 @@ namespace Axiom
                 {
                     case "mp4":
                         VM.VideoView.Video_Codec_Items = Controls.Containers.MP4.video;
+                        break;
+
+                    case "mov":
+                        VM.VideoView.Video_Codec_Items = Controls.Containers.MOV.video;
                         break;
 
                     case "mkv":
@@ -378,6 +394,10 @@ namespace Axiom
 
                 case "x265":
                     VM.VideoView.Video_Codec_SelectedItem = "x265";
+                    break;
+
+                case "ProRes":
+                    VM.VideoView.Video_Codec_SelectedItem = "ProRes";
                     break;
             }
             //if (codecPreviousItem == "x264")
@@ -500,7 +520,12 @@ namespace Axiom
             // Update Slider with entered value
             if (!string.IsNullOrWhiteSpace(VM.VideoView.Video_CRF_Text))
             {
-                VM.VideoView.Video_CRF_Value = Convert.ToDouble(VM.VideoView.Video_CRF_Text);
+                double crfValue;
+                if (double.TryParse(VM.VideoView.Video_CRF_Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out crfValue) ||
+                    double.TryParse(VM.VideoView.Video_CRF_Text.Trim(), out crfValue))
+                {
+                    VM.VideoView.Video_CRF_Value = crfValue;
+                }
             }
 
             // TextBox Empty
@@ -526,7 +551,7 @@ namespace Axiom
         private void slVideo_CRF_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             // Update TextBox with value
-            VM.VideoView.Video_CRF_Text = VM.VideoView.Video_CRF_Value.ToString();
+            VM.VideoView.Video_CRF_Text = VM.VideoView.Video_CRF_Value.HasValue ? VM.VideoView.Video_CRF_Value.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
         }
         // Slider Double Click
         private void slVideo_CRF_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -695,13 +720,10 @@ namespace Axiom
         // Speed Custom KeyDown
         private void cboVideo_FrameRate_KeyDown(object sender, KeyEventArgs e)
         {
-            // Only allow Numbers and Backspace
+            // Only allow Numbers, Numpad, Backspace and Delete
             // Deny Symbols (Shift + Number)
-            // Allow Forward Slash
-            if (!(e.Key >= Key.D0 && e.Key <= Key.D9) && e.Key != Key.Back ||
-                Keyboard.IsKeyDown(Key.LeftShift) && (e.Key >= Key.D0 && e.Key <= Key.D9) ||
-                Keyboard.IsKeyDown(Key.RightShift) && (e.Key >= Key.D0 && e.Key <= Key.D9)
-                )
+            bool shift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            if (!MainWindow.IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }

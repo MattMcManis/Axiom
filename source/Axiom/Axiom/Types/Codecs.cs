@@ -87,6 +87,7 @@ namespace Types
             "vmdaudio",
             "vixl",
             "vcr1",
+            "vvc",
             "vc1image",
             "vc1",
             "vble",

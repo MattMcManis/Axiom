@@ -28,6 +28,8 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
  * Extra Stereo
  * Headphones
  * Tempo
+ * Downmix 7.1 to 5.1
+ * Stereo Mix
  * Audio Filter Combine
 ---------------------------------- */
 
@@ -79,6 +81,10 @@ namespace Filters
 
             // Tempo
             VM.FilterAudioView.FilterAudio_Tempo_IsEnabled = true;
+
+            // Downmix
+            VM.FilterAudioView.FilterAudio_Downmix71_IsEnabled = true;
+            VM.FilterAudioView.FilterAudio_StereoMix_IsEnabled = true;
         }
 
         /// <summary>
@@ -101,6 +107,10 @@ namespace Filters
 
             // Tempo
             VM.FilterAudioView.FilterAudio_Tempo_IsEnabled = false;
+
+            // Downmix
+            VM.FilterAudioView.FilterAudio_Downmix71_IsEnabled = false;
+            VM.FilterAudioView.FilterAudio_StereoMix_IsEnabled = false;
         }
 
         /// <summary>
@@ -123,6 +133,10 @@ namespace Filters
 
             // Tempo
             VM.FilterAudioView.FilterAudio_Tempo_Value = 100;
+
+            // Downmix
+            VM.FilterAudioView.FilterAudio_Downmix71_SelectedItem = "disabled";
+            VM.FilterAudioView.FilterAudio_StereoMix_SelectedItem = "disabled";
         }
 
 
@@ -159,9 +173,17 @@ namespace Filters
                     try
                     {
                         // If user enters value, turn on Filter
-                        double volumeDecimal = Convert.ToDouble(VM.AudioView.Audio_Volume_Text.Trim()) * 0.01;
+                        // Parse InvariantCulture first so decimal points work on systems
+                        // whose regional decimal separator is a comma (issue #58).
+                        double volumePercent;
+                        if (!double.TryParse(VM.AudioView.Audio_Volume_Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out volumePercent) &&
+                            !double.TryParse(VM.AudioView.Audio_Volume_Text.Trim(), out volumePercent))
+                        {
+                            throw new FormatException("Invalid audio volume.");
+                        }
+                        double volumeDecimal = volumePercent * 0.01;
 
-                        aVolume = "volume=" + volumeDecimal.ToString("0.##", CultureInfo.GetCultureInfo("en-US"));
+                        aVolume = "volume=" + volumeDecimal.ToString("0.##", CultureInfo.InvariantCulture);
 
                         // Audio Filter Add
                         aFiltersList.Add(aVolume);
@@ -440,7 +462,7 @@ namespace Filters
 
             if (value != 0)
             {
-                acontrast = "acontrast=" + Convert.ToString(value);
+                acontrast = "acontrast=" + Convert.ToString(value, CultureInfo.InvariantCulture);
 
                 // Add to Filters List
                 aFiltersList.Add(acontrast);
@@ -481,7 +503,7 @@ namespace Filters
 
                                                         , 3 // max decimal places
                                                     )
-                                                );
+                                                , CultureInfo.InvariantCulture);
 
                     // Add to Filters List
                     aFiltersList.Add(extrastereo);
@@ -535,10 +557,70 @@ namespace Filters
 
             if (value != 100)
             {
-                tempo = "atempo=" + Convert.ToString(Math.Round(value * 0.01, 2)); // convert to decimal
+                tempo = "atempo=" + Convert.ToString(Math.Round(value * 0.01, 2), CultureInfo.InvariantCulture); // convert to decimal
 
                 // Add to Filters List
                 aFiltersList.Add(tempo);
+            }
+        }
+
+
+        /// <summary>
+        /// Downmix 7.1 to 5.1 (Method)
+        /// </summary>
+        public static void Downmix71_Filter()
+        {
+            if (VM.FilterAudioView.FilterAudio_Downmix71_SelectedItem == "enabled")
+            {
+                // Fold rear (BL/BR) and side (SL/SR) channels into the two surround channels.
+                // 7.1 layout: FL FR FC LFE BL BR SL SR
+                aFiltersList.Add("pan=5.1|c0=c0|c1=c1|c2=c2|c3=c3|c4=0.5*c4+0.5*c6|c5=0.5*c5+0.5*c7");
+            }
+        }
+
+
+        /// <summary>
+        /// Stereo Mix 5.1 to Stereo (Method)
+        /// </summary>
+        public static void StereoMix_Filter()
+        {
+            string selected = VM.FilterAudioView.FilterAudio_StereoMix_SelectedItem;
+
+            if (string.IsNullOrEmpty(selected) || selected == "disabled")
+            {
+                return;
+            }
+
+            string mix = string.Empty;
+
+            // 5.1 layout: FL FR FC LFE BL BR
+            // Coefficients sum to 1 per output channel to avoid clipping; LFE is ignored.
+            switch (selected)
+            {
+                // Preserve the balance between all channels
+                case "Balanced":
+                    mix = "pan=stereo|c0=0.3694*c0+0.2612*c2+0.3694*c4|c1=0.3694*c1+0.2612*c2+0.3694*c5";
+                    break;
+
+                // Maximize dialogue (center channel)
+                case "Dialogue":
+                    mix = "pan=stereo|c0=0.5*c0+0.5*c2|c1=0.5*c1+0.5*c2";
+                    break;
+
+                // Intermediate mix between Balanced and Dialogue
+                case "Mid":
+                    mix = "pan=stereo|c0=0.5*c0+0.4*c2+0.1*c4|c1=0.5*c1+0.4*c2+0.1*c5";
+                    break;
+
+                // Dolby Pro Logic II matrix for a DPLII decoder
+                case "DPLII":
+                    mix = "pan=stereo|c0=0.3254*c0+0.2301*c2+0.2818*c4+0.1627*c5|c1=0.3254*c1+0.2301*c2-0.1627*c4-0.2818*c5";
+                    break;
+            }
+
+            if (!string.IsNullOrEmpty(mix))
+            {
+                aFiltersList.Add(mix + ",aformat=channel_layouts=stereo");
             }
         }
 
@@ -574,6 +656,16 @@ namespace Filters
                 // Hard Limiter
                 // -------------------------
                 HardLimiter();
+
+                // -------------------------
+                // Downmix 7.1 to 5.1
+                // -------------------------
+                Downmix71_Filter();
+
+                // -------------------------
+                // Stereo Mix 5.1 to Stereo
+                // -------------------------
+                StereoMix_Filter();
 
                 // -------------------------
                 // Remove Click

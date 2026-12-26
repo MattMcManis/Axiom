@@ -83,6 +83,12 @@ namespace ViewModel
             FilterAudio_Headphones_IsEnabled = true;
             FilterAudio_Headphones_SelectedItem = "disabled";
 
+            // Downmix
+            FilterAudio_Downmix71_IsEnabled = true;
+            FilterAudio_Downmix71_SelectedItem = "disabled";
+            FilterAudio_StereoMix_IsEnabled = true;
+            FilterAudio_StereoMix_SelectedItem = "disabled";
+
             // Timing
             FilterAudio_Tempo_IsEnabled = true;
             FilterAudio_Tempo_Value = 100; 
@@ -352,6 +358,106 @@ namespace ViewModel
             }
         }
 
+
+        // -------------------------
+        // Downmix 7.1 to 5.1
+        // -------------------------
+        // Items
+        public ObservableCollection<string> _FilterAudio_Downmix71_Items = new ObservableCollection<string>()
+        {
+            "disabled",
+            "enabled"
+        };
+        public ObservableCollection<string> FilterAudio_Downmix71_Items
+        {
+            get { return _FilterAudio_Downmix71_Items; }
+            set { _FilterAudio_Downmix71_Items = value; }
+        }
+
+        // Selected Item
+        private string _FilterAudio_Downmix71_SelectedItem;
+        public string FilterAudio_Downmix71_SelectedItem
+        {
+            get { return _FilterAudio_Downmix71_SelectedItem; }
+            set
+            {
+                if (_FilterAudio_Downmix71_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _FilterAudio_Downmix71_SelectedItem = value;
+                OnPropertyChanged("FilterAudio_Downmix71_SelectedItem");
+            }
+        }
+        // Controls Enable
+        private bool _FilterAudio_Downmix71_IsEnabled;
+        public bool FilterAudio_Downmix71_IsEnabled
+        {
+            get { return _FilterAudio_Downmix71_IsEnabled; }
+            set
+            {
+                if (_FilterAudio_Downmix71_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _FilterAudio_Downmix71_IsEnabled = value;
+                OnPropertyChanged("FilterAudio_Downmix71_IsEnabled");
+            }
+        }
+
+
+        // -------------------------
+        // Stereo Mix (5.1 to Stereo)
+        // -------------------------
+        // Items
+        public ObservableCollection<string> _FilterAudio_StereoMix_Items = new ObservableCollection<string>()
+        {
+            "disabled",
+            "Balanced",
+            "Dialogue",
+            "Mid",
+            "DPLII"
+        };
+        public ObservableCollection<string> FilterAudio_StereoMix_Items
+        {
+            get { return _FilterAudio_StereoMix_Items; }
+            set { _FilterAudio_StereoMix_Items = value; }
+        }
+
+        // Selected Item
+        private string _FilterAudio_StereoMix_SelectedItem;
+        public string FilterAudio_StereoMix_SelectedItem
+        {
+            get { return _FilterAudio_StereoMix_SelectedItem; }
+            set
+            {
+                if (_FilterAudio_StereoMix_SelectedItem == value)
+                {
+                    return;
+                }
+
+                _FilterAudio_StereoMix_SelectedItem = value;
+                OnPropertyChanged("FilterAudio_StereoMix_SelectedItem");
+            }
+        }
+        // Controls Enable
+        private bool _FilterAudio_StereoMix_IsEnabled;
+        public bool FilterAudio_StereoMix_IsEnabled
+        {
+            get { return _FilterAudio_StereoMix_IsEnabled; }
+            set
+            {
+                if (_FilterAudio_StereoMix_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _FilterAudio_StereoMix_IsEnabled = value;
+                OnPropertyChanged("FilterAudio_StereoMix_IsEnabled");
+            }
+        }
 
 
     }

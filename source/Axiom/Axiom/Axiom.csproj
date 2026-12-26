@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Axiom</RootNamespace>
     <AssemblyName>Axiom</AssemblyName>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <WarningLevel>4</WarningLevel>
@@ -100,6 +100,8 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Codecs\Video\MagicYUV.cs" />
+    <Compile Include="Codecs\Video\VVC.cs" />
+    <Compile Include="Codecs\Video\ProRes.cs" />
     <Compile Include="Codecs\Video\HEVC_NVENC.cs" />
     <Compile Include="Codecs\Video\H264_NVENC.cs" />
     <Compile Include="Codecs\Video\H264_AMF.cs" />
@@ -182,6 +184,9 @@
     <Compile Include="MainWindow\Format.cs" />
     <Compile Include="MainWindow\Input.cs" />
     <Compile Include="MainWindow\Output.cs" />
+    <Compile Include="MainWindow\OutputNameTokens.cs" />
+    <Compile Include="Localization\Localization.cs" />
+    <Compile Include="Localization\ZhCn.cs" />
     <Compile Include="MainWindow\Settings.cs" />
     <Compile Include="MainWindow\Subtitles.cs" />
     <Compile Include="MainWindow\Updater.cs" />
@@ -395,9 +400,9 @@
     <Resource Include="Resources\Images\Buttons\Black\delete.png" />
   </ItemGroup>
   <ItemGroup>
-    <BootstrapperPackage Include=".NETFramework,Version=v4.5">
+    <BootstrapperPackage Include=".NETFramework,Version=v4.8">
       <Visible>False</Visible>
-      <ProductName>Microsoft .NET Framework 4.5 %28x86 and x64%29</ProductName>
+      <ProductName>Microsoft .NET Framework 4.8 %28x86 and x64%29</ProductName>
       <Install>true</Install>
     </BootstrapperPackage>
     <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">

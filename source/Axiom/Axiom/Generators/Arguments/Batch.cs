@@ -27,6 +27,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -40,6 +41,91 @@ namespace Generate
     {
         public class Batch
         {
+            private static readonly string[] BatchSubtitleExtensions = new[] { ".ass", ".srt", ".ssa", ".sub", ".vtt" };
+
+            private static bool BatchSubtitleMatchEnabled()
+            {
+                return VM.MainView.Batch_IsChecked &&
+                       VM.SubtitleView.Subtitle_BatchMatch_IsChecked &&
+                       VM.SubtitleView.Subtitle_Codec_SelectedItem == "Burn";
+            }
+
+            private static string NormalizeBatchSubtitleSuffix()
+            {
+                string suffix = (VM.SubtitleView.Subtitle_BatchSuffix_Text ?? string.Empty).Trim().Trim('"');
+                suffix = suffix.Trim('.');
+                if (suffix.Length > 0)
+                {
+                    suffix = "." + suffix;
+                }
+                return suffix;
+            }
+
+            private static string ResolveBatchSubtitleFolder(string inputRoot)
+            {
+                string folder = (VM.SubtitleView.Subtitle_BatchFolder_Text ?? string.Empty).Trim().Trim('"');
+                if (string.IsNullOrEmpty(folder))
+                {
+                    return string.Empty;
+                }
+
+                string resolved = Path.IsPathRooted(folder)
+                    ? folder
+                    : Path.Combine(inputRoot, folder);
+
+                return resolved.TrimEnd('\\') + "\\";
+            }
+
+            private static string PsSingleQuote(string value)
+            {
+                return "'" + (value ?? string.Empty).Replace("'", "''") + "'";
+            }
+
+            private static string BuildCmdBatchSubtitleSetup(string inputRoot)
+            {
+                string suffix = NormalizeBatchSubtitleSuffix();
+                string folder = ResolveBatchSubtitleFolder(inputRoot);
+                string dirCommand = string.IsNullOrEmpty(folder)
+                    ? "set \"batchSubtitleDir=%~dpf\""
+                    : "set \"batchSubtitleDir=" + folder + "\"";
+                string basePath = "!batchSubtitleDir!%~nf" + suffix;
+
+                // Wrap each conditional check in parentheses before separating with '&', so a
+                // false condition does not swallow the following commands (including ffmpeg).
+                // This also keeps the setup attached to the outer per-file loop, not to a nested loop.
+                StringBuilder cmd = new StringBuilder();
+                cmd.Append("&& ").Append(dirCommand);
+                cmd.Append(" & set \"batchSubtitleFile=\" & set \"batchSubtitleFilter=null\"");
+                foreach (string extension in BatchSubtitleExtensions)
+                {
+                    string candidate = basePath + extension;
+                    cmd.Append(" & (if not defined batchSubtitleFile if exist \"").Append(candidate)
+                       .Append("\" set \"batchSubtitleFile=").Append(candidate).Append("\")");
+                }
+                cmd.Append(" & (if defined batchSubtitleFile (set \"batchSubtitleFile=!batchSubtitleFile:\\=/!\" & set \"batchSubtitleFile=!batchSubtitleFile::=\\:!\" & set \"batchSubtitleFilter=subtitles='!batchSubtitleFile!'\"))");
+                // Unconditional success command so the following `&& ffmpeg ...` always runs.
+                cmd.Append(" & set \"batchSubtitleReady=1\"");
+                return cmd.ToString();
+            }
+
+            private static string BuildPsBatchSubtitleSetup(string inputRoot)
+            {
+                string suffix = NormalizeBatchSubtitleSuffix();
+                string folder = ResolveBatchSubtitleFolder(inputRoot);
+                string dirExpression = string.IsNullOrEmpty(folder)
+                    ? "$f.DirectoryName"
+                    : PsSingleQuote(folder);
+
+                return "$batchSubtitleFilter = 'null'; " +
+                       "$batchSubtitleDir = " + dirExpression + "; " +
+                       "$batchSubtitleBase = $f.BaseName + " + PsSingleQuote(suffix) + "; " +
+                       "foreach ($batchSubtitleExt in @('.ass','.srt','.ssa','.sub','.vtt')) { " +
+                       "$batchSubtitleCandidate = Join-Path $batchSubtitleDir ($batchSubtitleBase + $batchSubtitleExt); " +
+                       "if (Test-Path -LiteralPath $batchSubtitleCandidate) { " +
+                       "$batchSubtitleEscaped = $batchSubtitleCandidate.Replace('\\','/').Replace(':','\\:'); " +
+                       "$batchSubtitleFilter = \"subtitles='$batchSubtitleEscaped'\"; break } };";
+            }
+
             /// <summary>
             /// FFmpeg Batch - Generate Args
             /// </summary>
@@ -65,6 +151,12 @@ namespace Generate
 
                     List<string> ffmpegBatchArgsList = new List<string>();
 
+                    bool preserveFolders = VM.MainView.BatchPreserveFolderStructure_IsChecked;
+                    string inputRoot = VM.MainView.Input_Text.TrimEnd('\\');
+                    string outputRoot = preserveFolders ? MainWindow.BatchOutputRoot().TrimEnd('\\') : string.Empty;
+                    string batchSubtitleCmd = BatchSubtitleMatchEnabled() ? BuildCmdBatchSubtitleSetup(inputRoot) : string.Empty;
+                    string batchSubtitlePs = BatchSubtitleMatchEnabled() ? BuildPsBatchSubtitleSetup(inputRoot) : string.Empty;
+
                     switch (VM.ConfigureView.Shell_SelectedItem)
                     {
                         // -------------------------
@@ -74,36 +166,87 @@ namespace Generate
                             // -------------------------
                             // Batch Arguments Full
                             // -------------------------
-                            ffmpegBatchArgsList = new List<string>()
+                            if (preserveFolders)
                             {
-                                "cd /d",
-                                "\"" + MainWindow.BatchInputDirectory() + "\"" + " && ",
+                                string outputRootSlash = outputRoot + "\\";
 
-                                "\r\n\r\n" + "for %f in",
-                                "(*" + MainWindow.inputExt + ")",
-                                "do (echo)",
+                                ffmpegBatchArgsList = new List<string>()
+                                {
+                                    "setlocal EnableDelayedExpansion &&",
+                                    "pushd",
+                                    "\"" + inputRoot + "\"" + " && ",
 
-                                // Video
-                                "\r\n\r\n" +
-                                Video.Quality.BatchVideoQualityAuto(VM.MainView.Batch_IsChecked,
-                                                                    VM.VideoView.Video_Codec_SelectedItem,
-                                                                    VM.VideoView.Video_Quality_SelectedItem
-                                                                   ),
+                                    "\r\n\r\n" + "for /r \"" + inputRoot + "\" %f in",
+                                    "(*" + MainWindow.inputExt + ")",
+                                    "do (echo)",
 
-                                // Audio
-                                "\r\n\r\n" +
-                                Audio.Quality.BatchAudioQualityAuto(VM.MainView.Batch_IsChecked,
-                                                                    VM.AudioView.Audio_Codec_SelectedItem,
-                                                                    VM.AudioView.Audio_Quality_SelectedItem
-                                                                   ),
-                                "\r\n\r\n" +
-                                Audio.Quality.BatchAudioBitRateLimiter(VM.AudioView.Audio_Codec_SelectedItem,
-                                                                       VM.AudioView.Audio_Quality_SelectedItem
-                                                                      ),
+                                    (string.IsNullOrEmpty(batchSubtitleCmd) ? string.Empty : "\r\n\r\n" + batchSubtitleCmd),
 
-                                "\r\n\r\n" +
-                                "&&",
-                            };
+                                    // Compute subfolder relative to input root and create it under output root.
+                                    // Replace the input root with "." so the result is never empty
+                                    // (an empty delayed-expansion replacement leaves the literal variable name).
+                                    "\r\n\r\n" + "&& set \"relDir=%~dpf\"",
+                                    "\r\n\r\n" + "&& set \"relDir=!relDir:" + inputRoot + "=.!\"",
+                                    "\r\n\r\n" + "&& md \"" + outputRootSlash + "!relDir!\" 2>nul",
+
+                                    // Video
+                                    "\r\n\r\n" +
+                                    Video.Quality.BatchVideoQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.VideoView.Video_Codec_SelectedItem,
+                                                                        VM.VideoView.Video_Quality_SelectedItem
+                                                                       ),
+
+                                    // Audio
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.AudioView.Audio_Codec_SelectedItem,
+                                                                        VM.AudioView.Audio_Quality_SelectedItem
+                                                                       ),
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioBitRateLimiter(VM.AudioView.Audio_Codec_SelectedItem,
+                                                                           VM.AudioView.Audio_Quality_SelectedItem
+                                                                          ),
+
+                                    "\r\n\r\n" +
+                                    "&",
+                                };
+                            }
+                            else
+                            {
+                                ffmpegBatchArgsList = new List<string>()
+                                {
+                                    (string.IsNullOrEmpty(batchSubtitleCmd) ? string.Empty : "setlocal EnableDelayedExpansion &&"),
+                                    "pushd",
+                                    "\"" + MainWindow.BatchInputDirectory() + "\"" + " && ",
+
+                                    "\r\n\r\n" + "for %f in",
+                                    "(*" + MainWindow.inputExt + ")",
+                                    "do (echo)",
+
+                                    (string.IsNullOrEmpty(batchSubtitleCmd) ? string.Empty : "\r\n\r\n" + batchSubtitleCmd),
+
+                                    // Video
+                                    "\r\n\r\n" +
+                                    Video.Quality.BatchVideoQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.VideoView.Video_Codec_SelectedItem,
+                                                                        VM.VideoView.Video_Quality_SelectedItem
+                                                                       ),
+
+                                    // Audio
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioQualityAuto(VM.MainView.Batch_IsChecked,
+                                                                        VM.AudioView.Audio_Codec_SelectedItem,
+                                                                        VM.AudioView.Audio_Quality_SelectedItem
+                                                                       ),
+                                    "\r\n\r\n" +
+                                    Audio.Quality.BatchAudioBitRateLimiter(VM.AudioView.Audio_Codec_SelectedItem,
+                                                                           VM.AudioView.Audio_Quality_SelectedItem
+                                                                          ),
+
+                                    "\r\n\r\n" +
+                                    "&&",
+                                };
+                            }
 
                             // Add Arguments to ffmpegBatchArgsList
                             switch (VM.VideoView.Video_Pass_SelectedItem)
@@ -220,8 +363,11 @@ namespace Generate
                             // -------------------------
                             ffmpegBatchArgsList = new List<string>()
                             {
-                                "$files = Get-ChildItem " + "\"" + MainWindow.BatchInputDirectory().TrimEnd('\\') + "\"" + " -Filter *" + MainWindow.inputExt + ";", // trim the dir's end backslash
+                                "$files = Get-ChildItem " + "\"" + inputRoot + "\"" + " -Filter *" + MainWindow.inputExt + (preserveFolders ? " -Recurse" : "") + ";", // trim the dir's end backslash
                                 //"\r\n\r\n" + ";",
+                                (preserveFolders
+                                    ? "\r\n" + "$rootDir = (Get-Item " + "\"" + inputRoot + "\"" + ").FullName.TrimEnd('\\');"
+                                    : string.Empty),
 
                                 "\r\n\r\n" + 
                                 "foreach ($f in $files) {" +
@@ -232,6 +378,13 @@ namespace Generate
                                 "$inputName = $f.Name" + ";", // capture name + extension to variable
                                 "\r\n" +
                                 "$outputName = (Get-Item $fullName).Basename" + ";", // capture name only, remove extension
+                                "\r\n" +
+                                (string.IsNullOrEmpty(batchSubtitlePs) ? string.Empty : batchSubtitlePs + "\r\n") +
+                                (preserveFolders
+                                    ? "$relativeDir = $f.DirectoryName.Substring($rootDir.Length).TrimStart('\\');" + "\r\n" +
+                                      "$outputSubDir = if ($relativeDir) { Join-Path " + "\"" + outputRoot + "\"" + " $relativeDir } else { " + "\"" + outputRoot + "\"" + " };" + "\r\n" +
+                                      "if (!(Test-Path -LiteralPath $outputSubDir)) { New-Item -ItemType Directory -Path $outputSubDir -Force | Out-Null };"
+                                    : string.Empty),
                                 "\r\n" +
                                 vBitRateBatch, // capture video bitrate to variable
                                 "\r\n" +

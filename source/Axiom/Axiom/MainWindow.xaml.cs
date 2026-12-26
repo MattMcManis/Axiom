@@ -56,7 +56,7 @@ namespace Axiom
         // Axiom GitHub Latest Version
         public static Version latestVersion { get; set; }
         // Alpha, Beta, Stable
-        public static string currentBuildPhase = "alpha";
+        public static string currentBuildPhase = "community";
         public static string latestBuildPhase { get; set; }
         public static string[] splitVersionBuildPhase { get; set; }
 
@@ -131,9 +131,11 @@ namespace Axiom
         public static double height_Read { get; set; }
         public static bool maximized_Read { get; set; }
         public static string theme_SelectedItem_Read { get; set; }
+        public static string language_SelectedItem_Read { get; set; }
         public static bool updateAutoCheck_IsChecked_Read { get; set; }
         public static bool cmdWindowKeep_IsChecked_Read { get; set; }
         public static bool autoSortScript_IsChecked_Read { get; set; }
+        public static bool batchPreserveFolderStructure_IsChecked_Read { get; set; }
         public static string configPath_SelectedItem_Read { get; set; }
         public static string customPresetsPath_Text_Read { get; set; }
         public static string ffmpegPath_Text_Read { get; set; }
@@ -570,10 +572,16 @@ namespace Axiom
             Log.logParagraph.Inlines.Add(new Run(VM.ConfigureView.Threads_SelectedItem) { Foreground = Log.ConsoleDefault });
 
             // -----------------------------------------------------------------
+            // Apply Saved UI Language
+            // -----------------------------------------------------------------
+            Localization.SetLanguage(VM.ConfigureView.Language_SelectedItem);
+            Localization.Apply(this);
+            Localization.ApplyAll();
+
+            // -----------------------------------------------------------------
             // end change !important
             // -----------------------------------------------------------------
-            logconsole.rtbLog.EndChange();
-        }
+            logconsole.rtbLog.EndChange();        }
 
 
 
@@ -621,6 +629,11 @@ namespace Axiom
             // -------------------------
             //Task<int> update = UpdateAvailableCheck();
             //int count = await update;
+            // -------------------------
+            // Re-apply UI Language after the window has loaded
+            // -------------------------
+            Localization.Apply(this);
+
             Task.Run(() => UpdateAvailableCheck());
         }
 
@@ -774,6 +787,12 @@ namespace Axiom
                     VM.MainView.AutoSortScript_IsChecked = mainwindow_AutoSortScript_IsChecked;
                     autoSortScript_IsChecked_Read = mainwindow_AutoSortScript_IsChecked;
 
+                    // Batch: Preserve Folder Structure
+                    bool batchPreserveFolderStructure_IsChecked = false;
+                    bool.TryParse(Controls.Configure.ConfigFile.conf.Read("Main Window", "BatchPreserveFolderStructure_IsChecked").ToLower(), out batchPreserveFolderStructure_IsChecked);
+                    VM.MainView.BatchPreserveFolderStructure_IsChecked = batchPreserveFolderStructure_IsChecked;
+                    batchPreserveFolderStructure_IsChecked_Read = batchPreserveFolderStructure_IsChecked;
+
                     // Theme
                     string theme_SelectedItem = Controls.Configure.ConfigFile.conf.Read("Settings", "Theme_SelectedItem");
                     if (!string.IsNullOrWhiteSpace(theme_SelectedItem))
@@ -781,6 +800,14 @@ namespace Axiom
                         VM.ConfigureView.Theme_SelectedItem = theme_SelectedItem;
                     }
                     theme_SelectedItem_Read = theme_SelectedItem;
+
+                    // Language
+                    string language_SelectedItem = Controls.Configure.ConfigFile.conf.Read("Settings", "Language_SelectedItem");
+                    if (!string.IsNullOrWhiteSpace(language_SelectedItem))
+                    {
+                        VM.ConfigureView.Language_SelectedItem = Localization.NormalizeLanguage(language_SelectedItem);
+                    }
+                    language_SelectedItem_Read = Localization.NormalizeLanguage(language_SelectedItem);
 
                     // Update
                     bool updateAutoCheck_IsChecked = true;
@@ -1022,7 +1049,9 @@ namespace Axiom
                     //this.WindowState != maximized_Read || //problem
                     VM.MainView.CMDWindowKeep_IsChecked != cmdWindowKeep_IsChecked_Read ||
                     VM.MainView.AutoSortScript_IsChecked != autoSortScript_IsChecked_Read ||
+                    VM.MainView.BatchPreserveFolderStructure_IsChecked != batchPreserveFolderStructure_IsChecked_Read ||
                     VM.ConfigureView.Theme_SelectedItem != theme_SelectedItem_Read ||
+                    VM.ConfigureView.Language_SelectedItem != language_SelectedItem_Read ||
                     VM.ConfigureView.UpdateAutoCheck_IsChecked != updateAutoCheck_IsChecked_Read ||
 
                     // Config
@@ -1095,8 +1124,14 @@ namespace Axiom
                             // Auto Sort Script Toggle
                             conf.Write("Main Window", "AutoSortScript_IsChecked", VM.MainView.AutoSortScript_IsChecked.ToString().ToLower());
 
+                            // Batch: Preserve Folder Structure
+                            conf.Write("Main Window", "BatchPreserveFolderStructure_IsChecked", VM.MainView.BatchPreserveFolderStructure_IsChecked.ToString().ToLower());
+
                             // Theme
                             conf.Write("Settings", "Theme_SelectedItem", VM.ConfigureView.Theme_SelectedItem);
+
+                            // Language
+                            conf.Write("Settings", "Language_SelectedItem", Localization.ToConfigValue(VM.ConfigureView.Language_SelectedItem));
 
                             // Updates
                             conf.Write("Settings", "UpdateAutoCheck_IsChecked", VM.ConfigureView.UpdateAutoCheck_IsChecked.ToString().ToLower());
@@ -1568,19 +1603,34 @@ namespace Axiom
         }
 
         /// <summary>
-        /// Allow Only Numbers & Backspace
+        /// Returns true when a key may be typed into a number-only field:
+        /// top-row digits (without Shift), numeric keypad digits, Backspace and Delete.
+        /// Shift + top-row digits (symbols) are rejected.
+        /// </summary>
+        public static bool IsAllowedNumberKey(System.Windows.Input.Key key, bool shift)
+        {
+            if (key >= System.Windows.Input.Key.NumPad0 && key <= System.Windows.Input.Key.NumPad9)
+            {
+                return true;
+            }
+
+            if (key >= System.Windows.Input.Key.D0 && key <= System.Windows.Input.Key.D9)
+            {
+                return !shift;
+            }
+
+            return key == System.Windows.Input.Key.Back || key == System.Windows.Input.Key.Delete;
+        }
+
+        /// <summary>
+        /// Allow Only Numbers, Numpad, Backspace & Delete
         /// </summary>
         public void Allow_Only_Number_Keys(KeyEventArgs e)
         {
-            // Only allow Numbers
-            // Deny Symbols (Shift + Number)
-            if (!(e.Key >= System.Windows.Input.Key.D0 && e.Key <= System.Windows.Input.Key.D9) ||
-                (e.Key >= System.Windows.Input.Key.NumPad0 && e.Key <= System.Windows.Input.Key.NumPad9) ||
-                e.Key == System.Windows.Input.Key.Back ||
-                e.Key == System.Windows.Input.Key.Delete ||
-                (Keyboard.IsKeyDown(System.Windows.Input.Key.LeftShift) && (e.Key >= System.Windows.Input.Key.D9)) ||
-                (Keyboard.IsKeyDown(System.Windows.Input.Key.RightShift) && (e.Key >= System.Windows.Input.Key.D9))
-                )
+            bool shift = Keyboard.IsKeyDown(System.Windows.Input.Key.LeftShift) ||
+                         Keyboard.IsKeyDown(System.Windows.Input.Key.RightShift);
+
+            if (!IsAllowedNumberKey(e.Key, shift))
             {
                 e.Handled = true;
             }

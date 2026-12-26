@@ -53,6 +53,8 @@ namespace Axiom
                     return "WebM (*.webm)|*.webm";
                 case "mp4":
                     return "MP4 (*.mp4)|*.mp4";
+                case "mov":
+                    return "MOV (*.mov)|*.mov";
                 case "mkv":
                     return "MKV (*.mkv)|*.mkv";
                 case "mpg":
@@ -65,6 +67,8 @@ namespace Axiom
                 // Audio
                 case "mp3":
                     return "MP3 (*.mp3)|*.mp3";
+                case "mp2":
+                    return "MP2 (*.mp2)|*.mp2";
                 case "m4a":
                     return "M4A (*.m4a)|*.m4a";
                 case "ogg":
@@ -162,9 +166,9 @@ namespace Axiom
                         // Set Output to it's original text
 
                         // Set Initial Directory
-                        saveFile.InitialDirectory = Path.GetDirectoryName(VM.MainView.Output_Text);
+                        saveFile.InitialDirectory = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text);
 
-                        saveFile.FileName = Path.GetFileNameWithoutExtension(VM.MainView.Output_Text);
+                        saveFile.FileName = OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text);
                     }
 
                     // -------------------------
@@ -179,7 +183,7 @@ namespace Axiom
                         if (IsValidPath(saveFile.FileName))
                         {
                             // Set Output to Dialog Window entered
-                            outputDir = Path.GetDirectoryName(Path.Combine(saveFile.InitialDirectory, saveFile.FileName + outputExt));
+                            outputDir = Path.GetDirectoryName(OutputNameTokens.CombinePath(saveFile.InitialDirectory, saveFile.FileName + outputExt));
                             outputFileName_Original = TokenRemover(Path.GetFileNameWithoutExtension(saveFile.FileName));
 
                             // -------------------------
@@ -190,7 +194,7 @@ namespace Axiom
                             // Update Output TextBox Display
                             if (!string.IsNullOrEmpty(outputDir))
                             {
-                                VM.MainView.Output_Text = Path.Combine(outputDir, outputFileName + outputExt);
+                                VM.MainView.Output_Text = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
                             }
 
                             // Save Previous Path
@@ -277,12 +281,60 @@ namespace Axiom
                     break;
             }
 
+            // Expand <token> variables in the output file name (issue #50)
+            output = OutputNameToken_Expand(output);
+
             // Update Output TextBox
             //VM.MainView.Output_Text = output;
 
             return output;
         }
 
+
+        /// <summary>
+        /// Expands <token> variables in the file name part of an output path (issue #50).
+        /// Only the file name is expanded; the directory and extension are kept as-is.
+        /// </summary>
+        public static String OutputNameToken_Expand(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) ||
+                path.IndexOf('<') < 0 ||
+                path.IndexOf('>') < 0)
+            {
+                return path;
+            }
+
+            string dirPart = OutputNameTokens.GetDirectoryName(path);
+            string fileName = OutputNameTokens.GetFileNameWithoutExtension(path);
+            string extPart = string.Empty;
+
+            int sep = path.LastIndexOfAny(new[] { '\\', '/' });
+            string filePart = sep >= 0 ? path.Substring(sep + 1) : path;
+
+            if (fileName.Length <= filePart.Length)
+            {
+                extPart = filePart.Substring(fileName.Length);
+            }
+
+            if (!OutputNameTokens.Pattern.IsMatch(fileName))
+            {
+                return path;
+            }
+
+            string expanded = OutputNameTokens.TrimFileNameEnd(OutputNameTokens.ExpandWithSettings(fileName));
+
+            if (string.IsNullOrWhiteSpace(expanded))
+            {
+                return path;
+            }
+
+            if (!string.IsNullOrEmpty(dirPart) && path.Length > dirPart.Length && (path[dirPart.Length] == '\\' || path[dirPart.Length] == '/'))
+            {
+                dirPart += path[dirPart.Length];
+            }
+
+            return dirPart + expanded + extPart;
+        }
 
         /// <summary>
         /// Output Path - Single File
@@ -346,7 +398,7 @@ namespace Axiom
                     else
                     {
                         // e.g. C:\Output\Path\
-                        outputDir = Path.GetDirectoryName(VM.MainView.Output_Text).TrimEnd('\\') + @"\";
+                        outputDir = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text).TrimEnd('\\') + @"\";
 
                         // Original File Name - Do not set outputFileName_Original
 
@@ -387,12 +439,12 @@ namespace Axiom
                     // Default
                     if (!VM.ConfigureView.OutputNaming_ListView_SelectedItems.Any())
                     {
-                        output = Path.Combine(outputDir, OutputFileNameSpacing(outputFileName) + outputExt);
+                        output = OutputNameTokens.CombinePath(outputDir, OutputFileNameSpacing(outputFileName) + outputExt);
                     }
                     // Output Name Tokens
                     else
                     {
-                        output = Path.Combine(outputDir, OutputFileNameSpacing(outputFileName_Tokens) + outputExt);
+                        output = OutputNameTokens.CombinePath(outputDir, OutputFileNameSpacing(outputFileName_Tokens) + outputExt);
                     }
                     break;
 
@@ -430,9 +482,9 @@ namespace Axiom
                     else
                     {
                         // e.g. C:\Output\Path\
-                        outputDir = Path.GetDirectoryName(VM.MainView.Output_Text).TrimEnd('\\') + @"\";
+                        outputDir = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text).TrimEnd('\\') + @"\";
                         // e.g. C:\Output\Path\MyFile.mp4
-                        outputFileName = TokenRemover(Path.GetFileNameWithoutExtension(VM.MainView.Output_Text));
+                        outputFileName = TokenRemover(OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text));
                         // Set Original Name
                         outputFileName_Original = outputFileName;
                         // Disable Tokens
@@ -445,11 +497,26 @@ namespace Axiom
                     // eg. C:\Users\Example\Downloads\%f.webm
                     //output = outputFileName_Original;
                    
-                    output = Path.Combine(outputDir, outputFileName + outputExt);
+                    output = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
                     break;
             }
         }
 
+
+        /// <summary>
+        /// Batch Output Directory Root (trimmed, no trailing separator)
+        /// </summary>
+        public static String BatchOutputRoot()
+        {
+            if (string.IsNullOrWhiteSpace(VM.MainView.Output_Text))
+            {
+                return VM.MainView.Input_Text.TrimEnd('\\');
+            }
+
+            // Batch Output TextBox holds the destination folder (with or without a
+            // trailing separator), not a file path.
+            return VM.MainView.Output_Text.TrimEnd('\\', '/');
+        }
 
         /// <summary>
         /// Output Path - Batch
@@ -503,8 +570,18 @@ namespace Axiom
                     else
                     {
                         // e.g. C:\Output\Path\
-                        //outputDir = Path.GetDirectoryName(VM.MainView.Output_Text.TrimEnd('\\') + @"\");
-                        outputDir = Path.GetDirectoryName(VM.MainView.Output_Text.TrimEnd('\\') + @"\");
+                        // Batch Output TextBox holds a folder; a trailing separator is
+                        // part of the folder path, otherwise keep the legacy file-parent
+                        // resolution (see output-filename-tokens test).
+                        string outputText = VM.MainView.Output_Text.TrimEnd();
+                        if (outputText.EndsWith("\\") || outputText.EndsWith("/"))
+                        {
+                            outputDir = outputText;
+                        }
+                        else
+                        {
+                            outputDir = OutputNameTokens.GetDirectoryName(outputText);
+                        }
 
                         //MessageBox.Show(outputDir); //debug
 
@@ -542,7 +619,25 @@ namespace Axiom
             // Output
             // eg. C:\Users\Example\Videos\
             //output = outputDir;
-            output = Path.Combine(outputDir, outputFileName + outputExt);
+            if (VM.MainView.BatchPreserveFolderStructure_IsChecked)
+            {
+                // Batch.cs defines relDir (CMD) / outputSubDir (PowerShell) for each
+                // recursive file and creates the mirrored subfolder before ffmpeg runs.
+                outputDir = BatchOutputRoot() + @"\";
+
+                if (VM.ConfigureView.Shell_SelectedItem == "PowerShell")
+                {
+                    output = "$outputSubDir\\$outputName" + outputExt;
+                }
+                else
+                {
+                    output = outputDir.TrimEnd('\\') + "\\!relDir!%~nf" + outputExt;
+                }
+            }
+            else
+            {
+                output = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
+            }
         }
 
 
@@ -562,11 +657,11 @@ namespace Axiom
             // -------------------------
             if (!string.IsNullOrWhiteSpace(VM.MainView.Output_Text) && // null check
                 IsValidPath(VM.MainView.Output_Text) == true && // Detect Invalid Characters
-                Path.IsPathRooted(VM.MainView.Output_Text) == true // TrimEnd('\\') + @"\" is adding a backslash to 
+                OutputNameTokens.IsPathRooted(VM.MainView.Output_Text) == true // TrimEnd('\\') + @"\" is adding a backslash to 
                                                                    // Iput text 'http' until it is detected as Web URL
                 )
             {
-                bool exists = Directory.Exists(Path.GetDirectoryName(VM.MainView.Output_Text));
+                bool exists = Directory.Exists(OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text));
 
                 // Path exists
                 if (exists)
@@ -608,7 +703,7 @@ namespace Axiom
                 // e.g. C:\Output\Path\
                 if (IsValidPath(VM.MainView.Output_Text) == true)
                 {
-                    outputDir = Path.GetDirectoryName(VM.MainView.Output_Text);
+                    outputDir = OutputNameTokens.GetDirectoryName(VM.MainView.Output_Text);
                     if (!string.IsNullOrWhiteSpace(outputDir))
                     {
                         outputDir = outputDir.TrimEnd('\\') + @"\";
@@ -620,7 +715,7 @@ namespace Axiom
                 }
 
                 // e.g. C:\Output\Path\MyFile.mp4
-                //outputFileName = TokenRemover(Path.GetFileNameWithoutExtension(VM.MainView.Output_Text));
+                //outputFileName = TokenRemover(OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text));
                 // Set Original Name
                 //outputFileName_Original = outputFileName;
                 // Disable Tokens
@@ -635,7 +730,7 @@ namespace Axiom
         /// </summary>
         private void tbxOutput_PreviewKeyUp(object sender, KeyEventArgs e)
         {
-            outputFileName_Original = TokenRemover(Path.GetFileNameWithoutExtension(VM.MainView.Output_Text));
+            outputFileName_Original = TokenRemover(OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text));
         }
 
         /// <summary>
@@ -651,7 +746,7 @@ namespace Axiom
                 var text = e.SourceDataObject.GetData(DataFormats.UnicodeText) as string;
 
                 // Save Output File Name
-                outputFileName_Original = TokenRemover(Path.GetFileNameWithoutExtension(VM.MainView.Output_Text));
+                outputFileName_Original = TokenRemover(OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text));
             }
             catch (IOException ex)
             {
@@ -689,7 +784,7 @@ namespace Axiom
                 VM.MainView.Output_Text = buffer.First();
 
                 // Save Output File Name
-                outputFileName_Original = TokenRemover(Path.GetFileNameWithoutExtension(VM.MainView.Output_Text));
+                outputFileName_Original = TokenRemover(OutputNameTokens.GetFileNameWithoutExtension(VM.MainView.Output_Text));
             }
             catch (IOException ex)
             {
@@ -711,7 +806,7 @@ namespace Axiom
                 {
                     // Single file
                     case false:
-                        VM.MainView.Output_Text = Path.Combine(outputDir, outputFileName_Original + outputExt);
+                        VM.MainView.Output_Text = OutputNameTokens.CombinePath(outputDir, outputFileName_Original + outputExt);
                         break;
 
                     // Batch
@@ -761,8 +856,8 @@ namespace Axiom
                                          string outputFileName // comparison / name to change
             )
         {
-            string inputFullPath = Path.Combine(inputDir, inputFileName + inputExt);
-            string outputFullPath = Path.Combine(outputDir, outputFileName + outputExt);
+            string inputFullPath = OutputNameTokens.CombinePath(inputDir, inputFileName + inputExt);
+            string outputFullPath = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
 
             //MessageBox.Show("inPath: " + inputFullPath + " " + "outPath: " + outputFullPath); //debug
 
@@ -774,7 +869,7 @@ namespace Axiom
             {
                 //MessageBox.Show("inPath: " + inputFullPath + " " + "outPath: " + outputFullPath); //debug
 
-                string output = Path.Combine(outputDir, outputFileName + outputExt);
+                string output = OutputNameTokens.CombinePath(outputDir, outputFileName + outputExt);
                 string outputNewFileName = string.Empty;
 
                 int count = 1;
@@ -785,7 +880,7 @@ namespace Axiom
                     while (File.Exists(output))
                     {
                         outputNewFileName = string.Format("{0}({1})", outputFileName + " ", count++);
-                        output = Path.Combine(outputDir, outputNewFileName + outputExt);
+                        output = OutputNameTokens.CombinePath(outputDir, outputNewFileName + outputExt);
                     }
                 }
                 // stay original

@@ -81,6 +81,14 @@ namespace Generate
                     //mcMap = string.Empty;
                     break;
 
+                case "mp2":
+                    mMap = "-map_metadata 0";
+                    mvMap = string.Empty; // do not copy metadata
+                    maMap = string.Empty;
+                    msMap = string.Empty;
+                    //mcMap = string.Empty;
+                    break;
+
                 case "m4a":
                     mMap = "-map_metadata 0";
                     mvMap = string.Empty; // do not copy metadata
@@ -140,57 +148,16 @@ namespace Generate
                 // All Other Formats
                 // 
                 default:
-                    // Copy All Metadata
-                    if (VM.AudioView.Audio_Stream_SelectedItem != "mux" &&
-                        VM.SubtitleView.Subtitle_Stream_SelectedItem != "mux" &&
-                        VM.SubtitleView.Subtitle_Stream_SelectedItem != "external"
-                        )
-                    {
-                        mMap = "-map_metadata 0";
-                        mvMap = string.Empty;
-                        maMap = string.Empty;
-                        msMap = string.Empty;
-                        //mcMap = string.Empty;
-
-                        break;
-                    }
-
-                    // Audio Mux
-                    // Copy Video, Subtitle, Chapter Metadata Only
-                    if (VM.AudioView.Audio_Stream_SelectedItem == "mux" &&
-                        VM.SubtitleView.Subtitle_Stream_SelectedItem != "mux")
-                    {
-                        mMap = string.Empty;
-                        mvMap = "-map_metadata:s:v 0";
-                        maMap = string.Empty;
-                        msMap = "-map_metadata:s:s 0";
-                        //mcMap = "-map_metadata:c 0";
-                    }
-
-                    // Subtitle Mux
-                    // Copy Video, Audio, Chapter Metadata Only
-                    else if (VM.SubtitleView.Subtitle_Stream_SelectedItem == "mux" &&
-                             VM.AudioView.Audio_Stream_SelectedItem != "mux")
-                    {
-                        mMap = string.Empty;
-                        mvMap = "-map_metadata:s:v 0";
-                        maMap = "-map_metadata:s:a 0";
-                        msMap = string.Empty;
-                        //mcMap = "-map_metadata:c 0";
-                    }
-
-                    // Audio & Subtitle Mux
-                    // Copy Video, Chapter Metadata Only
-                    else if (VM.SubtitleView.Subtitle_Stream_SelectedItem == "mux" &&
-                             VM.AudioView.Audio_Stream_SelectedItem == "mux")
-                    {
-                        mMap = string.Empty;
-                        mvMap = "-map_metadata:s:v 0";
-                        maMap = string.Empty;
-                        msMap = string.Empty;
-                        //mcMap = "-map_metadata:c 0";
-                    }
-
+                    // Copy all global and per-stream metadata from input 0.
+                    // Muxed audio/subtitle streams have explicit -metadata:s:* options
+                    // generated after this, so their title/language still win.
+                    // Stream-specific maps like "-map_metadata:s:v 0" only copy input
+                    // global metadata into output stream metadata (dropping language and
+                    // title), and "-map_metadata:s:a 0" broke MP4 audio/video tags.
+                    mMap = "-map_metadata 0";
+                    mvMap = string.Empty;
+                    maMap = string.Empty;
+                    msMap = string.Empty;
                     break;
             }
 
@@ -208,7 +175,7 @@ namespace Generate
             };
 
             // Join List with Spaces, Remove Empty Strings
-            string map = string.Join("\r\n", mapList.Where(s => !string.IsNullOrWhiteSpace(s)));
+            string map = string.Join(" ", mapList.Where(s => !string.IsNullOrWhiteSpace(s)));
 
             return map;
         }
@@ -234,6 +201,7 @@ namespace Generate
                     break;
 
                 case "mp4":
+                case "mov":
                     vMap = "-map 0:v:0?"; // only video track 1
                     break;
 
@@ -349,7 +317,7 @@ namespace Generate
                     // -map 1:a? 
                     // -map 2:a? 
                     // -map 3:a?
-                    aMap = string.Join("\r\n", audioMapsList.Where(s => !string.IsNullOrWhiteSpace(s)));
+                    aMap = string.Join(" ", audioMapsList.Where(s => !string.IsNullOrWhiteSpace(s)));
 
 
                     // -------------------------
@@ -390,6 +358,7 @@ namespace Generate
                             break;
 
                         case "mp4":
+                        case "mov":
                             aMap = "-map 0:a?"; // all audio tracks 
                             break;
 
@@ -554,7 +523,7 @@ namespace Generate
                         // -map 1:s? 
                         // -map 2:s? 
                         // -map 3:s?
-                        sMap = string.Join("\r\n", subtitleMapsList.Where(s => !string.IsNullOrWhiteSpace(s)));
+                        sMap = string.Join(" ", subtitleMapsList.Where(s => !string.IsNullOrWhiteSpace(s)));
 
 
                         // -------------------------
@@ -575,7 +544,7 @@ namespace Generate
                         string disposition = string.Empty;
                         if (!string.IsNullOrWhiteSpace(checkedItem))
                         {
-                            disposition = " \r\n-disposition:s:" + checkedItem + " default";
+                            disposition = " -disposition:s:" + checkedItem + " default";
                         }
 
                         // Combine Map + Default
@@ -596,6 +565,7 @@ namespace Generate
                                 break;
 
                             case "mp4":
+                            case "mov":
                                 sMap = "-map 0:s?"; // all subtitles (:? at the end ignores error if subtitle is not available:
                                 break;
 
@@ -714,6 +684,7 @@ namespace Generate
                     break;
 
                 case "mp4":
+                case "mov":
                     cMap = "-map_chapters 0"; // all chapters
                     break;
 
@@ -739,6 +710,10 @@ namespace Generate
 
                 // Audio
                 case "mp3":
+                    cMap = "-map_chapters 0"; // all chapters
+                    break;
+
+                case "mp2":
                     cMap = "-map_chapters 0"; // all chapters
                     break;
 

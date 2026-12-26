@@ -101,8 +101,31 @@ namespace Generate.Video
                     // -------------------------
                     // CUVID
                     // -------------------------
+                    // CUVID is decode-only: select the cuvid decoder for the
+                    // chosen codec family (placed before -i).
+                    // -hwaccel cuvid is deprecated and leaves frames in CUDA
+                    // memory, which software encoders such as libx264/libx265 reject.
                     case "CUVID":
-                        hwAccelDecode = "-hwaccel cuvid";
+                        switch (codec_SelectedItem)
+                        {
+                            case "x264":
+                            case "H264 AMF":
+                            case "H264 NVENC":
+                            case "H264 QSV":
+                                hwAccelDecode = "-c:v h264_cuvid";
+                                break;
+
+                            case "x265":
+                            case "HEVC AMF":
+                            case "HEVC NVENC":
+                            case "HEVC QSV":
+                                hwAccelDecode = "-c:v hevc_cuvid";
+                                break;
+
+                            default:
+                                hwAccelDecode = string.Empty;
+                                break;
+                        }
                         break;
 
                     // -------------------------

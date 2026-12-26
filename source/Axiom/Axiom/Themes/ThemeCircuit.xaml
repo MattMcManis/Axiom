@@ -4638,7 +4638,7 @@
                             </MultiDataTrigger.Conditions>
                             <Setter Property="Panel.ZIndex"
                                     Value="1" />
-                            <Setter Property="Margin"
+                            <Setter Property="Margin" TargetName="templateRoot"
                                     Value="-2,-2,0,-2" />
                             <Setter Property="Opacity"
                                     TargetName="innerBorder"
@@ -4675,7 +4675,7 @@
                                     Value="{StaticResource TabItem.Selected.Foreground}" />
                             <Setter Property="Panel.ZIndex"
                                     Value="1" />
-                            <Setter Property="Margin"
+                            <Setter Property="Margin" TargetName="templateRoot"
                                     Value="-2,0,-2,-2" />
                             <Setter Property="Opacity"
                                     TargetName="innerBorder"
@@ -4710,7 +4710,7 @@
                             </MultiDataTrigger.Conditions>
                             <Setter Property="Panel.ZIndex"
                                     Value="1" />
-                            <Setter Property="Margin"
+                            <Setter Property="Margin" TargetName="templateRoot"
                                     Value="0,-2,-2,-2" />
                             <Setter Property="Opacity"
                                     TargetName="innerBorder"
@@ -4745,7 +4745,7 @@
                             </MultiDataTrigger.Conditions>
                             <Setter Property="Panel.ZIndex"
                                     Value="1" />
-                            <Setter Property="Margin"
+                            <Setter Property="Margin" TargetName="templateRoot"
                                     Value="-2,-2,-2,0" />
                             <Setter Property="Opacity"
                                     TargetName="innerBorder"

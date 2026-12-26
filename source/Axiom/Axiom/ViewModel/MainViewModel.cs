@@ -568,6 +568,25 @@ namespace ViewModel
             }
         }
 
+        // --------------------------------------------------
+        // Batch - Preserve Folder Structure - CheckBox
+        // --------------------------------------------------
+        private bool _BatchPreserveFolderStructure_IsChecked;
+        public bool BatchPreserveFolderStructure_IsChecked
+        {
+            get { return _BatchPreserveFolderStructure_IsChecked; }
+            set
+            {
+                if (_BatchPreserveFolderStructure_IsChecked == value)
+                {
+                    return;
+                }
+
+                _BatchPreserveFolderStructure_IsChecked = value;
+                OnPropertyChanged("BatchPreserveFolderStructure_IsChecked");
+            }
+        }
+
 
 
         // --------------------------------------------------------------------------------------------------------
@@ -661,7 +680,7 @@ namespace ViewModel
         private string _Sort_Text;
         public string Sort_Text
         {
-            get { return _Sort_Text; }
+            get { return Axiom.Localization.Translate(_Sort_Text); }
             set
             {
                 if (_Sort_Text == value)
@@ -681,7 +700,7 @@ namespace ViewModel
         private string _Convert_Text;
         public string Convert_Text
         {
-            get { return _Convert_Text; }
+            get { return Axiom.Localization.Translate(_Convert_Text); }
             set
             {
                 if (_Convert_Text == value)
@@ -692,6 +711,17 @@ namespace ViewModel
                 _Convert_Text = value;
                 OnPropertyChanged("Convert_Text");
             }
+        }
+
+
+        /// <summary>
+        /// Re-raise localized display properties after a UI language change.
+        /// Sort_Text and Convert_Text are display-only labels whose getters translate the stored English text.
+        /// </summary>
+        public void RefreshLocalizedText()
+        {
+            OnPropertyChanged("Sort_Text");
+            OnPropertyChanged("Convert_Text");
         }
 
 

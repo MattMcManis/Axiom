@@ -65,17 +65,17 @@ namespace Controls.Audio.Codec
         // -------------------------
         public ObservableCollection<ViewModel.Audio.AudioQuality> quality { get; set; } = new ObservableCollection<ViewModel.Audio.AudioQuality>()
         {
-            new ViewModel.Audio.AudioQuality() { Name = "Auto",    CBR_BitMode = "-b:a", CBR = "",    VBR_BitMode = "-q:a", VBR = "0", NA = "384" },
-            new ViewModel.Audio.AudioQuality() { Name = "384",     CBR_BitMode = "-b:a", CBR = "384", VBR_BitMode = "-q:a", VBR = "0"   },
-            new ViewModel.Audio.AudioQuality() { Name = "320",     CBR_BitMode = "-b:a", CBR = "320", VBR_BitMode = "-q:a", VBR = "0"   },
-            new ViewModel.Audio.AudioQuality() { Name = "256",     CBR_BitMode = "-b:a", CBR = "256", VBR_BitMode = "-q:a", VBR = "0"   },
-            new ViewModel.Audio.AudioQuality() { Name = "224",     CBR_BitMode = "-b:a", CBR = "224", VBR_BitMode = "-q:a", VBR = "1"   },
-            new ViewModel.Audio.AudioQuality() { Name = "192",     CBR_BitMode = "-b:a", CBR = "192", VBR_BitMode = "-q:a", VBR = "2"   },
-            new ViewModel.Audio.AudioQuality() { Name = "160",     CBR_BitMode = "-b:a", CBR = "160", VBR_BitMode = "-q:a", VBR = "3"   },
-            new ViewModel.Audio.AudioQuality() { Name = "128",     CBR_BitMode = "-b:a", CBR = "128", VBR_BitMode = "-q:a", VBR = "5"   },
-            new ViewModel.Audio.AudioQuality() { Name = "96",      CBR_BitMode = "-b:a", CBR = "96",  VBR_BitMode = "-q:a", VBR = "7"   },
-            new ViewModel.Audio.AudioQuality() { Name = "64",      CBR_BitMode = "-b:a", CBR = "64",  VBR_BitMode = "-q:a", VBR = "9"   },
-            new ViewModel.Audio.AudioQuality() { Name = "Custom",  CBR_BitMode = "-b:a", CBR = "",    VBR_BitMode = "-q:a", VBR = ""    },
+            new ViewModel.Audio.AudioQuality() { Name = "Auto",    CBR_BitMode = "-b:a", CBR = "",    VBR_BitMode = "",     VBR = "", NA = "384" },
+            new ViewModel.Audio.AudioQuality() { Name = "384",     CBR_BitMode = "-b:a", CBR = "384", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "320",     CBR_BitMode = "-b:a", CBR = "320", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "256",     CBR_BitMode = "-b:a", CBR = "256", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "224",     CBR_BitMode = "-b:a", CBR = "224", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "192",     CBR_BitMode = "-b:a", CBR = "192", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "160",     CBR_BitMode = "-b:a", CBR = "160", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "128",     CBR_BitMode = "-b:a", CBR = "128", VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "96",      CBR_BitMode = "-b:a", CBR = "96",  VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "64",      CBR_BitMode = "-b:a", CBR = "64",  VBR_BitMode = "",     VBR = ""   },
+            new ViewModel.Audio.AudioQuality() { Name = "Custom",  CBR_BitMode = "-b:a", CBR = "",    VBR_BitMode = "",     VBR = ""    },
             new ViewModel.Audio.AudioQuality() { Name = "Mute",    CBR_BitMode = "",     CBR = "",    VBR_BitMode = "",     VBR = ""    }
         };
 
@@ -139,7 +139,7 @@ namespace Controls.Audio.Codec
             {
                 Quality =           true,
                 CompressionLevel =  false,
-                VBR =               true,
+                VBR =               false,
                 SampleRate =        true,
                 BitDepth =          false,
             },

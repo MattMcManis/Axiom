@@ -188,7 +188,9 @@ namespace Controls.Video.Codec
             new ViewModel.Video.VideoOptimize() { Name = "Custom", Tune = "none", Profile = "none",   Level = "none", Command = "" },
             new ViewModel.Video.VideoOptimize() { Name = "Web",    Tune = "none", Profile = "main",   Level = "3.1",  Command = "-movflags +faststart" },
             new ViewModel.Video.VideoOptimize() { Name = "PC HD",  Tune = "none", Profile = "main10", Level = "5.1",  Command = "" },
-            new ViewModel.Video.VideoOptimize() { Name = "UHD",    Tune = "none", Profile = "main10", Level = "5.1",  Command = "-HEVC_AMF-params " + MainWindow.WrapWithQuotes("colorprim=bt2020:transfer=bt2020:colormatrix=bt2020:colorspace=bt2020") },
+            // hevc_amf has no private color options and no -HEVC_AMF-params option;
+            // set BT.2020 10-bit metadata with FFmpeg generic output options
+            new ViewModel.Video.VideoOptimize() { Name = "UHD",    Tune = "none", Profile = "main10", Level = "5.1",  Command = "-color_primaries bt2020 -color_trc bt2020-10 -colorspace bt2020nc" },
         };
 
         // -------------------------
@@ -196,13 +198,9 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
         {
-            "none",
-            "animation",
-            "psnr",
-            "ssim",
-            "grain",
-            "fastdecode",
-            "zerolatency"
+            // hevc_amf exposes no private -tune option (`ffmpeg -h encoder=hevc_amf`);
+            // -tune is never emitted for this encoder.
+            "none"
         };
 
         // -------------------------
@@ -210,9 +208,13 @@ namespace Controls.Video.Codec
         // -------------------------
         public ObservableCollection<string> profile { get; set; } = new ObservableCollection<string>()
         {
+            // hevc_amf profile enum per `ffmpeg -h encoder=hevc_amf`:
+            // unknown, main (1), main10 (2). `high` is an H.264 profile / AMF
+            // profile_tier value and is rejected by hevc_amf (`Unable to parse
+            // "profile" option value`, exit -22).
             "none",
             "main",
-            "high"
+            "main10"
         };
 
         // -------------------------
