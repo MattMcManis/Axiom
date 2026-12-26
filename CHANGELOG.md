@@ -4,6 +4,8 @@ Axiom FFmpeg UI
 
 ## [Unreleased]
 
+## [2.0.1] - Dec 26, 2026 — Community Edition
+
 ### Added
 - VVC (H.266) video codec in MKV and MP4 containers (upstream #85): select `VVC` under Video → Codec for `mkv` or `mp4` (also in the HW Accel On list); emits `libvvenc` with `-preset` (`Faster` … `Slower`, default `Medium`), `-qp <value>` from the Quality presets (`Ultra 22`, `High 27`, `Medium 32`, `Low 37`, `Sub 42`) or `Custom`, and `-pix_fmt yuv420p10le`. `Auto` uses libvvenc bitrate mode; no generic 2-Pass is offered; VVC uses even `-2` auto scale dimensions. `WebM`/`AVI` do not offer VVC, and existing codec defaults are unchanged
 - Batch subtitle matching (upstream #67): with Batch on, Subtitle Codec `Burn` and Subtitle → `Batch Match` checked, each video is paired with `<video>[.<suffix>].ass/.srt/.ssa/.sub/.vtt` in the optional `Folder` (empty = next to the video, relative = under the batch input folder, or absolute path). Suffix is optional (`.eng` or `eng`; empty matches only `<video>.ass`). Videos without a matching subtitle are still encoded with a `null` filter placeholder; both CMD and PowerShell batch scripts support it, with or without Preserve Folders, and the options are saved in profiles and localized in Simplified Chinese

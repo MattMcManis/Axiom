@@ -16,10 +16,10 @@ An FFmpeg GUI for Windows.
 
 * [Overview](#overview)
 * [What's new in 2.0.0](#whats-new-in-200)
-* [Output filename variables (unreleased)](#output-filename-variables-unreleased)
-* [VVC (H.266) output with libvvenc (unreleased)](#vvc-h266-output-with-libvvenc-unreleased)
-* [MP2 audio output (unreleased)](#mp2-audio-output-unreleased)
-* [Simplified Chinese UI (unreleased)](#simplified-chinese-ui-unreleased)
+* [Output filename variables](#output-filename-variables)
+* [VVC (H.266) output with libvvenc](#vvc-h266-output-with-libvvenc)
+* [MP2 audio output](#mp2-audio-output)
+* [Simplified Chinese UI](#simplified-chinese-ui)
 * [Downloads](#downloads)
 * [Installation](#installation)
 * [FFmpeg](#ffmpeg)
@@ -73,7 +73,7 @@ First community maintenance release (2026-12-24). Full history: [CHANGELOG.md](C
 
 * **Upstream #47** (audio codec box locked to `Copy` when choosing `mp4`): the experimental auto-copy feature is fully disabled in the source; selecting `mp4` sets audio codec to `AAC` and the control stays editable. Verified on `master` (146e70e) and this branch.
 
-## Output filename variables (unreleased)
+## Output filename variables
 
 Upstream issue [#50](https://github.com/MattMcManis/Axiom/issues/50): write `<token>` placeholders in the file name part of the **Output** box and Axiom fills them from your current settings when it generates the output path.
 
@@ -90,7 +90,7 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 | `<acodec>` `<abitrate>` `<channels>` `<samplerate>` `<bitdepth>` | audio settings as selected (`opus`, `128k`, `2`, …) |
 
 Token names are case-insensitive; aliases such as `<videocodec>`, `<resolution>`, `<speed>`, `<audiocodec>` and `<filename>` are accepted. Unknown tokens are kept as written, empty tokens vanish with their surrounding spaces, unsafe file name characters become `-`, and batch mode (`%~nf`) is unchanged. Full reference: [docs/output-filename-tokens.md](docs/output-filename-tokens.md).
-## AV1 output in MP4 and WebM (unreleased)
+## AV1 output in MP4 and WebM
 
 Upstream issue [#86](https://github.com/MattMcManis/Axiom/issues/86): **AV1** is now selectable for `mp4` and `webm` containers, not only `mkv`.
 
@@ -98,7 +98,7 @@ Upstream issue [#86](https://github.com/MattMcManis/Axiom/issues/86): **AV1** is
 * Axiom emits FFmpeg's native `libaom-av1` encoder with `-strict -2` plus the usual CRF / CPU-speed options, writing real `.mp4` or `.webm` output.
 * Default codecs are unchanged: `x264` for `mp4`, `VP8` for `webm`.
 
-## VVC (H.266) output with libvvenc (unreleased)
+## VVC (H.266) output with libvvenc
 
 Upstream issue [#85](https://github.com/MattMcManis/Axiom/issues/85): **VVC** is now selectable as a video codec for `mkv` and `mp4`.
 
@@ -106,21 +106,21 @@ Upstream issue [#85](https://github.com/MattMcManis/Axiom/issues/85): **VVC** is
 * Axiom emits FFmpeg's `libvvenc` encoder with `-preset` (`Faster` … `Slower`, default `Medium`), `-qp <value>` and `-pix_fmt yuv420p10le`. Quality presets map to QP `Ultra 22 / High 27 / Medium 32 / Low 37 / Sub 42`; `Custom` accepts your own QP and `Auto` uses libvvenc bitrate mode.
 * VVC requires an FFmpeg build with `libvvenc`. `WebM` and `AVI` do not offer VVC, and existing codec defaults are unchanged.
 
-## Batch: preserve folder structure (unreleased)
+## Batch: preserve folder structure
 Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mode can now mirror subfolders into the output folder.
 
 * Enable **Settings → App → Preserve Folders** while Batch is on.
 * Both CMD and PowerShell batch scripts recurse into every subfolder (`for /r` / `Get-ChildItem -Recurse`) and recreate the same relative folder tree under the output folder, so `Input\movie.mp4`, `Input\series\ep1.mp4` become `Output\movie.mp4`, `Output\series\ep1.mp4`.
 * With the option off, batch mode stays the same non-recursive single-folder scan.
 * Axiom launches CMD batch scripts with delayed expansion (`cmd.exe /v:on`) in this mode; PowerShell resolves the input root with `Get-Item` so 8.3 short paths and long paths map to the same relative folder.
-## Batch input on UNC paths (unreleased)
+## Batch input on UNC paths
 
 Upstream issue [#29](https://github.com/MattMcManis/Axiom/issues/29): CMD batch scripts now accept UNC input folders such as `\\NAS\Movies`.
 
 * The generated CMD script changes to the input folder with `pushd` instead of `cd /d`; `cd /d` refuses UNC paths (`CMD does not support UNC paths as current directories`), so nothing was processed before.
 * `pushd` maps a temporary drive for UNC paths while the generated `for` loops, ffmpeg `-i` arguments and **Preserve Folders** relative-folder logic keep using the original UNC paths.
 * Local drive input paths and PowerShell batch scripts are unchanged.
-## Subtitle and audio stream metadata in MP4/MOV (unreleased)
+## Subtitle and audio stream metadata in MP4/MOV
 
 Upstream issue [#76](https://github.com/MattMcManis/Axiom/issues/76): muxing external subtitles or audio into `mp4` / `mov` no longer drops the video, audio and subtitle metadata.
 
@@ -129,14 +129,14 @@ Upstream issue [#76](https://github.com/MattMcManis/Axiom/issues/76): muxing ext
 * Multiple `-map` and `-metadata:s:*` options are separated by spaces, so the generated inline command no longer joins them as `-map 1:s?-map 2:s?`.
 * Example output tags after muxing `video.mkv` + `en.srt` + `nl.srt`: video `language=eng`, audio `language=eng`, subtitle 0 `language=eng title="English"`, subtitle 1 `language=nld title="Nederlands"`, container `title=...`.
 
-## Video Denoise: atadenoise presets (unreleased)
+## Video Denoise: atadenoise presets
 
 Upstream issue [#73](https://github.com/MattMcManis/Axiom/issues/73): the **Denoise** video filter also offers FFmpeg's temporal **atadenoise** filter in three presets.
 
 * Pick **atadenoise light**, **atadenoise medium** or **atadenoise strong** under Filters → Video → Denoise.
 * The presets average 5 / 9 / 15 frames with matching luma and chroma thresholds, emitted as `-vf "atadenoise=..."`.
 * Existing `nlmeans`, `hqdn3d`, `vaguedenoiser` and `removegrain` presets are unchanged.
-## Stereoscopic 3D filter: stereo3d presets (unreleased)
+## Stereoscopic 3D filter: stereo3d presets
 
 Upstream issue [#31](https://github.com/MattMcManis/Axiom/issues/31): the **Stereo3D** video filter is now available under Filters → Video for common stereoscopic 3D inputs.
 
@@ -144,14 +144,14 @@ Upstream issue [#31](https://github.com/MattMcManis/Axiom/issues/31): the **Ster
 * `SBS` means side-by-side and `TAB` means top-and-bottom (above-below). The **RC** presets convert either half or full layouts to a red/cyan anaglyph using FFmpeg's default Dubois method (`stereo3d=in=sbs2l:out=arcd`, `in=sbsl:out=arcd`, `in=ab2l:out=arcd`, `in=abl:out=arcd`).
 * **SBS half left** / **SBS half right** extract a single eye as mono (`stereo3d=in=sbs2l:out=ml` / `out=mr`).
 * The selection is saved with profiles, and existing filters are unchanged.
-## Frame interpolation: minterpolate presets (unreleased)
+## Frame interpolation: minterpolate presets
 
 Upstream issue [#32](https://github.com/MattMcManis/Axiom/issues/32): the **Interpolate** filter under Filters → Video adds motion-compensated frame interpolation using FFmpeg's `minterpolate`.
 
 * Pick **30 fps**, **60 fps** or **120 fps** under Filters → Video → Interpolate.
 * Each preset emits `-vf "minterpolate=fps=<rate>:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"` and changes the output frame rate to the chosen target.
 * Leave Video → Frame Rate on **auto** so the interpolated frame rate reaches the output; `disabled` (default) adds no filter, and the selection is saved with profiles.
-## Multichannel audio downmix presets (unreleased)
+## Multichannel audio downmix presets
 
 Upstream issue [#70](https://github.com/MattMcManis/Axiom/issues/70): **Filters → Audio → Downmix** adds clip-safe multichannel downmix presets using FFmpeg's `pan` filter.
 
@@ -162,7 +162,7 @@ Upstream issue [#70](https://github.com/MattMcManis/Axiom/issues/70): **Filters 
   * **Mid** — intermediate mix: `c0=0.5*c0+0.4*c2+0.1*c4`, `c1=0.5*c1+0.4*c2+0.1*c5`.
   * **DPLII** — Dolby Pro Logic II matrix for a DPLII decoder: `c0=0.3254*c0+0.2301*c2+0.2818*c4+0.1627*c5`, `c1=0.3254*c1+0.2301*c2-0.1627*c4-0.2818*c5`.
 * For 7.1 → stereo enable both **7.1 to 5.1** and a **Stereo Mix** preset; filters run in that order. Both are `disabled` by default and saved with profiles.
-## Burn embedded subtitles (unreleased)
+## Burn embedded subtitles
 
 Upstream issue [#98](https://github.com/MattMcManis/Axiom/issues/98): when Subtitle Codec is **Burn**, the Stream dropdown now lists `embedded 0` through `embedded 9` next to `external`.
 
@@ -170,7 +170,7 @@ Upstream issue [#98](https://github.com/MattMcManis/Axiom/issues/98): when Subti
 * It emits `subtitles='<input file>':si=<index>` in the `-vf` chain, e.g. `subtitles='C\:\\Videos\\movie.mkv':si=1`, so no external subtitle file has to be added.
 * External Burn is unchanged: keep Stream on `external` and add subtitle files under Mux as before. `none` adds no burn filter.
 * Embedded burn works in single-file mode only; batch mode keeps using external subtitle files. The selection is saved with profiles.
-## Batch subtitle matching (unreleased)
+## Batch subtitle matching
 
 Upstream issue [#67](https://github.com/MattMcManis/Axiom/issues/67): batch mode can now automatically burn the subtitle file that matches each video's file name.
 
@@ -180,21 +180,21 @@ Upstream issue [#67](https://github.com/MattMcManis/Axiom/issues/67): batch mode
 * Leave **Folder** empty to look next to each video, enter a relative folder such as `subs` (resolved against the batch input folder) or an absolute path.
 * Videos with no matching subtitle are still encoded; their filter falls back to `null` so the `-vf` chain stays valid.
 * Works in CMD and PowerShell batch scripts, with or without **Preserve Folders**. The three options are saved in profiles and localized in the Simplified Chinese UI; single-file mode is unchanged.
-## Hardware encoder Custom CRF (unreleased)
+## Hardware encoder Custom CRF
 
 Upstream issue [#77](https://github.com/MattMcManis/Axiom/issues/77): choosing Quality **Custom** with Pass **CRF** on a hardware encoder now uses the CRF value you enter.
 
 * `HEVC NVENC` / `H264 NVENC`: emits `-rc:v vbr -qmin 0 -cq:v <crf>` and appends `-b:v <bitrate>` only when **Bit Rate** is filled, instead of the malformed `-cq:v -b:v` that came from the empty `Custom` preset row.
 * `H264 QSV` / `HEVC QSV`: emits `-global_quality <crf>` (`H264 QSV` also keeps `-look_ahead 1`). If CRF is left blank, the entered Bit Rate is used.
 * Built-in presets (Ultra/High/Medium/Low/Sub) and libx264/libx265 behavior are unchanged.
-## Auto-detect crop borders (unreleased)
+## Auto-detect crop borders
 
 Upstream issue [#39](https://github.com/MattMcManis/Axiom/issues/39): the Crop window now has an **Auto Detect** button.
 
 * It runs FFmpeg `cropdetect=limit=24:round=2:reset=0` over the first 10 seconds of the selected input video and fills Width, Height, X and Y with the last detected `crop=W:H:X:Y` result (rounded to even dimensions by cropdetect).
 * Review the values and click **Set** to apply the crop as before; Auto Detect does not enable cropping by itself.
 * Works in single-file mode with the bundled or configured `ffmpeg.exe` (`<auto>` falls back to `ffmpeg` on PATH). If no black borders can be detected, the fields are left unchanged.
-## MP2 audio output (unreleased)
+## MP2 audio output
 
 Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** is now available as an audio-only output container (`.mp2`), next to `mp3`, `m4a` and `ogg`.
 
@@ -204,7 +204,7 @@ Upstream issue [#104](https://github.com/MattMcManis/Axiom/issues/104): **MP2** 
 * MP2 audio inside `mpg` and `avi` containers keeps working as before.
 * Example: `ffmpeg -y -i song.m4a -vn -c:a mp2 -b:a 192k ... -f mp2 song.mp2`
 
-## Simplified Chinese UI (unreleased)
+## Simplified Chinese UI
 
 Upstream issue [#100](https://github.com/MattMcManis/Axiom/issues/100): Axiom now has a built-in **简体中文** interface, no extra downloads needed.
 
@@ -262,7 +262,7 @@ Output: `source\Axiom\Axiom\bin\Release\Axiom.exe`. CI builds every push and pul
 ## Known issues
 
 * The executable is not code-signed; Windows SmartScreen may warn on first run (upstream #40). Compare the SHA-256 of the downloaded zip with `SHA256SUMS.txt` from the same release.
-* The in-app update check still reads upstream's `.version` file. Because this build reports `2.0.0-community`, it will not offer an update; get new versions from this repository's [Releases](https://github.com/gyy147852qq-boop/Axiom/releases).
+* The in-app update check still reads upstream's `.version` file. Because this build reports `2.0.1-community`, it will not offer an update; get new versions from this repository's [Releases](https://github.com/gyy147852qq-boop/Axiom/releases).
 * Translations are currently provided for English and Simplified Chinese only; dynamic codec/container/option lists, FFmpeg logs and error dialogs remain English.
 
 ## Roadmap
