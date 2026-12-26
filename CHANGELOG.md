@@ -6,6 +6,8 @@ Axiom FFmpeg UI
 
 ### Added
 - ProRes video codec and MOV container (upstream #62): select container `mov` and Video → Codec `ProRes` (also in the HW Accel On list); emits `prores_ks` with `-profile:v` from Quality presets `Proxy`, `LT`, `Standard`, `HQ` (default), `4444`, `4444xq` and optional Pixel Format `auto` / `yuv422p10le` / `yuv444p10le` / `yuva444p10le`; no `-crf` / `-b:v` is emitted. MOV defaults stay `x264` + `AAC` + `MOV Text`, and existing containers are unchanged
+- Rename embedded subtitle titles (upstream #63): with Subtitle Codec `Copy` and Stream `all`, the Subtitle → `Rename` box accepts one `INDEX=Title` entry per line (optional `INDEX=lang|Title` with an ISO 639-2 code) and emits `-metadata:s:s:<index> title="..."` / `language="..."` while remuxing embedded tracks. Blank lines and `#` comments are ignored, an empty box leaves the generated command unchanged, and external subtitle metadata (Stream `mux`) is untouched
+- `tests/subtitle-rename-embedded.ps1`: regression checks for embedded subtitle rename parsing, UI enable state, generated `-metadata:s:s:` arguments and a real FFmpeg remux with ffprobe verification of title/language on two tracks
 
 ## [2.0.1] - Dec 26, 2026 — Community Edition
 

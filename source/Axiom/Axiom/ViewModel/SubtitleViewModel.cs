@@ -72,6 +72,9 @@ namespace ViewModel
             Subtitle_Metadata_Title_IsEnabled = false;
             Subtitle_Metadata_Title_Text = string.Empty;
 
+            Subtitle_Metadata_Embedded_Titles_IsEnabled = false;
+            Subtitle_Metadata_Embedded_Titles_Text = string.Empty;
+
             Subtitle_Metadata_Language_IsEnabled = false;
             Subtitle_Metadata_Language_SelectedItem = "none";
 
@@ -435,6 +438,43 @@ namespace ViewModel
 
                 _Subtitle_Metadata_Title_IsEnabled = value;
                 OnPropertyChanged("Subtitle_Metadata_Title_IsEnabled");
+            }
+        }
+
+
+        // -------------------------
+        // Embedded Subtitle Titles
+        // -------------------------
+        // Text
+        private string _Subtitle_Metadata_Embedded_Titles_Text;
+        public string Subtitle_Metadata_Embedded_Titles_Text
+        {
+            get { return _Subtitle_Metadata_Embedded_Titles_Text; }
+            set
+            {
+                if (_Subtitle_Metadata_Embedded_Titles_Text == value)
+                {
+                    return;
+                }
+
+                _Subtitle_Metadata_Embedded_Titles_Text = value;
+                OnPropertyChanged("Subtitle_Metadata_Embedded_Titles_Text");
+            }
+        }
+        // Enabled
+        private bool _Subtitle_Metadata_Embedded_Titles_IsEnabled;
+        public bool Subtitle_Metadata_Embedded_Titles_IsEnabled
+        {
+            get { return _Subtitle_Metadata_Embedded_Titles_IsEnabled; }
+            set
+            {
+                if (_Subtitle_Metadata_Embedded_Titles_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _Subtitle_Metadata_Embedded_Titles_IsEnabled = value;
+                OnPropertyChanged("Subtitle_Metadata_Embedded_Titles_IsEnabled");
             }
         }
 

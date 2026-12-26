@@ -167,6 +167,8 @@ namespace Axiom
             table["Title"] = "标题";
             table["Stream Language Metadata"] = "流语言元数据";
             table["Stream Title Metadata"] = "流标题元数据";
+            table["Rename"] = "重命名";
+            table["Rename embedded subtitle tracks (Subtitle Codec Copy, Stream all). One per line: INDEX=Title, e.g. 0=Spanish. Optional 3-letter language: 0=spa|Spanish."] = "重命名内嵌字幕轨（字幕编码 Copy，Stream 选 all）。每行一条：序号=标题，例如 0=Spanish；可选 3 位语言代码：0=spa|Spanish。";
 
             // Tooltips / descriptions
             table["Add additional custom Input Filename Tokens to be removed, separated by commas."] = "添加要从文件名中移除的自定义输入令牌，用逗号分隔。";

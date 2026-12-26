@@ -4936,7 +4936,7 @@
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="33" />
-                                <RowDefinition Height="33" />
+                                <RowDefinition Height="55" />
                                 <RowDefinition Height="22" />
                                 <RowDefinition Height="33" />
                                 <RowDefinition Height="33" />
@@ -5229,6 +5229,38 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+
+                            <!-- Embedded Subtitle Titles -->
+                            <Label Style="{DynamicResource LabelStyle}"
+                                   Content="Rename"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Width="85"
+                                   FontFamily="Segoe UI Semilight"
+                                   ToolTipService.InitialShowDelay="500"
+                                   ToolTipService.ShowOnDisabled="True"
+                                   ToolTip="Rename embedded subtitle tracks (Subtitle Codec Copy, Stream all). One per line: INDEX=Title, e.g. 0=Spanish. Optional 3-letter language: 0=spa|Spanish."
+                                   Grid.Row="8"
+                                   Grid.Column="1" />
+                            <TextBox x:Name="tbxSubtitle_Metadata_Embedded_Titles"
+                                     Text="{Binding Subtitle_Metadata_Embedded_Titles_Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Subtitle_Metadata_Embedded_Titles_IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{DynamicResource TextBoxStyle}"
+                                     HorizontalAlignment="Left"
+                                     Height="44"
+                                     Width="105"
+                                     Padding="2, 1, 0, 0"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     VerticalAlignment="Top"
+                                     MaxLines="3"
+                                     ToolTipService.InitialShowDelay="500"
+                                     ToolTipService.ShowOnDisabled="True"
+                                     ToolTip="Rename embedded subtitle tracks (Subtitle Codec Copy, Stream all). One per line: INDEX=Title, e.g. 0=Spanish. Optional 3-letter language: 0=spa|Spanish."
+                                     Grid.Column="2"
+                                     Grid.Row="8"
+                                     Margin="0,2,0,0" />
 
                             <!-- Delay -->
                             <!--<Label Style="{DynamicResource LabelStyle}"

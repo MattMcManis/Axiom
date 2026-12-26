@@ -19,6 +19,7 @@ An FFmpeg GUI for Windows.
 * [Output filename variables](#output-filename-variables)
 * [VVC (H.266) output with libvvenc](#vvc-h266-output-with-libvvenc)
 * [ProRes output in MOV (unreleased)](#prores-output-in-mov-unreleased)
+* [Rename embedded subtitle titles (unreleased)](#rename-embedded-subtitle-titles-unreleased)
 * [MP2 audio output](#mp2-audio-output)
 * [Simplified Chinese UI](#simplified-chinese-ui)
 * [Downloads](#downloads)
@@ -115,6 +116,15 @@ Upstream issue [#62](https://github.com/MattMcManis/Axiom/issues/62): **ProRes**
 * Axiom emits FFmpeg's `prores_ks` encoder with `-profile:v` from the Quality presets: `Proxy`, `LT`, `Standard`, `HQ` (default), `4444` and `4444xq`. There is no CRF or bitrate mode, so `-crf` / `-b:v` are not emitted.
 * Pixel Format can be `auto` (default) or `yuv422p10le` / `yuv444p10le` / `yuva444p10le` for 10-bit / alpha workflows; `auto` lets FFmpeg pick a compatible format for the selected profile.
 * ProRes requires an FFmpeg build with the `prores_ks` encoder. Existing containers and codec defaults are unchanged.
+
+## Rename embedded subtitle titles (unreleased)
+
+Upstream issue [#63](https://github.com/MattMcManis/Axiom/issues/63): embedded subtitle tracks in MKV/MP4 can be renamed while remuxing without an external tool.
+
+* Under Subtitle, choose Subtitle Codec `Copy` and Stream `all` (keep the embedded tracks), then fill **Rename** on the Subtitles tab. One entry per line: `INDEX=Title`, for example `0=Spanish`.
+* Track indexes are zero-based in the order reported by FFmpeg. An optional ISO 639-2 language code can be set with `INDEX=lang|Title`, for example `1=spa|Spanish SDH`; original language tags on other tracks are preserved.
+* Axiom emits `-metadata:s:s:<index> title="..."` (and `language="..."` when given). Blank lines and lines starting with `#` are ignored; with the box empty, the generated command is unchanged.
+* This applies to embedded tracks (`Stream` all, Subtitle Codec not `Burn`). Adding external subtitle files with Stream `mux` keeps using the existing Title / Language fields.
 
 ## Batch: preserve folder structure
 Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mode can now mirror subfolders into the output folder.

@@ -63,6 +63,11 @@ namespace Axiom
             Controls.Format.Controls.MediaTypeControls();
 
             // -------------------------
+            // Embedded Subtitle Titles
+            // -------------------------
+            UpdateEmbeddedTitleMetadataEnabled();
+
+            // -------------------------
             // Convert Button Text Change
             // -------------------------
             ConvertButtonText();
@@ -117,6 +122,24 @@ namespace Axiom
                 VM.SubtitleView.Subtitle_Metadata_Title_IsEnabled = false;
                 VM.SubtitleView.Subtitle_Metadata_Language_IsEnabled = false;
             }
+
+            // -------------------------
+            // Embedded Subtitle Titles
+            // -------------------------
+            UpdateEmbeddedTitleMetadataEnabled();
+        }
+
+        /// <summary>
+        /// Enable embedded subtitle title renaming for Stream all
+        /// </summary>
+        internal static void UpdateEmbeddedTitleMetadataEnabled()
+        {
+            string codec = VM.SubtitleView.Subtitle_Codec_SelectedItem;
+            VM.SubtitleView.Subtitle_Metadata_Embedded_Titles_IsEnabled =
+                VM.SubtitleView.Subtitle_Stream_SelectedItem == "all" &&
+                !string.IsNullOrWhiteSpace(codec) &&
+                codec != "Burn" &&
+                codec != "None";
         }
 
         /// <summary>
