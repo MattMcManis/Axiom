@@ -173,9 +173,17 @@ namespace Filters
                     try
                     {
                         // If user enters value, turn on Filter
-                        double volumeDecimal = Convert.ToDouble(VM.AudioView.Audio_Volume_Text.Trim()) * 0.01;
+                        // Parse InvariantCulture first so decimal points work on systems
+                        // whose regional decimal separator is a comma (issue #58).
+                        double volumePercent;
+                        if (!double.TryParse(VM.AudioView.Audio_Volume_Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out volumePercent) &&
+                            !double.TryParse(VM.AudioView.Audio_Volume_Text.Trim(), out volumePercent))
+                        {
+                            throw new FormatException("Invalid audio volume.");
+                        }
+                        double volumeDecimal = volumePercent * 0.01;
 
-                        aVolume = "volume=" + volumeDecimal.ToString("0.##", CultureInfo.GetCultureInfo("en-US"));
+                        aVolume = "volume=" + volumeDecimal.ToString("0.##", CultureInfo.InvariantCulture);
 
                         // Audio Filter Add
                         aFiltersList.Add(aVolume);
@@ -454,7 +462,7 @@ namespace Filters
 
             if (value != 0)
             {
-                acontrast = "acontrast=" + Convert.ToString(value);
+                acontrast = "acontrast=" + Convert.ToString(value, CultureInfo.InvariantCulture);
 
                 // Add to Filters List
                 aFiltersList.Add(acontrast);
@@ -495,7 +503,7 @@ namespace Filters
 
                                                         , 3 // max decimal places
                                                     )
-                                                );
+                                                , CultureInfo.InvariantCulture);
 
                     // Add to Filters List
                     aFiltersList.Add(extrastereo);
@@ -549,7 +557,7 @@ namespace Filters
 
             if (value != 100)
             {
-                tempo = "atempo=" + Convert.ToString(Math.Round(value * 0.01, 2)); // convert to decimal
+                tempo = "atempo=" + Convert.ToString(Math.Round(value * 0.01, 2), CultureInfo.InvariantCulture); // convert to decimal
 
                 // Add to Filters List
                 aFiltersList.Add(tempo);

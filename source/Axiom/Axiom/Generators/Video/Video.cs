@@ -76,7 +76,7 @@ namespace Generate.Video
 
             try
             {
-                double detectedFramerate = Convert.ToDouble(f[0]) / Convert.ToDouble(f[1]); // divide FFprobe values
+                double detectedFramerate = Convert.ToDouble(f[0], CultureInfo.InvariantCulture) / Convert.ToDouble(f[1], CultureInfo.InvariantCulture); // divide FFprobe values
                 detectedFramerate = Math.Truncate(detectedFramerate * 1000) / 1000; // limit to 3 decimal places
 
                 // Trim Start Frame
@@ -84,7 +84,7 @@ namespace Generate.Video
                 if (!string.IsNullOrWhiteSpace(frame)) // Default/Null Check
                 {
                     // Divide Frame Start Number by Video's Framerate
-                    frame = Convert.ToString(Convert.ToDouble(frame) / detectedFramerate);
+                    frame = Convert.ToString(Convert.ToDouble(frame, CultureInfo.InvariantCulture) / detectedFramerate, CultureInfo.InvariantCulture);
                 }
 
                 // Log Console Message /////////
@@ -92,7 +92,7 @@ namespace Generate.Video
                 {
                     Log.logParagraph.Inlines.Add(new LineBreak());
                     Log.logParagraph.Inlines.Add(new Bold(new Run("Frame: ")) { Foreground = Log.ConsoleDefault });
-                    Log.logParagraph.Inlines.Add(new Run(frame + " / " + detectedFramerate + " = " + Format.trimStart) { Foreground = Log.ConsoleDefault });
+                    Log.logParagraph.Inlines.Add(new Run(frame + " / " + detectedFramerate.ToString(CultureInfo.InvariantCulture) + " = " + Format.trimStart) { Foreground = Log.ConsoleDefault });
                 };
                 Log.LogActions.Add(Log.WriteAction);
             }
@@ -236,11 +236,17 @@ namespace Generate.Video
             // 50%: (100 / (50 * 0.01)) * 0.01) = 200
             // 2.0: 200 * 0.01 = 2.0
             double val = 1; // Fallback
-            double.TryParse(speed_Text.Replace("%", "").Trim(), out val);
+            string speedValue = speed_Text.Replace("%", "").Trim();
+            double parsedSpeed;
+            if (double.TryParse(speedValue, NumberStyles.Float, CultureInfo.InvariantCulture, out parsedSpeed) ||
+                double.TryParse(speedValue, out parsedSpeed))
+            {
+                val = parsedSpeed;
+            }
 
             val = (100 / (val * 0.01)) * 0.01;
 
-            string speed = "setpts=" + val.ToString("0.#####", CultureInfo.GetCultureInfo("en-US")) + "*PTS";
+            string speed = "setpts=" + val.ToString("0.#####", CultureInfo.InvariantCulture) + "*PTS";
 
             Filters.Video.vFiltersList.Add(speed);
         }

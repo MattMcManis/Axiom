@@ -1128,11 +1128,11 @@ namespace Generate.Video
                 {
                     // Input Size
                     double inputSize_Double = 0; // Fallback
-                    double.TryParse(Analyze.FFprobe.inputSize.Trim(), out inputSize_Double);
+                    double.TryParse(Analyze.FFprobe.inputSize.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out inputSize_Double);
 
                     // Input Duration
                     double inputDuration_Double = 0; // Fallback
-                    double.TryParse(Analyze.FFprobe.inputDuration.Trim(), out inputDuration_Double);
+                    double.TryParse(Analyze.FFprobe.inputDuration.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out inputDuration_Double);
 
                     // Convert to int to remove decimals
                     if (inputSize_Double == 0 ||
@@ -1142,7 +1142,7 @@ namespace Generate.Video
                     }
                     else
                     {
-                        inputVideoBitRate = Convert.ToInt64((double.Parse(Analyze.FFprobe.inputSize.Trim()) * 8) / 1000 / double.Parse(Analyze.FFprobe.inputDuration.Trim())).ToString();
+                        inputVideoBitRate = Convert.ToInt64((double.Parse(Analyze.FFprobe.inputSize.Trim(), CultureInfo.InvariantCulture) * 8) / 1000 / double.Parse(Analyze.FFprobe.inputDuration.Trim(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     }
 
                     // Log Console Message /////////
@@ -1176,7 +1176,7 @@ namespace Generate.Video
             {
                 // Convert Input Video Bit Rate to Double
                 double inputVideoBitRate_Double = 6000000; // Fallback
-                double.TryParse(inputVideoBitRate.Trim(), out inputVideoBitRate_Double);
+                double.TryParse(inputVideoBitRate.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out inputVideoBitRate_Double);
 
                 // -------------------------
                 // Calculate
@@ -1184,7 +1184,7 @@ namespace Generate.Video
                 //      -b:v 10000K
                 // Round Bit Rate, Remove Decimals
                 // -------------------------
-                inputVideoBitRate = Convert.ToString(Math.Round(inputVideoBitRate_Double * 0.001));
+                inputVideoBitRate = Convert.ToString(Math.Round(inputVideoBitRate_Double * 0.001), CultureInfo.InvariantCulture);
 
                 // -------------------------
                 // WebM Video Auto Quality BitRate Limiter 
@@ -1192,7 +1192,7 @@ namespace Generate.Video
                 // -------------------------
                 if (container_SelectedItem == "webm")
                 {
-                    if (Convert.ToDouble(inputVideoBitRate) >= 1500)
+                    if (Convert.ToDouble(inputVideoBitRate, CultureInfo.InvariantCulture) >= 1500)
                     {
                         inputVideoBitRate = "1500";
                     }

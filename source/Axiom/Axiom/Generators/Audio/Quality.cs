@@ -519,7 +519,7 @@ namespace Generate
                         // Convert inputAudioBitRate to Double
                         // -------------------------
                         double inputAudioBitRate_Double = 0; // Fallback
-                        double.TryParse(inputAudioBitRate, out inputAudioBitRate_Double);
+                        double.TryParse(inputAudioBitRate, NumberStyles.Float, CultureInfo.InvariantCulture, out inputAudioBitRate_Double);
 
                         // -------------------------
                         // Convert FFprobe inputAudioBitRate byte Value to kb
@@ -623,7 +623,7 @@ namespace Generate
                         // -------------------------
                         // Remove Decimals
                         // -------------------------
-                        inputAudioBitRate = string.Format("{0:0.#}", inputAudioBitRate_Double);
+                        inputAudioBitRate = inputAudioBitRate_Double.ToString("0.#", CultureInfo.InvariantCulture);
 
                         //// -------------------------
                         //// Round Bitrate
@@ -670,7 +670,10 @@ namespace Generate
                     //
                     //double aBitRateVBR = double.Parse(inputBitRate);
                     double aBitRate_Double = 320000; // Fallback
-                    double.TryParse(inputBitRate, out aBitRate_Double);
+                    if (!double.TryParse(inputBitRate, NumberStyles.Float, CultureInfo.InvariantCulture, out aBitRate_Double))
+                    {
+                        double.TryParse(inputBitRate, out aBitRate_Double);
+                    }
 
                     double aBitRateVBR = 0;
 
@@ -782,13 +785,7 @@ namespace Generate
                     // -------------------------
                     // Convert to String for aQuality Combine
                     // -------------------------
-                    aBitRate = Convert.ToString(aBitRateVBR);
-
-                    // -------------------------
-                    // Limit to 5 Decimal Places
-                    // -------------------------
-                    //aBitRate = string.Format("{0:0.#####}", Convert.ToDouble(aBitRate));
-                    aBitRate = Convert.ToDouble(aBitRate).ToString("0.#####", CultureInfo.GetCultureInfo("en-US"));
+                    aBitRate = aBitRateVBR.ToString("0.#####", CultureInfo.InvariantCulture);
                 }
 
                 //MessageBox.Show(aBitRate); //debug

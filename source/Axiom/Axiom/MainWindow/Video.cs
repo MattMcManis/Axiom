@@ -23,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -519,7 +520,12 @@ namespace Axiom
             // Update Slider with entered value
             if (!string.IsNullOrWhiteSpace(VM.VideoView.Video_CRF_Text))
             {
-                VM.VideoView.Video_CRF_Value = Convert.ToDouble(VM.VideoView.Video_CRF_Text);
+                double crfValue;
+                if (double.TryParse(VM.VideoView.Video_CRF_Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out crfValue) ||
+                    double.TryParse(VM.VideoView.Video_CRF_Text.Trim(), out crfValue))
+                {
+                    VM.VideoView.Video_CRF_Value = crfValue;
+                }
             }
 
             // TextBox Empty
@@ -545,7 +551,7 @@ namespace Axiom
         private void slVideo_CRF_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             // Update TextBox with value
-            VM.VideoView.Video_CRF_Text = VM.VideoView.Video_CRF_Value.ToString();
+            VM.VideoView.Video_CRF_Text = VM.VideoView.Video_CRF_Value.HasValue ? VM.VideoView.Video_CRF_Value.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
         }
         // Slider Double Click
         private void slVideo_CRF_MouseDoubleClick(object sender, MouseButtonEventArgs e)
