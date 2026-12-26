@@ -498,7 +498,15 @@ namespace Generate.Video
             // -------------------------
             // Normal Codecs
             // -------------------------
-            if (!string.IsNullOrWhiteSpace(crf_Text))
+            if (codec_SelectedItem == "VVC")
+            {
+                // libvvenc uses -qp for both preset and custom quality values.
+                if (!string.IsNullOrWhiteSpace(crf_Text))
+                {
+                    vCRF = "-qp " + crf_Text;
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(crf_Text))
             {
                 vCRF = "-crf " + crf_Text;
             }
@@ -647,9 +655,20 @@ namespace Generate.Video
                     // Normal Codecs
                     // --------------------------------------------------
                     // -------------------------
+                    // VVC Params
+                    // -------------------------
+                    if (codec_SelectedItem == "VVC")
+                    {
+                        // libvvenc uses -qp (quantization parameter), not -crf
+                        if (!string.IsNullOrWhiteSpace(crf_Text))
+                        {
+                            vCRF = "-qp " + crf_Text;
+                        }
+                    }
+                    // -------------------------
                     // x265 Params
                     // -------------------------
-                    if (codec_SelectedItem == "x265")
+                    else if (codec_SelectedItem == "x265")
                     {
                         // https://trac.ffmpeg.org/wiki/Encode/H.265
                         //vCRF = string.Empty;

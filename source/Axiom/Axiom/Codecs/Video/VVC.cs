@@ -1,0 +1,197 @@
+﻿/* ----------------------------------------------------------------------
+Axiom UI
+Copyright (C) 2017-2021 Matt McManis
+https://github.com/MattMcManis/Axiom
+https://axiomui.github.io
+mattmcmanis@outlook.com
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.If not, see <http://www.gnu.org/licenses/>.
+---------------------------------------------------------------------- */
+
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using ViewModel;
+
+namespace Controls.Video.Codec
+{
+    public class VVC : Controls.IVideoCodec
+    {
+        // ---------------------------------------------------------------------------
+        // Codec
+        // ---------------------------------------------------------------------------
+        public ObservableCollection<ViewModel.Video.VideoCodec> codec { get; set; } = new ObservableCollection<ViewModel.Video.VideoCodec>()
+        {
+            new ViewModel.Video.VideoCodec() { Codec = "libvvenc", Parameters = "" }
+        };
+
+
+        // ---------------------------------------------------------------------------
+        // Items Source
+        // ---------------------------------------------------------------------------
+
+        // -------------------------
+        // Encode Speed
+        // -------------------------
+        public ObservableCollection<ViewModel.Video.VideoEncodeSpeed> encodeSpeed { get; set; } = new ObservableCollection<ViewModel.Video.VideoEncodeSpeed>()
+        {
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "none",   Command = "" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Faster", Command = "-preset faster" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Fast",   Command = "-preset fast" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Medium", Command = "-preset medium" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Slow",   Command = "-preset slow" },
+            new ViewModel.Video.VideoEncodeSpeed() { Name = "Slower", Command = "-preset slower" }
+        };
+
+        // -------------------------
+        // Pixel Format
+        // -------------------------
+        public ObservableCollection<string> pixelFormat { get; set; } = new ObservableCollection<string>()
+        {
+            "auto",
+            "yuv420p10le"
+        };
+
+        // -------------------------
+        // Quality
+        // -------------------------
+        public ObservableCollection<ViewModel.Video.VideoQuality> quality { get; set; } = new ObservableCollection<ViewModel.Video.VideoQuality>()
+        {
+            new ViewModel.Video.VideoQuality() { Name = "Auto",   CRF = "",   CBR_BitMode = "-b:v", CBR = "",      VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "", NA = "3000K" },
+            new ViewModel.Video.VideoQuality() { Name = "Ultra",  CRF = "22", CBR_BitMode = "-b:v", CBR = "5000K", VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "" },
+            new ViewModel.Video.VideoQuality() { Name = "High",   CRF = "27", CBR_BitMode = "-b:v", CBR = "2500K", VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "" },
+            new ViewModel.Video.VideoQuality() { Name = "Medium", CRF = "32", CBR_BitMode = "-b:v", CBR = "1300K", VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "" },
+            new ViewModel.Video.VideoQuality() { Name = "Low",    CRF = "37", CBR_BitMode = "-b:v", CBR = "600K",  VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "" },
+            new ViewModel.Video.VideoQuality() { Name = "Sub",    CRF = "42", CBR_BitMode = "-b:v", CBR = "250K",  VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "" },
+            new ViewModel.Video.VideoQuality() { Name = "Custom", CRF = "",   CBR_BitMode = "-b:v", CBR = "",      VBR_BitMode = "", VBR = "", MinRate = "", MaxRate = "", BufSize = "" }
+        };
+
+        // -------------------------
+        // Pass
+        // -------------------------
+        public void EncodingPass()
+        {
+            // libvvenc uses -qp (not CRF) and has no generic -pass option.
+            VM.VideoView.Video_Pass_Items = new ObservableCollection<string>()
+            {
+                "CRF"
+            };
+
+            VM.VideoView.Video_Pass_SelectedItem = "CRF";
+            VM.VideoView.Video_Pass_IsEnabled = false;
+
+            switch (VM.VideoView.Video_Quality_SelectedItem)
+            {
+                case "Custom":
+                    VM.VideoView.Video_CRF_IsEnabled = true;
+                    break;
+
+                default:
+                    VM.VideoView.Video_CRF_IsEnabled = false;
+                    break;
+            }
+
+            // Clear TextBoxes
+            if (VM.VideoView.Video_Quality_SelectedItem == "Auto" ||
+                VM.VideoView.Video_Quality_SelectedItem == "Custom" ||
+                VM.VideoView.Video_Quality_SelectedItem == "None"
+                )
+            {
+                VM.VideoView.Video_CRF_Text = string.Empty;
+                VM.VideoView.Video_BitRate_Text = string.Empty;
+                VM.VideoView.Video_MinRate_Text = string.Empty;
+                VM.VideoView.Video_MaxRate_Text = string.Empty;
+                VM.VideoView.Video_BufSize_Text = string.Empty;
+            }
+        }
+
+        // -------------------------
+        // Optimize
+        // -------------------------
+        public ObservableCollection<ViewModel.Video.VideoOptimize> optimize { get; set; } = new ObservableCollection<ViewModel.Video.VideoOptimize>()
+        {
+            new ViewModel.Video.VideoOptimize() { Name = "None", Tune = "none", Profile = "none", Level = "none", Command = "" },
+        };
+
+        // -------------------------
+        // Tune
+        // -------------------------
+        public ObservableCollection<string> tune { get; set; } = new ObservableCollection<string>()
+        {
+            "none"
+        };
+
+        // -------------------------
+        // Profile
+        // -------------------------
+        public ObservableCollection<string> profile { get; set; } = new ObservableCollection<string>()
+        {
+            "none"
+        };
+
+        // -------------------------
+        // Level
+        // -------------------------
+        public ObservableCollection<string> level { get; set; } = new ObservableCollection<string>()
+        {
+            "none"
+        };
+
+
+        // ---------------------------------------------------------------------------
+        // Controls Behavior
+        // ---------------------------------------------------------------------------
+
+        // -------------------------
+        // Selected Items
+        // -------------------------
+        public List<ViewModel.Video.Selected> controls_Selected { get; set; } = new List<ViewModel.Video.Selected>()
+        {
+            new ViewModel.Video.Selected()
+            {
+                EncodeSpeed = "Medium",
+                Quality = "High",
+                PixelFormat = "yuv420p10le"
+            }
+        };
+
+        // -------------------------
+        // Expanded
+        // -------------------------
+        public List<ViewModel.Video.Expanded> controls_Expanded { get; set; } = new List<ViewModel.Video.Expanded>()
+        {
+            new ViewModel.Video.Expanded() { Optimize = false },
+        };
+
+        // -------------------------
+        // Checked
+        // -------------------------
+        public List<ViewModel.Video.Checked> controls_Checked { get; set; } = new List<ViewModel.Video.Checked>()
+        {
+            new ViewModel.Video.Checked() { VBR = false },
+        };
+
+        // -------------------------
+        // Enabled
+        // -------------------------
+        public List<ViewModel.Video.Enabled> controls_Enabled { get; set; } = new List<ViewModel.Video.Enabled>()
+        {
+            new ViewModel.Video.Enabled()
+            {
+                Quality = true,
+                VBR = false,
+                Optimize = false
+            }
+        };
+    }
+}

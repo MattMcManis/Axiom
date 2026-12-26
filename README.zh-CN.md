@@ -17,6 +17,7 @@ Windows 平台的 FFmpeg 图形界面。
 * [简介](#简介)
 * [2.0.0 更新了什么](#200-更新了什么)
 * [输出文件名变量（未发布）](#输出文件名变量未发布)
+* [VVC（H.266）libvvenc 输出（未发布）](#vvc-h266-libvvenc-输出未发布)
 * [MP2 音频输出（未发布）](#mp2-音频输出未发布)
 * [简体中文界面（未发布）](#简体中文界面未发布)
 * [下载](#下载)
@@ -96,6 +97,14 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 选择容器 `mp4` 或 `webm`，在 Video → Codec 中选择 **AV1**（`mp4` 开启 HW Accel → On 时也可选）。
 * Axiom 会生成 FFmpeg 原生的 `libaom-av1` 编码器参数 `-strict -2`，并保留 CRF / CPU 速度选项，正常输出 `.mp4` 或 `.webm`。
 * 默认编码保持不变：`mp4` 为 `x264`，`webm` 为 `VP8`。
+
+## VVC（H.266）libvvenc 输出（未发布）
+
+上游 issue [#85](https://github.com/MattMcManis/Axiom/issues/85)：**VVC** 现在可以作为 `mkv` 和 `mp4` 容器的视频编码。
+
+* 选择容器 `mkv` 或 `mp4`，在 Video → Codec 中选择 **VVC**（开启 HW Accel → On 时也会列出）。
+* Axiom 会生成 FFmpeg 的 `libvvenc` 编码器参数：`-preset`（`Faster` … `Slower`，默认 `Medium`）、`-qp <value>` 和 `-pix_fmt yuv420p10le`。质量预设对应 QP 为 `Ultra 22 / High 27 / Medium 32 / Low 37 / Sub 42`；`Custom` 可输入任意 QP，`Auto` 使用 libvvenc 码率模式。
+* VVC 需要带 `libvvenc` 的 FFmpeg 构建；`WebM` 和 `AVI` 不提供 VVC，现有默认编码保持不变。
 
 ## 批量处理：保留文件夹结构（未发布）
 上游 issue [#102](https://github.com/MattMcManis/Axiom/issues/102)：批量模式现在可以把子文件夹结构原样复制到输出目录。

@@ -88,6 +88,7 @@ namespace Controls
                 "x264",
                 "x265",
                 "AV1",
+                "VVC",
                 "Copy"
             };
 
@@ -102,6 +103,7 @@ namespace Controls
                 "HEVC NVENC",
                 "HEVC QSV",
                 "AV1",
+                "VVC",
                 "Copy"
             };
 
@@ -144,6 +146,7 @@ namespace Controls
                 "VP8",
                 "VP9",
                 "AV1",
+                "VVC",
                 "FFV1",
                 "MagicYUV",
                 "HuffYUV",
@@ -164,6 +167,7 @@ namespace Controls
                 "VP8",
                 "VP9",
                 "AV1",
+                "VVC",
                 "FFV1",
                 "MagicYUV",
                 "HuffYUV",

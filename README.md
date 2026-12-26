@@ -17,6 +17,7 @@ An FFmpeg GUI for Windows.
 * [Overview](#overview)
 * [What's new in 2.0.0](#whats-new-in-200)
 * [Output filename variables (unreleased)](#output-filename-variables-unreleased)
+* [VVC (H.266) output with libvvenc (unreleased)](#vvc-h266-output-with-libvvenc-unreleased)
 * [MP2 audio output (unreleased)](#mp2-audio-output-unreleased)
 * [Simplified Chinese UI (unreleased)](#simplified-chinese-ui-unreleased)
 * [Downloads](#downloads)
@@ -96,6 +97,14 @@ Upstream issue [#86](https://github.com/MattMcManis/Axiom/issues/86): **AV1** is
 * Pick container `mp4` or `webm`, then choose **AV1** under Video → Codec (or with HW Accel → On for `mp4`).
 * Axiom emits FFmpeg's native `libaom-av1` encoder with `-strict -2` plus the usual CRF / CPU-speed options, writing real `.mp4` or `.webm` output.
 * Default codecs are unchanged: `x264` for `mp4`, `VP8` for `webm`.
+
+## VVC (H.266) output with libvvenc (unreleased)
+
+Upstream issue [#85](https://github.com/MattMcManis/Axiom/issues/85): **VVC** is now selectable as a video codec for `mkv` and `mp4`.
+
+* Pick container `mkv` or `mp4`, then choose **VVC** under Video → Codec (also listed with HW Accel → On).
+* Axiom emits FFmpeg's `libvvenc` encoder with `-preset` (`Faster` … `Slower`, default `Medium`), `-qp <value>` and `-pix_fmt yuv420p10le`. Quality presets map to QP `Ultra 22 / High 27 / Medium 32 / Low 37 / Sub 42`; `Custom` accepts your own QP and `Auto` uses libvvenc bitrate mode.
+* VVC requires an FFmpeg build with `libvvenc`. `WebM` and `AVI` do not offer VVC, and existing codec defaults are unchanged.
 
 ## Batch: preserve folder structure (unreleased)
 Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mode can now mirror subfolders into the output folder.
