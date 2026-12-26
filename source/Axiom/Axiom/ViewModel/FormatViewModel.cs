@@ -103,6 +103,7 @@ namespace ViewModel
             new FormatContainer() { Name = "mpg",   Category = false },
             new FormatContainer() { Name = "avi",   Category = false },
             new FormatContainer() { Name = "ogv",   Category = false },
+            new FormatContainer() { Name = "gif",   Category = false },
             //new FormatContainer() { Name = "m2v",   Category = false },
 
             new FormatContainer() { Name = "Audio", Category = true  },

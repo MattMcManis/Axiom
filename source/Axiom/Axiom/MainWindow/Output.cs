@@ -83,6 +83,8 @@ namespace Axiom
                     return "JPG (*.jpg)|*.jpg";
                 case "png":
                     return "PNG (*.png)|*.png";
+                case "gif":
+                    return "GIF (*.gif)|*.gif";
                 case "webp":
                     return "WebP (*.webp)|*.webp";
                 default:

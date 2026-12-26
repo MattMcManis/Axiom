@@ -34,7 +34,7 @@ Windows 平台的 FFmpeg 图形界面。
 
 Axiom 生成 FFmpeg / FFprobe 命令脚本，由 [FFmpeg](https://www.ffmpeg.org) 执行转码、[FFprobe](https://ffmpeg.org/ffprobe.html) 分析媒体流。
 
-支持输出 `webm`、`mp4`、`mkv`、`avi`、`ogv`、`mp3`、`mp2`、`m4a`、`ogg`、`flac`、`wav`、`png`、`jpg`、`webp` 等格式。
+支持输出 `webm`、`mp4`、`mkv`、`avi`、`ogv`、`gif`、`mp3`、`mp2`、`m4a`、`ogg`、`flac`、`wav`、`png`、`jpg`、`webp` 等格式。
 
 ![Axiom 界面截图](images/axiom.png)
 

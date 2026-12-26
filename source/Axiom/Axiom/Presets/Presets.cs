@@ -51,7 +51,8 @@ namespace Profiles
                     VM.FormatView.Format_Container_SelectedItem == "ogv" ||
                     VM.FormatView.Format_Container_SelectedItem == "jpg" ||
                     VM.FormatView.Format_Container_SelectedItem == "png" ||
-                    VM.FormatView.Format_Container_SelectedItem == "webp")
+                    VM.FormatView.Format_Container_SelectedItem == "webp" ||
+                    VM.FormatView.Format_Container_SelectedItem == "gif")
                 {
                     // Format
                     VM.FormatView.Format_Container_SelectedItem = "webm";

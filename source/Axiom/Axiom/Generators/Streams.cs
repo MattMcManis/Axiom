@@ -121,6 +121,7 @@ namespace Generate
                     //mcMap = string.Empty;
                     break;
 
+                case "gif":
                 case "jpg":
                     mMap = string.Empty; // do not copy metadata
                     mvMap = string.Empty;
@@ -223,6 +224,10 @@ namespace Generate
 
                 case "ogv":
                     vMap = "-map 0:v?"; // all video tracks
+                    break;
+
+                case "gif":
+                    vMap = "-map 0:v:0?"; // only video track 1
                     break;
 
                 // Non-Video Formats

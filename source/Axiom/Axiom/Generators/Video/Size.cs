@@ -66,7 +66,8 @@ namespace Generate.Video
                 codec_SelectedItem == "Theora" ||
                 codec_SelectedItem == "JPEG" ||
                 codec_SelectedItem == "PNG" ||
-                codec_SelectedItem == "WebP")
+                codec_SelectedItem == "WebP" ||
+                codec_SelectedItem == "GIF")
             {
                 return "-1";
             }
@@ -103,7 +104,8 @@ namespace Generate.Video
                 codec_SelectedItem == "Theora" ||
                 codec_SelectedItem == "JPEG" ||
                 codec_SelectedItem == "PNG" ||
-                codec_SelectedItem == "WebP")
+                codec_SelectedItem == "WebP" ||
+                codec_SelectedItem == "GIF")
             {
                 return "-1";
             }
@@ -236,7 +238,8 @@ namespace Generate.Video
                         codec_SelectedItem == "Theora" ||
                         codec_SelectedItem == "JPEG" ||
                         codec_SelectedItem == "PNG" ||
-                        codec_SelectedItem == "WebP")
+                        codec_SelectedItem == "WebP" ||
+                        codec_SelectedItem == "GIF")
                     {
                         // If User enters "auto" or textbox is empty
                         if (string.Equals(width_Text, "auto", StringComparison.OrdinalIgnoreCase))

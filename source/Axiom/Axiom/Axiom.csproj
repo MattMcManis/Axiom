@@ -130,6 +130,7 @@
     <Compile Include="Codecs\Audio\Opus.cs" />
     <Compile Include="Codecs\Audio\PCM.cs" />
     <Compile Include="Codecs\Image\PNG.cs" />
+    <Compile Include="Codecs\Image\GIF.cs" />
     <Compile Include="Codecs\Image\WebP.cs" />
     <Compile Include="Codecs\Subtitle\Burn.cs" />
     <Compile Include="Codecs\Subtitle\Copy.cs" />

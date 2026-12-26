@@ -91,6 +91,29 @@ namespace Controls.Format
                     break;
 
                 // -------------------------
+                // gif
+                // -------------------------
+                case "gif":
+
+                    // Media Type
+                    VM.FormatView.Format_MediaType_Items = Containers.GIF.media;
+                    VM.FormatView.Format_MediaType_SelectedItem = "Video";
+                    VM.FormatView.Format_MediaType_IsEnabled = false;
+
+                    // Video Codec
+                    VM.VideoView.Video_Codec_Items = Containers.GIF.video;
+                    VM.VideoView.Video_Codec_SelectedItem = "GIF";
+
+                    // Audio Codec
+                    VM.AudioView.Audio_Codec_Items = Containers.GIF.audio;
+                    VM.AudioView.Audio_Codec_SelectedItem = "None";
+
+                    // Subtitle Codec
+                    VM.SubtitleView.Subtitle_Codec_Items = Containers.GIF.subtitle;
+                    VM.SubtitleView.Subtitle_Codec_SelectedItem = "None";
+                    break;
+
+                // -------------------------
                 // mp4
                 // -------------------------
                 case "mp4":
@@ -1384,7 +1407,8 @@ namespace Controls.Format
             // -------------------------
             else if (VM.FormatView.Format_Container_SelectedItem == "jpg" ||
                      VM.FormatView.Format_Container_SelectedItem == "png" ||
-                     VM.FormatView.Format_Container_SelectedItem == "webp"
+                     VM.FormatView.Format_Container_SelectedItem == "webp" ||
+                     VM.FormatView.Format_Container_SelectedItem == "gif"
                 )
             {
                 VM.AudioView.Audio_Stream_SelectedItem = "none";

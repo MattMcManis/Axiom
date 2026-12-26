@@ -72,6 +72,36 @@ namespace Controls
 
 
         // -------------------------
+        // gif
+        // -------------------------
+        public class GIF
+        {
+            // Media Type
+            public readonly static ObservableCollection<string> media = new ObservableCollection<string>()
+            {
+                "Video"
+            };
+
+            // Codecs
+            public readonly static ObservableCollection<string> video = new ObservableCollection<string>()
+            {
+                "GIF"
+            };
+
+            public readonly static ObservableCollection<string> audio = new ObservableCollection<string>()
+            {
+                "None"
+            };
+
+            public readonly static ObservableCollection<string> subtitle = new ObservableCollection<string>()
+            {
+                "None"
+            };
+        }
+
+
+
+        // -------------------------
         // mp4
         // -------------------------
         public class MP4

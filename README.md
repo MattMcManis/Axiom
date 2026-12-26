@@ -34,7 +34,7 @@ An FFmpeg GUI for Windows.
 
 Axiom generates command scripts to be processed by the multimedia encoder [FFmpeg](https://www.ffmpeg.org) and the streams analyzer [FFprobe](https://ffmpeg.org/ffprobe.html).
 
-Convert to `webm`, `mp4`, `mkv`, `avi`, `ogv`, `mp3`, `mp2`, `m4a`, `ogg`, `flac`, `wav`, `png`, `jpg`, `webp` and more.
+Convert to `webm`, `mp4`, `mkv`, `avi`, `ogv`, `gif`, `mp3`, `mp2`, `m4a`, `ogg`, `flac`, `wav`, `png`, `jpg`, `webp` and more.
 
 ![Axiom screenshot](images/axiom.png)
 
