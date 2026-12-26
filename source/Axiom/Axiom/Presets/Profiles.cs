@@ -311,7 +311,13 @@ namespace Profiles
                 if (VM.VideoView.Video_Color_Space_Items.Contains(videoColorSpace))
                     VM.VideoView.Video_Color_Space_SelectedItem = videoColorSpace;
                 else
+                {
                     listFailedImports.Add("Video: Color Space");
+                    // Older profiles may still store the removed YCgCo value
+                    // (or another stale selection). Fall back to auto so an
+                    // imported profile can never emit an invalid -colorspace.
+                    VM.VideoView.Video_Color_Space_SelectedItem = "auto";
+                }
 
                 // Color Primaries
                 string videoColorPrimaries = inif.Read("Video", "Color_Primaries_SelectedItem");

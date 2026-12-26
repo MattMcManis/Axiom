@@ -8,7 +8,8 @@
 #   hevc_amf : unknown, main (1), main10 (2); `high` is an H.264 profile / AMF
 #              profile_tier value and is rejected by hevc_amf (exit -22).
 #   h264_nvenc / hevc_nvenc / h264_amf / hevc_qsv / libx264 / libx265 lists match
-#              their own enums.
+#              their own enums (hevc_qsv adds scc; h264_nvenc adds high10/high422;
+#              hevc_nvenc mv is intentionally omitted, see color-ycgco-and-profiles.ps1).
 #
 # x265 Lossless encodes 4:4:4 (yuv444p). The UHD preset forces main10, which
 # x265 rejects: "main10 profile not compatible with i444 input chroma subsampling"
@@ -95,10 +96,10 @@ function Get-CodecObject([string]$Codec) {
 # Expected profile lists per `ffmpeg -h encoder=<enc>`.
 $expectedProfile = @{
     'H264 QSV'   = @('none', 'baseline', 'main', 'high')
-    'HEVC QSV'   = @('none', 'main', 'main10', 'mainsp', 'rext')
+    'HEVC QSV'   = @('none', 'main', 'main10', 'mainsp', 'rext', 'scc')
     'H264 AMF'   = @('none', 'main', 'high', 'constrained_baseline', 'constrained_high')
     'HEVC AMF'   = @('none', 'main', 'main10')
-    'H264 NVENC' = @('none', 'baseline', 'main', 'high', 'high444p')
+    'H264 NVENC' = @('none', 'baseline', 'main', 'high', 'high10', 'high422', 'high444p')
     'HEVC NVENC' = @('none', 'main', 'main10', 'rext')
     'x264'       = @('none', 'baseline', 'main', 'high')
     'x265'       = @('none', 'main', 'mainstillpicture', 'main444-8', 'main444-stillpicture', 'main10', 'main422-10', 'main444-10', 'main12', 'main422-12', 'main444-12')

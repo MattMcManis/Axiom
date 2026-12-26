@@ -258,47 +258,53 @@ namespace Generate.Video
             }
 
             // Options
-            colorSpace = "-colorspace ";
+            // YCgCo was removed: FFmpeg's swscale has no YCgCo output path,
+            // so "-colorspace ycgco" always fails on a real encode. Only map
+            // values from the supported list; unknown or legacy values (such
+            // as an old profile's "YCgCo") return empty instead of emitting a
+            // dangling or invalid -colorspace option.
+            string mappedColorSpace;
 
             switch (colorspace_SelectedItem)
             {
                 case "BT.709":
-                    colorSpace += "bt709";
+                    mappedColorSpace = "bt709";
                     break;
 
                 case "FCC":
-                    colorSpace += "fcc";
+                    mappedColorSpace = "fcc";
                     break;
 
                 case "BT.470BG":
-                    colorSpace += "bt470bg";
+                    mappedColorSpace = "bt470bg";
                     break;
 
                 case "BT.601-6 525":
-                    colorSpace += "smpte170m";
+                    mappedColorSpace = "smpte170m";
                     break;
 
                 case "BT.601-6 625":
-                    colorSpace += "bt470bg";
+                    mappedColorSpace = "bt470bg";
                     break;
 
                 case "SMPTE-170M":
-                    colorSpace += "smpte170m";
+                    mappedColorSpace = "smpte170m";
                     break;
 
                 case "SMPTE-240M":
-                    colorSpace += "smpte240m";
-                    break;
-
-                case "YCgCo":
-                    colorSpace += "ycgco";
+                    mappedColorSpace = "smpte240m";
                     break;
 
                 case "BT.2020 NCL":
                     // FFmpeg name for BT.2020 non-constant luminance
-                    colorSpace += "bt2020nc";
+                    mappedColorSpace = "bt2020nc";
                     break;
+
+                default:
+                    return string.Empty;
             }
+
+            colorSpace = "-colorspace " + mappedColorSpace;
 
             // Log Console Message /////////
             Log.WriteAction = () =>

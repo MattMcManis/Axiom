@@ -1735,7 +1735,7 @@ namespace Profiles
                 VM.VideoView.Video_MinRate_Text = "";
                 VM.VideoView.Video_MaxRate_Text = "";
                 VM.VideoView.Video_BufSize_Text = "";
-                VM.VideoView.Video_PixelFormat_SelectedItem = "yuv420p10le";
+                VM.VideoView.Video_PixelFormat_SelectedItem = "yuv420p";
                 VM.VideoView.Video_Color_Primaries_SelectedItem = "auto";
                 VM.VideoView.Video_Color_TransferCharacteristics_SelectedItem = "auto";
                 VM.VideoView.Video_Color_Space_SelectedItem = "auto";

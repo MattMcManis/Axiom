@@ -215,7 +215,8 @@ namespace Controls.Video.Codec
             "main",
             "main10",
             "mainsp",
-            "rext"
+            "rext",
+            "scc"
         };
 
         // -------------------------

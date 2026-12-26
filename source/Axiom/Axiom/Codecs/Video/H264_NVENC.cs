@@ -242,6 +242,8 @@ namespace Controls.Video.Codec
             "baseline",
             "main",
             "high",
+            "high10",
+            "high422",
             "high444p"
         };
 

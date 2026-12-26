@@ -1790,7 +1790,6 @@ namespace ViewModel
             "BT.601-6 625",
             "SMPTE-170M",
             "SMPTE-240M",
-            "YCgCo",
             "BT.2020 NCL"
         };
         public ObservableCollection<string> Video_Color_Space_Items
