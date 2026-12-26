@@ -201,6 +201,7 @@ namespace Generate
                     break;
 
                 case "mp4":
+                case "mov":
                     vMap = "-map 0:v:0?"; // only video track 1
                     break;
 
@@ -357,6 +358,7 @@ namespace Generate
                             break;
 
                         case "mp4":
+                        case "mov":
                             aMap = "-map 0:a?"; // all audio tracks 
                             break;
 
@@ -563,6 +565,7 @@ namespace Generate
                                 break;
 
                             case "mp4":
+                            case "mov":
                                 sMap = "-map 0:s?"; // all subtitles (:? at the end ignores error if subtitle is not available:
                                 break;
 
@@ -681,6 +684,7 @@ namespace Generate
                     break;
 
                 case "mp4":
+                case "mov":
                     cMap = "-map_chapters 0"; // all chapters
                     break;
 

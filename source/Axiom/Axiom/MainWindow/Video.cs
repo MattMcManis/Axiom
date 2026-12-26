@@ -350,6 +350,10 @@ namespace Axiom
                         VM.VideoView.Video_Codec_Items = Controls.Containers.MP4.video_HWAccel;
                         break;
 
+                    case "mov":
+                        VM.VideoView.Video_Codec_Items = Controls.Containers.MOV.video_HWAccel;
+                        break;
+
                     case "mkv":
                         VM.VideoView.Video_Codec_Items = Controls.Containers.MKV.video_HWAccel;
                         break;
@@ -365,6 +369,10 @@ namespace Axiom
                 {
                     case "mp4":
                         VM.VideoView.Video_Codec_Items = Controls.Containers.MP4.video;
+                        break;
+
+                    case "mov":
+                        VM.VideoView.Video_Codec_Items = Controls.Containers.MOV.video;
                         break;
 
                     case "mkv":
@@ -385,6 +393,10 @@ namespace Axiom
 
                 case "x265":
                     VM.VideoView.Video_Codec_SelectedItem = "x265";
+                    break;
+
+                case "ProRes":
+                    VM.VideoView.Video_Codec_SelectedItem = "ProRes";
                     break;
             }
             //if (codecPreviousItem == "x264")

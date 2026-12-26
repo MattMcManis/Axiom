@@ -114,6 +114,29 @@ namespace Controls.Format
                     break;
 
                 // -------------------------
+                // mov
+                // -------------------------
+                case "mov":
+
+                    // Media Type
+                    VM.FormatView.Format_MediaType_Items = Containers.MOV.media;
+                    VM.FormatView.Format_MediaType_SelectedItem = "Video";
+                    VM.FormatView.Format_MediaType_IsEnabled = false;
+
+                    // Video Codec
+                    VM.VideoView.Video_Codec_Items = Containers.MOV.video;
+                    VM.VideoView.Video_Codec_SelectedItem = "x264";
+
+                    // Audio Codec
+                    VM.AudioView.Audio_Codec_Items = Containers.MOV.audio;
+                    VM.AudioView.Audio_Codec_SelectedItem = "AAC";
+
+                    // Subtitle Codec
+                    VM.SubtitleView.Subtitle_Codec_Items = Containers.MOV.subtitle;
+                    VM.SubtitleView.Subtitle_Codec_SelectedItem = "MOV Text";
+                    break;
+
+                // -------------------------
                 // mkv
                 // -------------------------
                 case "mkv":
@@ -1306,6 +1329,7 @@ namespace Controls.Format
             // ogv
             // -------------------------
             else if (VM.FormatView.Format_Container_SelectedItem == "mp4" ||
+                     VM.FormatView.Format_Container_SelectedItem == "mov" ||
                      VM.FormatView.Format_Container_SelectedItem == "mkv" ||
                      VM.FormatView.Format_Container_SelectedItem == "mpg" ||
                      VM.FormatView.Format_Container_SelectedItem == "avi" ||
@@ -1396,6 +1420,7 @@ namespace Controls.Format
                 {
                     if (MainWindow.Format_Container_PreviousItem == "webm" ||
                         MainWindow.Format_Container_PreviousItem == "mp4" ||
+                        MainWindow.Format_Container_PreviousItem == "mov" ||
                         MainWindow.Format_Container_PreviousItem == "mkv" ||
                         MainWindow.Format_Container_PreviousItem == "mpg" ||
                         MainWindow.Format_Container_PreviousItem == "avi" ||

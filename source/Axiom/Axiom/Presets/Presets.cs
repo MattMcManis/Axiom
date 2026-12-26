@@ -43,6 +43,7 @@ namespace Profiles
                 // -------------------------
                 if (VM.FormatView.Format_Container_SelectedItem == "webm" ||
                     VM.FormatView.Format_Container_SelectedItem == "mp4" ||
+                    VM.FormatView.Format_Container_SelectedItem == "mov" ||
                     VM.FormatView.Format_Container_SelectedItem == "mkv" ||
                     VM.FormatView.Format_Container_SelectedItem == "m2v" ||
                     VM.FormatView.Format_Container_SelectedItem == "mpg" ||

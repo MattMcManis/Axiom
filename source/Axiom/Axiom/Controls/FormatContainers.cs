@@ -128,6 +128,60 @@ namespace Controls
 
 
         // -------------------------
+        // mov
+        // -------------------------
+        public class MOV
+        {
+            // Media Type
+            public readonly static ObservableCollection<string> media = new ObservableCollection<string>()
+            {
+                "Video"
+            };
+
+            // Codecs
+            public readonly static ObservableCollection<string> video = new ObservableCollection<string>()
+            {
+                "x264",
+                "x265",
+                "ProRes",
+                "Copy"
+            };
+
+            public readonly static ObservableCollection<string> video_HWAccel = new ObservableCollection<string>()
+            {
+                "x264",
+                "H264 AMF",
+                "H264 NVENC",
+                "H264 QSV",
+                "x265",
+                "HEVC AMF",
+                "HEVC NVENC",
+                "HEVC QSV",
+                "ProRes",
+                "Copy"
+            };
+
+            public readonly static ObservableCollection<string> audio = new ObservableCollection<string>()
+            {
+                "AC3",
+                "AAC",
+                "DTS",
+                "Copy",
+                "None"
+            };
+
+            public readonly static ObservableCollection<string> subtitle = new ObservableCollection<string>()
+            {
+                "MOV Text",
+                "Burn",
+                "Copy",
+                "None"
+            };
+        }
+
+
+
+        // -------------------------
         // mkv
         // -------------------------
         public class MKV

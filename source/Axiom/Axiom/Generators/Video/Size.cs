@@ -73,6 +73,7 @@ namespace Generate.Video
             else if (codec_SelectedItem == "x264" ||
                      codec_SelectedItem == "x265" ||
                      codec_SelectedItem == "VVC" ||
+                     codec_SelectedItem == "ProRes" ||
                      codec_SelectedItem == "H264 AMF" ||
                      codec_SelectedItem == "HEVC AMF" ||
                      codec_SelectedItem == "H264 NVENC" ||
@@ -109,6 +110,7 @@ namespace Generate.Video
             else if (codec_SelectedItem == "x264" ||
                      codec_SelectedItem == "x265" ||
                      codec_SelectedItem == "VVC" ||
+                     codec_SelectedItem == "ProRes" ||
                      codec_SelectedItem == "H264 AMF" ||
                      codec_SelectedItem == "HEVC AMF" ||
                      codec_SelectedItem == "H264 NVENC" ||

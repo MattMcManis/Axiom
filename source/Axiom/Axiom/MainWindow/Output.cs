@@ -53,6 +53,8 @@ namespace Axiom
                     return "WebM (*.webm)|*.webm";
                 case "mp4":
                     return "MP4 (*.mp4)|*.mp4";
+                case "mov":
+                    return "MOV (*.mov)|*.mov";
                 case "mkv":
                     return "MKV (*.mkv)|*.mkv";
                 case "mpg":

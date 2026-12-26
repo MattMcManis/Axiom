@@ -18,6 +18,7 @@ Windows 平台的 FFmpeg 图形界面。
 * [2.0.0 更新了什么](#200-更新了什么)
 * [输出文件名变量](#输出文件名变量)
 * [VVC（H.266）libvvenc 输出](#vvc-h266-libvvenc-输出)
+* [MOV 容器 ProRes 输出（未发布）](#mov-容器-prores-输出未发布)
 * [MP2 音频输出](#mp2-音频输出)
 * [简体中文界面](#简体中文界面)
 * [下载](#下载)
@@ -105,6 +106,15 @@ outfile <size> <vcodec> crf<crf> p-<preset> <acodec>.mp4
 * 选择容器 `mkv` 或 `mp4`，在 Video → Codec 中选择 **VVC**（开启 HW Accel → On 时也会列出）。
 * Axiom 会生成 FFmpeg 的 `libvvenc` 编码器参数：`-preset`（`Faster` … `Slower`，默认 `Medium`）、`-qp <value>` 和 `-pix_fmt yuv420p10le`。质量预设对应 QP 为 `Ultra 22 / High 27 / Medium 32 / Low 37 / Sub 42`；`Custom` 可输入任意 QP，`Auto` 使用 libvvenc 码率模式。
 * VVC 需要带 `libvvenc` 的 FFmpeg 构建；`WebM` 和 `AVI` 不提供 VVC，现有默认编码保持不变。
+
+## MOV 容器 ProRes 输出（未发布）
+
+上游 issue [#62](https://github.com/MattMcManis/Axiom/issues/62)：**ProRes** 现在可以作为视频编码选择，Axiom 同时新增 **MOV** 容器，方便生成 ProRes 代理/中间文件。
+
+* 选择容器 `mov`，在 Video → Codec 中选择 **ProRes**（开启 HW Accel → On 时也会列出）。MOV 的其他默认值仍为 `x264` + `AAC` + `MOV Text`。
+* Axiom 会生成 FFmpeg 的 `prores_ks` 编码器参数，并用 `-profile:v` 对应 Quality 预设：`Proxy`、`LT`、`Standard`、`HQ`（默认）、`4444`、`4444xq`。ProRes 不使用 CRF 或码率模式，因此不会输出 `-crf` / `-b:v`。
+* Pixel Format 可选 `auto`（默认）或 `yuv422p10le` / `yuv444p10le` / `yuva444p10le`，用于 10-bit / 带透明通道流程；`auto` 由 FFmpeg 按所选 profile 自动选择兼容格式。
+* ProRes 需要带 `prores_ks` 编码器的 FFmpeg 构建；现有容器和默认编码保持不变。
 
 ## 批量处理：保留文件夹结构
 上游 issue [#102](https://github.com/MattMcManis/Axiom/issues/102)：批量模式现在可以把子文件夹结构原样复制到输出目录。

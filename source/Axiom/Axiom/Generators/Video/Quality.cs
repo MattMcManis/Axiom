@@ -498,6 +498,13 @@ namespace Generate.Video
             // -------------------------
             // Normal Codecs
             // -------------------------
+            // ProRes uses -profile:v for quality; there is no custom CRF mode.
+            if (codec_SelectedItem == "ProRes")
+            {
+                vCRF = string.Empty;
+                return;
+            }
+
             if (codec_SelectedItem == "VVC")
             {
                 // libvvenc uses -qp for both preset and custom quality values.
@@ -655,9 +662,41 @@ namespace Generate.Video
                     // Normal Codecs
                     // --------------------------------------------------
                     // -------------------------
+                    // ProRes Params
+                    // -------------------------
+                    if (codec_SelectedItem == "ProRes")
+                    {
+                        // ProRes has no -crf option; quality is the profile variant.
+                        vBitRate = string.Empty;
+                        switch (quality_SelectedItem)
+                        {
+                            case "Proxy":
+                                vCRF = "-profile:v proxy";
+                                break;
+                            case "LT":
+                                vCRF = "-profile:v lt";
+                                break;
+                            case "Standard":
+                                vCRF = "-profile:v standard";
+                                break;
+                            case "HQ":
+                                vCRF = "-profile:v hq";
+                                break;
+                            case "4444":
+                                vCRF = "-profile:v 4444";
+                                break;
+                            case "4444xq":
+                                vCRF = "-profile:v 4444xq";
+                                break;
+                            default:
+                                vCRF = string.Empty;
+                                break;
+                        }
+                    }
+                    // -------------------------
                     // VVC Params
                     // -------------------------
-                    if (codec_SelectedItem == "VVC")
+                    else if (codec_SelectedItem == "VVC")
                     {
                         // libvvenc uses -qp (quantization parameter), not -crf
                         if (!string.IsNullOrWhiteSpace(crf_Text))

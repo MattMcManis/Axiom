@@ -18,6 +18,7 @@ An FFmpeg GUI for Windows.
 * [What's new in 2.0.0](#whats-new-in-200)
 * [Output filename variables](#output-filename-variables)
 * [VVC (H.266) output with libvvenc](#vvc-h266-output-with-libvvenc)
+* [ProRes output in MOV (unreleased)](#prores-output-in-mov-unreleased)
 * [MP2 audio output](#mp2-audio-output)
 * [Simplified Chinese UI](#simplified-chinese-ui)
 * [Downloads](#downloads)
@@ -105,6 +106,15 @@ Upstream issue [#85](https://github.com/MattMcManis/Axiom/issues/85): **VVC** is
 * Pick container `mkv` or `mp4`, then choose **VVC** under Video → Codec (also listed with HW Accel → On).
 * Axiom emits FFmpeg's `libvvenc` encoder with `-preset` (`Faster` … `Slower`, default `Medium`), `-qp <value>` and `-pix_fmt yuv420p10le`. Quality presets map to QP `Ultra 22 / High 27 / Medium 32 / Low 37 / Sub 42`; `Custom` accepts your own QP and `Auto` uses libvvenc bitrate mode.
 * VVC requires an FFmpeg build with `libvvenc`. `WebM` and `AVI` do not offer VVC, and existing codec defaults are unchanged.
+
+## ProRes output in MOV (unreleased)
+
+Upstream issue [#62](https://github.com/MattMcManis/Axiom/issues/62): **ProRes** is now selectable as a video codec, and Axiom adds a **MOV** container for ProRes proxy/intermediate files.
+
+* Pick container `mov`, then choose **ProRes** under Video → Codec (also listed with HW Accel → On). Other MOV defaults stay `x264` + `AAC` + `MOV Text`.
+* Axiom emits FFmpeg's `prores_ks` encoder with `-profile:v` from the Quality presets: `Proxy`, `LT`, `Standard`, `HQ` (default), `4444` and `4444xq`. There is no CRF or bitrate mode, so `-crf` / `-b:v` are not emitted.
+* Pixel Format can be `auto` (default) or `yuv422p10le` / `yuv444p10le` / `yuva444p10le` for 10-bit / alpha workflows; `auto` lets FFmpeg pick a compatible format for the selected profile.
+* ProRes requires an FFmpeg build with the `prores_ks` encoder. Existing containers and codec defaults are unchanged.
 
 ## Batch: preserve folder structure
 Upstream issue [#102](https://github.com/MattMcManis/Axiom/issues/102): batch mode can now mirror subfolders into the output folder.
