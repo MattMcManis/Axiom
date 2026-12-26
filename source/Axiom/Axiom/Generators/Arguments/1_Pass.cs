@@ -102,6 +102,16 @@ namespace Generate
                     IEnumerable<string> inputList = new List<string>()
                     {
                         "\r\n\r\n" +
+                        (VM.VideoView.Video_Codec_SelectedItem == "Copy"
+                            ? Format.CutStartInput(VM.FormatView.Format_Cut_SelectedItem,
+                                                   VM.FormatView.Format_CutStart_Hours_Text,
+                                                   VM.FormatView.Format_CutStart_Minutes_Text,
+                                                   VM.FormatView.Format_CutStart_Seconds_Text,
+                                                   VM.FormatView.Format_CutStart_Milliseconds_Text,
+                                                   VM.FormatView.Format_FrameStart_Text)
+                            : string.Empty),
+
+                        "\r\n\r\n" +
                         "-i " + MainWindow.WrapWithQuotes(MainWindow.InputPath("pass 1")),
 
                         "\r\n\r\n" +
@@ -142,28 +152,52 @@ namespace Generate
                     };
                     Log.LogActions.Add(Log.WriteAction);
 
+                    string cutStartArg;
+                    string cutEndArg = string.Empty;
+                    if (VM.VideoView.Video_Codec_SelectedItem == "Copy")
+                    {
+                        // Stream copy cannot use output-side -ss/-to (FFmpeg 8 writes an empty file);
+                        // seek on the input and use the end-start duration instead
+                        cutStartArg = Format.CutDuration(VM.MainView.Input_Text,
+                                                         VM.MainView.Batch_IsChecked,
+                                                         VM.FormatView.Format_MediaType_SelectedItem,
+                                                         VM.FormatView.Format_Cut_SelectedItem,
+                                                         VM.FormatView.Format_CutStart_Hours_Text,
+                                                         VM.FormatView.Format_CutStart_Minutes_Text,
+                                                         VM.FormatView.Format_CutStart_Seconds_Text,
+                                                         VM.FormatView.Format_CutStart_Milliseconds_Text,
+                                                         VM.FormatView.Format_FrameStart_Text,
+                                                         VM.FormatView.Format_CutEnd_Hours_Text,
+                                                         VM.FormatView.Format_CutEnd_Minutes_Text,
+                                                         VM.FormatView.Format_CutEnd_Seconds_Text,
+                                                         VM.FormatView.Format_CutEnd_Milliseconds_Text,
+                                                         VM.FormatView.Format_FrameEnd_Text);
+                    }
+                    else
+                    {
+                        cutStartArg = Format.CutStart(VM.MainView.Input_Text,
+                                                      VM.MainView.Batch_IsChecked,
+                                                      VM.FormatView.Format_Cut_SelectedItem,
+                                                      VM.FormatView.Format_CutStart_Hours_Text,
+                                                      VM.FormatView.Format_CutStart_Minutes_Text,
+                                                      VM.FormatView.Format_CutStart_Seconds_Text,
+                                                      VM.FormatView.Format_CutStart_Milliseconds_Text,
+                                                      VM.FormatView.Format_FrameStart_Text);
+                        cutEndArg = Format.CutEnd(VM.MainView.Input_Text,
+                                                  VM.MainView.Batch_IsChecked,
+                                                  VM.FormatView.Format_MediaType_SelectedItem,
+                                                  VM.FormatView.Format_Cut_SelectedItem,
+                                                  VM.FormatView.Format_CutEnd_Hours_Text,
+                                                  VM.FormatView.Format_CutEnd_Minutes_Text,
+                                                  VM.FormatView.Format_CutEnd_Seconds_Text,
+                                                  VM.FormatView.Format_CutEnd_Milliseconds_Text,
+                                                  VM.FormatView.Format_FrameEnd_Text);
+                    }
+
                     IEnumerable<string> formatList = new List<string>()
                     {
-                        "\r\n\r\n" +
-                        Format.CutStart(VM.MainView.Input_Text,
-                                        VM.MainView.Batch_IsChecked,
-                                        VM.FormatView.Format_Cut_SelectedItem,
-                                        VM.FormatView.Format_CutStart_Hours_Text,
-                                        VM.FormatView.Format_CutStart_Minutes_Text,
-                                        VM.FormatView.Format_CutStart_Seconds_Text,
-                                        VM.FormatView.Format_CutStart_Milliseconds_Text,
-                                        VM.FormatView.Format_FrameStart_Text
-                                        ),
-                        Format.CutEnd(VM.MainView.Input_Text,
-                                      VM.MainView.Batch_IsChecked,
-                                      VM.FormatView.Format_MediaType_SelectedItem,
-                                      VM.FormatView.Format_Cut_SelectedItem,
-                                      VM.FormatView.Format_CutEnd_Hours_Text,
-                                      VM.FormatView.Format_CutEnd_Minutes_Text,
-                                      VM.FormatView.Format_CutEnd_Seconds_Text,
-                                      VM.FormatView.Format_CutEnd_Milliseconds_Text,
-                                      VM.FormatView.Format_FrameEnd_Text
-                                      ),
+                        "\r\n\r\n" + cutStartArg,
+                        cutEndArg,
                     };
 
                     // -------------------------

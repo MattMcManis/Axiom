@@ -30,6 +30,7 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Forms;
 // Disable XML Comment warnings
 #pragma warning disable 1591
@@ -482,6 +483,115 @@ namespace Generate
 
 
         /// <summary>
+        /// Cut Start Value
+        /// </summary>
+        private static String CutStartValue(string cut_SelectedItem,
+                                            string cutStart_Text_Hours,
+                                            string cutStart_Text_Minutes,
+                                            string cutStart_Text_Seconds,
+                                            string cutStart_Text_Milliseconds,
+                                            string frameStart_Text
+            )
+        {
+            if (cut_SelectedItem != "Yes")
+            {
+                return string.Empty;
+            }
+
+            // Time
+            // If Frame Textboxes Default Use Time
+            if (string.IsNullOrWhiteSpace(frameStart_Text))
+            {
+                return cutStart_Text_Hours.PadLeft(2, '0') + ":" +
+                       cutStart_Text_Minutes.PadLeft(2, '0') + ":" +
+                       cutStart_Text_Seconds.PadLeft(2, '0') + "." +
+                       cutStart_Text_Milliseconds.PadLeft(3, '0');
+            }
+
+            // Frames
+            // If Frame Textboxes have Text, but not Default,
+            // use FramesToDecimal Method (Override Time)
+            return Video.Video.FramesToDecimal(frameStart_Text);
+        }
+
+
+        /// <summary>
+        /// Cut End Value
+        /// </summary>
+        private static String CutEndValue(string input_Text,
+                                          bool batch_IsChecked,
+                                          string mediaType_SelectedItem,
+                                          string cut_SelectedItem,
+                                          string cutEnd_Text_Hours,
+                                          string cutEnd_Text_Minutes,
+                                          string cutEnd_Text_Seconds,
+                                          string cutEnd_Text_Milliseconds,
+                                          string frameEnd_Text
+            )
+        {
+            // Video, Image Sequence, Audio
+            // Image only has Start, no End
+            if (cut_SelectedItem != "Yes" ||
+                mediaType_SelectedItem == "Image")
+            {
+                return string.Empty;
+            }
+
+            // Time
+            // If Frame Textboxes Default Use Time
+            if (string.IsNullOrWhiteSpace(frameEnd_Text))
+            {
+                string end = cutEnd_Text_Hours.PadLeft(2, '0') + ":" +
+                             cutEnd_Text_Minutes.PadLeft(2, '0') + ":" +
+                             cutEnd_Text_Seconds.PadLeft(2, '0') + "." +
+                             cutEnd_Text_Milliseconds.PadLeft(3, '0');
+
+                // If End Time is Empty, Default to Full Duration
+                // Input Null Check
+                if (!string.IsNullOrWhiteSpace(input_Text) &&
+                    (end == "00:00:00.000" || string.IsNullOrWhiteSpace(end)))
+                {
+                    end = Analyze.FFprobe.CutDuration(input_Text, batch_IsChecked);
+                }
+
+                return end;
+            }
+
+            // Frames
+            // If Frame Textboxes have Text, but not Default,
+            // use FramesToDecimal Method (Override Time)
+            return Video.Video.FramesToDecimal(frameEnd_Text);
+        }
+
+
+        /// <summary>
+        /// Parse a Cut Value (HH:MM:SS.mmm or decimal seconds) into seconds
+        /// </summary>
+        private static bool TryParseCutValue(string value, out double seconds)
+        {
+            seconds = 0;
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out seconds))
+            {
+                return true;
+            }
+
+            TimeSpan time;
+            if (TimeSpan.TryParse(value, CultureInfo.InvariantCulture, out time))
+            {
+                seconds = time.TotalSeconds;
+                return seconds >= 0;
+            }
+
+            return false;
+        }
+
+
+        /// <summary>
         /// Cut Start
         /// </summary>
         public static String CutStart(string input_Text,
@@ -494,48 +604,102 @@ namespace Generate
                                       string frameStart_Text
             )
         {
-            // -------------------------
-            // Yes
-            // -------------------------
+            trimStart = CutStartValue(cut_SelectedItem,
+                                      cutStart_Text_Hours,
+                                      cutStart_Text_Minutes,
+                                      cutStart_Text_Seconds,
+                                      cutStart_Text_Milliseconds,
+                                      frameStart_Text);
+
             if (cut_SelectedItem == "Yes")
             {
-                // -------------------------
-                // Time
-                // -------------------------
-                // If Frame Textboxes Default Use Time
-                if (string.IsNullOrWhiteSpace(frameStart_Text))
-                {
-                    // Start
-                    trimStart = cutStart_Text_Hours.PadLeft(2, '0') + ":" +
-                                cutStart_Text_Minutes.PadLeft(2, '0') + ":" +
-                                cutStart_Text_Seconds.PadLeft(2, '0') + "." +
-                                cutStart_Text_Milliseconds.PadLeft(3, '0');
-                }
-
-                // -------------------------
-                // Frames
-                // -------------------------
-                // If Frame Textboxes have Text, but not Default, 
-                // use FramesToDecimal Method (Override Time)
-                else if (!string.IsNullOrWhiteSpace(frameStart_Text))
-                {
-                    trimStart = Video.Video.FramesToDecimal(frameStart_Text);
-                }
-
-
                 trimStart = "-ss " + trimStart;
             }
 
-            // -------------------------
-            // No
-            // -------------------------
-            else if (cut_SelectedItem == "No")
+            return trimStart;
+        }
+
+
+        /// <summary>
+        /// Cut Start as an input option (-ss before -i)
+        /// Used with stream copy, where an output-side -ss produces empty output
+        /// </summary>
+        public static String CutStartInput(string cut_SelectedItem,
+                                           string cutStart_Text_Hours,
+                                           string cutStart_Text_Minutes,
+                                           string cutStart_Text_Seconds,
+                                           string cutStart_Text_Milliseconds,
+                                           string frameStart_Text
+            )
+        {
+            string start = CutStartValue(cut_SelectedItem,
+                                         cutStart_Text_Hours,
+                                         cutStart_Text_Minutes,
+                                         cutStart_Text_Seconds,
+                                         cutStart_Text_Milliseconds,
+                                         frameStart_Text);
+
+            return string.IsNullOrWhiteSpace(start) ? string.Empty : "-ss " + start;
+        }
+
+
+        /// <summary>
+        /// Cut Duration (-t End - Start)
+        /// Used with stream copy together with an input-side -ss,
+        /// because an output-side -to combined with -ss and -c copy writes an empty file
+        /// </summary>
+        public static String CutDuration(string input_Text,
+                                         bool batch_IsChecked,
+                                         string mediaType_SelectedItem,
+                                         string cut_SelectedItem,
+                                         string cutStart_Text_Hours,
+                                         string cutStart_Text_Minutes,
+                                         string cutStart_Text_Seconds,
+                                         string cutStart_Text_Milliseconds,
+                                         string frameStart_Text,
+                                         string cutEnd_Text_Hours,
+                                         string cutEnd_Text_Minutes,
+                                         string cutEnd_Text_Seconds,
+                                         string cutEnd_Text_Milliseconds,
+                                         string frameEnd_Text
+            )
+        {
+            if (cut_SelectedItem != "Yes")
             {
-                trimStart = string.Empty;
+                return string.Empty;
             }
 
-            // Return Value
-            return trimStart;
+            string start = CutStartValue(cut_SelectedItem,
+                                         cutStart_Text_Hours,
+                                         cutStart_Text_Minutes,
+                                         cutStart_Text_Seconds,
+                                         cutStart_Text_Milliseconds,
+                                         frameStart_Text);
+            string end = CutEndValue(input_Text,
+                                     batch_IsChecked,
+                                     mediaType_SelectedItem,
+                                     cut_SelectedItem,
+                                     cutEnd_Text_Hours,
+                                     cutEnd_Text_Minutes,
+                                     cutEnd_Text_Seconds,
+                                     cutEnd_Text_Milliseconds,
+                                     frameEnd_Text);
+
+            double startSeconds;
+            double endSeconds;
+            if (!TryParseCutValue(start, out startSeconds) ||
+                !TryParseCutValue(end, out endSeconds))
+            {
+                return string.Empty;
+            }
+
+            double duration = endSeconds - startSeconds;
+            if (duration <= 0)
+            {
+                return string.Empty;
+            }
+
+            return "-t " + duration.ToString("0.###", CultureInfo.InvariantCulture);
         }
 
 
@@ -553,64 +717,23 @@ namespace Generate
                                     string frameEnd_Text
             )
         {
-            // -------------------------
-            // Yes
-            // -------------------------
-            if (cut_SelectedItem == "Yes")
+            trimEnd = CutEndValue(input_Text,
+                                  batch_IsChecked,
+                                  mediaType_SelectedItem,
+                                  cut_SelectedItem,
+                                  cutEnd_Text_Hours,
+                                  cutEnd_Text_Minutes,
+                                  cutEnd_Text_Seconds,
+                                  cutEnd_Text_Milliseconds,
+                                  frameEnd_Text);
+
+            if (cut_SelectedItem == "Yes" &&
+                mediaType_SelectedItem != "Image" &&
+                !string.IsNullOrWhiteSpace(trimEnd))
             {
-                // Video, Image Sequence, Audio
-                // Image only has Start, no End
-                if (mediaType_SelectedItem != "Image")
-                {
-                    // -------------------------
-                    // Time
-                    // -------------------------
-                    // If Frame Textboxes Default Use Time
-                    if (string.IsNullOrWhiteSpace(frameEnd_Text))
-                    {
-                        // End
-                        trimEnd = cutEnd_Text_Hours.PadLeft(2, '0') + ":" +
-                                  cutEnd_Text_Minutes.PadLeft(2, '0') + ":" +
-                                  cutEnd_Text_Seconds.PadLeft(2, '0') + "." +
-                                  cutEnd_Text_Milliseconds.PadLeft(3, '0');
-
-                        // If End Time is Empty, Default to Full Duration
-                        // Input Null Check
-                        if (!string.IsNullOrWhiteSpace(input_Text))
-                        {
-                            if (trimEnd == "00:00:00.000" ||
-                                string.IsNullOrWhiteSpace(trimEnd))
-                            {
-                                trimEnd = Analyze.FFprobe.CutDuration(input_Text, batch_IsChecked);
-                            }
-                        }
-
-                    }
-
-                    // -------------------------
-                    // Frames
-                    // -------------------------
-                    // If Frame Textboxes have Text, but not Default, 
-                    // use FramesToDecimal Method (Override Time)
-                    else if (!string.IsNullOrWhiteSpace(frameEnd_Text))
-                    {
-                        trimEnd = Video.Video.FramesToDecimal(frameEnd_Text);
-                    }
-
-
-                    trimEnd = "-to " + trimEnd;
-                }
+                trimEnd = "-to " + trimEnd;
             }
 
-            // -------------------------
-            // No
-            // -------------------------
-            else if (cut_SelectedItem == "No")
-            {
-                trimEnd = string.Empty;
-            }
-
-            // Return Value
             return trimEnd;
         }
 
